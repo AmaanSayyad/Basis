@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { DuneEmbed } from "@/components/dune-embed";
 import {
-  getDuneEmbedUrl,
   getDuneDashboardUrl,
   getDuneEmbeds,
   getDuneBoards,
-  toDuneEmbedUrl,
 } from "@/lib/analytics";
 
 export const metadata: Metadata = {
@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 
 export default function AnalyticsPage() {
   const primaryDash = getDuneDashboardUrl();
-  const primaryEmbed = getDuneEmbedUrl();
   const boards = getDuneBoards();
   const embeds = getDuneEmbeds();
   const kpi = embeds.filter((e) => !e.tall);
@@ -37,7 +36,8 @@ export default function AnalyticsPage() {
           Vercel + PostHog for product. Dune for Stocks Maxxing rails —{" "}
           <strong className="text-white">o1 Launchpad</strong>,{" "}
           <strong className="text-white">Coinbase B20 stocks</strong>, and{" "}
-          <strong className="text-white">Kyber on Base</strong>. Source:{" "}
+          <strong className="text-white">Kyber on Base</strong>. Live charts open
+          on Dune (embeds are often blocked by Cloudflare). Source:{" "}
           <a
             href="https://github.com/AmaanSayyad/Basis"
             target="_blank"
@@ -66,16 +66,18 @@ export default function AnalyticsPage() {
             <div className="mb-1 flex items-center gap-2">
               <h2 className="text-sm font-semibold text-white">Dune</h2>
               <span className="rounded-full border border-[rgba(61,255,154,0.35)] bg-[rgba(61,255,154,0.08)] px-2 py-0.5 font-mono text-[10px] tracking-wide text-[#3dff9a]">
-                CONNECTED
+                LINKED
               </span>
             </div>
             <p className="text-sm text-[var(--gray-60)]">
-              Live embeds for o1 · B20 stocks · Kyber Base.
+              o1 · B20 · Kyber boards — open live on Dune.
             </p>
           </div>
         </div>
 
-        <h2 className="mb-3 text-lg font-semibold tracking-tight">Boards</h2>
+        <h2 className="mb-3 text-lg font-semibold tracking-tight">
+          Primary boards
+        </h2>
         <div className="mb-8 grid gap-3 sm:grid-cols-3">
           {boards.map((b) => (
             <a
@@ -83,87 +85,77 @@ export default function AnalyticsPage() {
               href={b.url}
               target="_blank"
               rel="noreferrer"
-              className="rounded-xl border border-[var(--line)] bg-white/[0.02] p-4 transition hover:border-[rgba(60,138,255,0.45)] hover:bg-white/[0.04]"
+              className="group rounded-xl border border-[var(--line)] bg-white/[0.02] p-5 transition hover:border-[rgba(60,138,255,0.45)] hover:bg-white/[0.04]"
             >
               <h3 className="mb-1 text-sm font-semibold text-white">{b.title}</h3>
               <p className="text-sm text-[var(--gray-60)]">{b.blurb}</p>
-              <p className="mt-2 font-mono text-xs text-[var(--base-blue-ui)]">
-                Open on Dune ↗
+              <p className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-[var(--base-blue-ui)] group-hover:underline">
+                Open on Dune
+                <ExternalLink size={11} />
               </p>
             </a>
           ))}
         </div>
 
-        <h2 className="mb-3 text-lg font-semibold tracking-tight">
-          Live widgets
+        <div className="mb-8 overflow-hidden rounded-2xl border border-[var(--line)] bg-gradient-to-br from-[rgba(0,82,255,0.18)] via-transparent to-transparent p-6 sm:p-8">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--base-cerulean)]">
+            Featured
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            o1 Launchpad analytics
+          </h2>
+          <p className="mt-2 max-w-xl text-sm text-[var(--fog)]">
+            Full launchpad board — volume, fees, stock-paired leaders. Dune no
+            longer reliably iframes whole dashboards, so we deep-link instead of
+            showing a blank white error panel.
+          </p>
+          <a
+            href={primaryDash}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-signal mt-5 inline-flex px-5 py-2.5 text-sm"
+          >
+            Open o1 board on Dune
+            <ExternalLink size={14} />
+          </a>
+        </div>
+
+        <h2 className="mb-2 text-lg font-semibold tracking-tight">
+          Kyber &amp; B20 widgets
         </h2>
+        <p className="mb-4 max-w-2xl text-sm text-[var(--steel)]">
+          Each card opens the live query on Dune. In-page iframes are optional —
+          Dune often returns Cloudflare / 403 inside third-party frames (the
+          white “didn&apos;t load properly” screen you saw).
+        </p>
+
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
           {kpi.map((e) => (
-            <div
-              key={e.src}
-              className="overflow-hidden rounded-xl border border-[var(--line)] bg-[#0a0a0c]"
-            >
-              <div className="border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--gray-60)]">
-                {e.title}
-              </div>
-              <iframe
-                title={e.title}
-                src={e.src}
-                className="h-[140px] w-full bg-black"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allow="clipboard-write"
-              />
-            </div>
+            <DuneEmbed
+              key={e.title}
+              title={e.title}
+              href={e.href}
+              src={e.src ?? e.href}
+              height={160}
+              linkOnly
+            />
           ))}
         </div>
 
         <div className="mb-8 grid gap-4 lg:grid-cols-3">
           {charts.map((e) => (
-            <div
-              key={e.src}
-              className="overflow-hidden rounded-xl border border-[var(--line)] bg-[#0a0a0c]"
-            >
-              <div className="border-b border-[var(--line)] px-3 py-2 text-xs text-[var(--gray-60)]">
-                {e.title}
-              </div>
-              <iframe
-                title={e.title}
-                src={e.src}
-                className="h-[320px] w-full bg-black"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allow="clipboard-write; fullscreen"
-              />
-            </div>
+            <DuneEmbed
+              key={e.title}
+              title={e.title}
+              href={e.href}
+              src={e.src ?? e.href}
+              height={280}
+              linkOnly
+            />
           ))}
         </div>
 
         <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-black">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-4 py-3">
-            <span className="text-sm font-medium text-white">
-              Primary dashboard · o1 Launchpad
-            </span>
-            <a
-              href={primaryDash}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm text-[var(--base-blue-ui)] hover:underline"
-            >
-              Open on Dune
-            </a>
-          </div>
-          <iframe
-            title="o1 Launchpad Dune analytics"
-            src={primaryEmbed}
-            className="h-[min(75vh,800px)] w-full bg-black"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allow="clipboard-write; fullscreen"
-          />
-        </div>
-
-        <div className="mt-6 overflow-hidden rounded-xl border border-[var(--line)] bg-black">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-4 py-3">
             <span className="text-sm font-medium text-white">
               Coinbase B20 tokenized stocks on Base
@@ -172,20 +164,19 @@ export default function AnalyticsPage() {
               href="https://dune.com/ebisu_finance/coinbase-b20-tokenized-stocks-on-base"
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-[var(--base-blue-ui)] hover:underline"
+              className="inline-flex items-center gap-1 text-sm text-[var(--base-blue-ui)] hover:underline"
             >
               Open on Dune
+              <ExternalLink size={12} />
             </a>
           </div>
-          <iframe
-            title="Coinbase B20 stocks Dune"
-            src={toDuneEmbedUrl(
-              "https://dune.com/ebisu_finance/coinbase-b20-tokenized-stocks-on-base",
-            )}
-            className="h-[min(70vh,720px)] w-full bg-black"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allow="clipboard-write; fullscreen"
+          <DuneEmbed
+            title="Coinbase B20 · full board"
+            href="https://dune.com/ebisu_finance/coinbase-b20-tokenized-stocks-on-base"
+            src="https://dune.com/ebisu_finance/coinbase-b20-tokenized-stocks-on-base?embed=true"
+            height={220}
+            linkOnly
+            className="rounded-none border-0"
           />
         </div>
 
@@ -193,8 +184,12 @@ export default function AnalyticsPage() {
           Override primary board with{" "}
           <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono">
             NEXT_PUBLIC_DUNE_DASHBOARD_URL
+          </code>
+          . Native Dune API metrics need a{" "}
+          <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono">
+            DUNE_API_KEY
           </code>{" "}
-          when you publish a Basis-specific treasury / campaign board.
+          (paid query credits).
         </p>
 
         <p className="mt-8 text-sm text-[var(--gray-60)]">
