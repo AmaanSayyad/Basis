@@ -59,6 +59,22 @@ export function SiteHeader({
               >
                 Profile
               </NavLink>
+              <a
+                href="https://x.com/Basisbrown"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--steel)] transition hover:bg-white/[0.06] hover:text-white"
+              >
+                X
+              </a>
+              <a
+                href="https://github.com/AmaanSayyad/Basis"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--steel)] transition hover:bg-white/[0.06] hover:text-white"
+              >
+                GitHub
+              </a>
             </nav>
           </div>
 

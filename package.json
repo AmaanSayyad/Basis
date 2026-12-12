@@ -2,6 +2,14 @@
   "name": "basis",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://basis-brown.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AmaanSayyad/Basis.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AmaanSayyad/Basis/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,12 +20,15 @@
     "@reown/appkit": "2.0.0",
     "@reown/appkit-adapter-wagmi": "2.0.0",
     "@tanstack/react-query": "5.108.7",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "clsx": "2.1.1",
     "date-fns": "4.4.0",
     "framer-motion": "15.0.2",
     "lightweight-charts": "5.4.0",
     "lucide-react": "1.91.0",
     "next": "16.5.1",
+    "posthog-js": "^1.458.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3",

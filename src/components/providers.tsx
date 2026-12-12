@@ -6,12 +6,13 @@ import { cookieToInitialState, WagmiProvider, type Config } from "wagmi";
 import { createAppKit } from "@reown/appkit/react";
 import { base } from "@reown/appkit/networks";
 import { projectId, wagmiAdapter } from "@/config";
+import { PostHogProvider } from "@/components/analytics/posthog-provider";
 
 const metadata = {
   name: "basis",
   description: "Stock-pair trading terminal on Base",
-  url: "http://localhost:3000",
-  icons: ["/logos/basis.svg"],
+  url: "https://basis-brown.vercel.app",
+  icons: ["https://basis-brown.vercel.app/logos/basis.svg"],
 };
 
 createAppKit({
@@ -56,7 +57,9 @@ export function Providers({
       config={wagmiAdapter.wagmiConfig as Config}
       initialState={initialState}
     >
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <PostHogProvider>{children}</PostHogProvider>
+      </QueryClientProvider>
     </WagmiProvider>
   );
 }

@@ -4,7 +4,9 @@
 
 Discover, chart, and trade o1 stock-paired launches (and any Base token) from one desk — FOMO-style flow with a basis meter, after-hours awareness, and wallet-native swaps.
 
-> Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)
+> Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis) · X: [@Basisbrown](https://x.com/Basisbrown) · TG: [t.me/basisbrown](https://t.me/basisbrown)
+
+**Docs:** [Litepaper](./docs/litepaper.md) · [Architecture](./docs/architecture.md) (Mermaid diagrams) · [Pitch deck](./docs/pitch-deck.html) (open HTML in a browser; ←/→ to present)
 
 ---
 
@@ -251,10 +253,10 @@ Token contract addresses for individual launches are dynamic — paste any `0x` 
 
 | Stream | Status | Notes |
 |--------|--------|--------|
-| Trading UX (no take by default) | Live | App routes swaps; no protocol fee in v1 |
-| Optional referral / partner links | Planned | o1 / terminal partners |
-| Terminal SaaS (pro alerts, API) | Planned | Power-user tier |
-| Token / flywheel | Post-launch | See §§25–26 |
+| **1% protocol fee → Basis Treasury** | Model / enabling | 100 bps on notional; `NEXT_PUBLIC_TREASURY_ADDRESS` |
+| Referral / partner links | Planned | o1 / terminal partners |
+| Terminal SaaS (pro alerts, API) | Planned | May discount the 1% for pro tiers |
+| Token / flywheel | Post-launch | See §§25–26 — fee rebates / utility |
 
 ---
 
@@ -289,6 +291,8 @@ Token contract addresses for individual launches are dynamic — paste any `0x` 
 ---
 
 ## 11. Architecture
+
+Full Mermaid set (context, components, sequences, rails, basis meter, deploy, trust): **[docs/architecture.md](./docs/architecture.md)**.
 
 ```text
 src/
@@ -365,15 +369,24 @@ sequenceDiagram
 
 ## 14. Business model
 
-**Near term:** free product; grow volume and mindshare on Base stock pairs.
+**Primary take: 1% → Basis Treasury.** Every swap routed through Basis carries a **100 bps (1%)** protocol fee on notional. That 1% is sent on Base to the **Basis Treasury** (Safe / multisig via `NEXT_PUBLIC_TREASURY_ADDRESS`). The remaining **99%** hits the o1 or Kyber execution path. Venue / LP fees are unchanged and separate.
 
-**Medium term:**
+```mermaid
+flowchart LR
+  N[Trade notional 100%] --> Split{Protocol split}
+  Split -->|99%| Exec[o1 / Kyber swap]
+  Split -->|1%| Treas[Basis Treasury Base]
+  Treas --> Ops[Ops · APIs · data]
+  Treas --> Grow[Incentives · runway]
+```
 
-- Pro features (alerts, multi-wallet, API)
-- Partner / referral economics with launch and terminal ecosystems
-- Optional execution tips (transparent, opt-in)
+| Parameter | Value |
+|-----------|--------|
+| Fee | 1% (100 bps) |
+| Recipient | Basis Treasury on Base |
+| Code | `BASIS_PROTOCOL_FEE_BPS`, `src/lib/fees.ts` |
 
-**Long term:** token-aligned incentives (see §25) after a deliberate launch — not required for the core terminal to work.
+**Also planned:** partner referrals, pro SaaS (alerts / API) with possible fee discounts, and a later token flywheel that can rebate the protocol fee (§25).
 
 ---
 
@@ -382,7 +395,7 @@ sequenceDiagram
 | Phase | Focus |
 |-------|--------|
 | **Now** | Discover, token desk, o1 + Kyber swaps, profile PnL, Vercel deploy |
-| **Next** | Stronger live flow, alerts, better after-hours models, referral links |
+| **Next** | Wire 1% fee → Treasury on both rails, alerts, after-hours models, referrals |
 | **Later** | Pro tier, mobile polish, public API, indexed analytics |
 | **Post token** | Flywheel + token details (§§25–26) |
 
@@ -418,6 +431,13 @@ Open [http://localhost:3000](http://localhost:3000).
 | `NEXT_PUBLIC_PROJECT_ID` | Yes (wallet UI) | Reown AppKit project id |
 | `O1_API_KEY` | Recommended | Higher o1 rate limits for lists/quotes |
 | `BASESCAN_API_KEY` | Optional | Higher wallet history limits |
+| `NEXT_PUBLIC_TREASURY_ADDRESS` | For 1% fee | Basis Treasury (Safe) on Base |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Analytics | PostHog project API key |
+| `NEXT_PUBLIC_POSTHOG_HOST` | Optional | Default `https://us.i.posthog.com` |
+| `NEXT_PUBLIC_DUNE_DASHBOARD_URL` | Analytics | Public Dune dashboard → `/analytics` embed |
+| `DUNE_API_KEY` | Optional | Server-side Dune SQL API |
+
+**Analytics:** Vercel Web Analytics + Speed Insights ship in the root layout (`@vercel/analytics`, `@vercel/speed-insights`). Enable **Analytics** and **Speed Insights** on the Vercel project. PostHog pageviews + `trade_success` / `trade_fail` events. Dune embed at [`/analytics`](https://basis-brown.vercel.app/analytics).
 
 ---
 
@@ -481,7 +501,7 @@ Automated test suite is not the focus of v1; PRs that add Vitest/Playwright cove
 
 Intended outline:
 
-- Utility (fee discounts, pro unlocks, staking for alerts)
+- Utility (rebate / discount on the 1% protocol fee, pro unlocks, staking for alerts)
 - Demand sinks (burn / lock on volume tiers)
 - Distribution (community, traders, builders)
 - Feedback loop: more terminal usage → more demand for utility → deeper liquidity / better data

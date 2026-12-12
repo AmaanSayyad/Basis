@@ -15,6 +15,7 @@ import { erc20Abi, maxUint256, type Address } from "viem";
 import type { BasisPair, SwapQuote, SwapSide, SwapStep } from "@/lib/types";
 import { usdToAmountInRaw } from "@/lib/swap-amount";
 import { recordTrade } from "@/lib/trade-history";
+import { trackEvent } from "@/lib/track";
 import type { DexSwapQuote } from "@/lib/kyber-swap";
 
 export type TradeStatus =
@@ -149,6 +150,12 @@ function recordSuccess(opts: {
       tokenAmount,
       priceUsd: pair.priceUsd,
       txHash: hash,
+    });
+    trackEvent("trade_success", {
+      side,
+      symbol: pair.symbol,
+      source: pair.source ?? "o1",
+      usd: Math.round(usdAmount * 100) / 100,
     });
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("basis-trades"));
@@ -522,8 +529,13 @@ export function useSwapTrade(pair: BasisPair) {
           await executeO1(side, usdAmount, slippagePct, opts);
         }
       } catch (e) {
-        setError(friendlyTradeError(e));
+        const msg = friendlyTradeError(e);
+        setError(msg);
         setStatus("error");
+        trackEvent("trade_fail", {
+          symbol: pair.symbol,
+          source: pair.source ?? "o1",
+        });
       }
     },
     [executeDex, executeO1, pair],

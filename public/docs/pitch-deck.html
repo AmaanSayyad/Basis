@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basis — Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000;
+      --panel: #0c0c0f;
+      --line: rgba(255, 255, 255, 0.12);
+      --fog: rgba(255, 255, 255, 0.62);
+      --steel: #999;
+      --blue: #0052ff;
+      --cerulean: #3c8aff;
+      --bid: #3dff9a;
+      --ask: #ff5c7a;
+      --amber: #f5c542;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: #fff;
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      overflow: hidden;
+    }
+    .deck {
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+    .slide {
+      display: none;
+      height: 100%;
+      padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.5rem, 5vw, 4.5rem);
+      position: relative;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(0, 82, 255, 0.22), transparent 45%),
+        radial-gradient(ellipse at 100% 100%, rgba(60, 138, 255, 0.12), transparent 40%),
+        #000;
+      overflow: auto;
+    }
+    .slide.active { display: flex; flex-direction: column; }
+    .eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cerulean);
+      margin: 0 0 1rem;
+    }
+    h1 {
+      font-size: clamp(2.6rem, 7vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      margin: 0 0 1rem;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+      margin: 0 0 1.25rem;
+      font-weight: 700;
+      max-width: 18ch;
+    }
+    h3 {
+      font-size: 1.05rem;
+      margin: 0 0 0.4rem;
+      font-weight: 600;
+    }
+    p, li {
+      color: var(--fog);
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      line-height: 1.55;
+      max-width: 52rem;
+    }
+    .lead {
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      color: rgba(255,255,255,0.78);
+      max-width: 40rem;
+    }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+    .row {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    @media (min-width: 800px) {
+      .row.cols-2 { grid-template-columns: 1fr 1fr; }
+      .row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+      .row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(26,26,26,0.95), rgba(12,12,15,0.98));
+      border-radius: 1.25rem;
+      padding: 1.15rem 1.25rem;
+    }
+    .card strong { color: #fff; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid rgba(0, 82, 255, 0.45);
+      background: rgba(0, 82, 255, 0.16);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .pill.ghost {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--fog);
+    }
+    .mark {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.55rem;
+      background: var(--blue);
+      display: inline-grid;
+      place-items: center;
+      font-weight: 700;
+      box-shadow: 0 0 24px rgba(0, 82, 255, 0.45);
+    }
+    .footer-bar {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      color: var(--steel);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+    }
+    .nav {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 20;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .nav button {
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.55rem 0.9rem;
+      cursor: pointer;
+      font: inherit;
+      backdrop-filter: blur(8px);
+    }
+    .nav button:hover { border-color: var(--cerulean); }
+    .progress {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 3px;
+      background: var(--blue);
+      z-index: 30;
+      transition: width 0.25s ease;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.6rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { color: var(--steel); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; }
+    td { color: var(--fog); }
+    td:first-child { color: #fff; font-weight: 600; }
+    .tag {
+      display: inline-block;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--bid);
+      border: 1px solid rgba(61,255,154,0.35);
+      background: rgba(61,255,154,0.08);
+      border-radius: 999px;
+      padding: 0.15rem 0.5rem;
+    }
+    .tag.warn {
+      color: var(--amber);
+      border-color: rgba(245,197,66,0.35);
+      background: rgba(245,197,66,0.08);
+    }
+    ul.clean { padding-left: 1.1rem; margin: 0; }
+    ul.clean li { margin: 0.35rem 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+    .big-stat {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      color: #fff;
+      font-weight: 600;
+    }
+    @media print {
+      .nav { display: none; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="deck" id="deck">
+
+    <!-- 1 -->
+    <section class="slide active" data-title="Title">
+      <p class="eyebrow">Pitch deck · Base · Dec 2026</p>
+      <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1.25rem;">
+        <span class="mark">B</span>
+        <span style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">basis</span>
+      </div>
+      <h1>Stock-pair trading<br />terminal on Base.</h1>
+      <p class="lead">Discover, chart, and trade launches quoted in tokenized equities — with a basis meter, after-hours awareness, and wallet-native swaps.</p>
+      <div class="hero-actions">
+        <a class="pill" href="https://basis-brown.vercel.app" target="_blank" rel="noreferrer">Live product ↗</a>
+        <a class="pill ghost" href="./litepaper.md" target="_blank" rel="noreferrer">Litepaper</a>
+        <a class="pill ghost" href="https://github.com/AmaanSayyad/Basis" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="pill ghost" href="https://x.com/Basisbrown" target="_blank" rel="noreferrer">X</a>
+        <a class="pill ghost" href="https://t.me/basisbrown" target="_blank" rel="noreferrer">Telegram</a>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>01 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" data-title="Problem">
+      <p class="eyebrow">Problem</p>
+      <h2>Equities went onchain. Terminals didn’t follow.</h2>
+      <div class="row cols-2">
+        <div class="card">
+          <h3>Hard to scan</h3>
+          <p>Stock-paired launches live on launchpads — not in a FOMO-grade discover tape.</p>
+        </div>
+        <div class="card">
+          <h3>Basis is invisible</h3>
+          <p>No at-a-glance rich / cheap vs the quote stock. Traders guess the premium.</p>
+        </div>
+        <div class="card">
+          <h3>After-hours ignored</h3>
+          <p>Tokenized equities trade 24/7. Cash markets don’t. Overnight prints fake people out.</p>
+        </div>
+        <div class="card">
+          <h3>Fragmented desk</h3>
+          <p>Paste a random Base CA → leave for DexScreener + another aggregator + a journal.</p>
+        </div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>02 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-title="Solution">
+      <p class="eyebrow">Solution</p>
+      <h2>One desk for token / stock.</h2>
+      <p class="lead">Basis is a Base-native terminal for stock-paired markets — o1 launches quoted in Coinbase tokenized equities, plus any Base CA via Kyber.</p>
+      <div class="row cols-3">
+        <div class="card"><h3>1. Discover</h3><p>Trending / new / watchlist. Stock chips. Min volume. Paste any <span class="mono">0x</span>.</p></div>
+        <div class="card"><h3>2. Read the basis</h3><p>Meter + after-hours session risk before you size.</p></div>
+        <div class="card"><h3>3. Confirm in wallet</h3><p>o1 path for launches. Kyber path for external Base tokens. Profile book after.</p></div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>03 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" data-title="Why now">
+      <p class="eyebrow">Why now</p>
+      <h2>Three forces finally meet.</h2>
+      <div class="row cols-3">
+        <div class="card">
+          <span class="tag">Base</span>
+          <h3 style="margin-top:0.75rem;">Tokenized equities</h3>
+          <p>Coinbase stock tokens create durable quote assets for RWA-flavored launches.</p>
+        </div>
+        <div class="card">
+          <span class="tag">o1</span>
+          <h3 style="margin-top:0.75rem;">Stock-paired launches</h3>
+          <p>RWA market lists tokens quoted in equities — data exists; terminal UX doesn’t.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Terminals</span>
+          <h3 style="margin-top:0.75rem;">Trader muscle memory</h3>
+          <p>FOMO / Axiom / Padre expectations: speed, tape, filters, wallet confirm.</p>
+        </div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>04 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" data-title="Product">
+      <p class="eyebrow">Product</p>
+      <h2>Surfaces that matter.</h2>
+      <table>
+        <thead><tr><th>Surface</th><th>Job to be done</th></tr></thead>
+        <tbody>
+          <tr><td>Discover</td><td>Scan stock pairs, filter by equity, watchlist, search / paste CA</td></tr>
+          <tr><td>Token desk</td><td>Mark, mcap, liq, vol, chart, sticky trade rail</td></tr>
+          <tr><td>Basis meter</td><td>Cheap ↔ fair ↔ rich vs quote stock</td></tr>
+          <tr><td>After hours</td><td>US cash session status + stale ref warnings</td></tr>
+          <tr><td>Profile</td><td>PnL, open/closed lots, equity curve, Basescan sync</td></tr>
+        </tbody>
+      </table>
+      <div class="footer-bar"><span>basis</span><span>05 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" data-title="Differentiator">
+      <p class="eyebrow">Differentiator</p>
+      <h2>We sell relative value — not another swap modal.</h2>
+      <div class="row cols-2">
+        <div class="card">
+          <h3>Memecoin terminals</h3>
+          <p>Incredible for firehose flow. Blind to stock quote context, basis, and cash-session risk.</p>
+        </div>
+        <div class="card">
+          <h3>Launchpads</h3>
+          <p>Own issuance. Weak as an all-day trading desk / portfolio book.</p>
+        </div>
+        <div class="card">
+          <h3>Generic DEX UIs</h3>
+          <p>Execute anywhere. No RWA-aware tape or after-hours framing.</p>
+        </div>
+        <div class="card">
+          <h3>Basis</h3>
+          <p><strong>Specialist desk</strong> for token / stock on Base — discover density + basis primitives + dual rails.</p>
+        </div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>06 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" data-title="How it works">
+      <p class="eyebrow">How it works</p>
+      <h2>Dual execution. One habit.</h2>
+      <div class="row cols-2">
+        <div class="card">
+          <span class="tag">o1 path</span>
+          <h3 style="margin-top:0.75rem;">Stock-paired launches</h3>
+          <p class="mono" style="font-size:0.95rem;">quote → prepare → wallet steps → journal</p>
+        </div>
+        <div class="card">
+          <span class="tag warn">Kyber path</span>
+          <h3 style="margin-top:0.75rem;">External Base tokens</h3>
+          <p class="mono" style="font-size:0.95rem;">DexScreener resolve → route/build → approve → swap</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>Stack</h3>
+        <p>Next.js 16 · Reown/wagmi · Base 8453 · o1 · DexScreener · Kyber · TradingView/GMGN · Vercel</p>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>07 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" data-title="Users">
+      <p class="eyebrow">Users</p>
+      <h2>Who lives on this desk.</h2>
+      <div class="row cols-2">
+        <div class="card"><h3>Basis trader</h3><p>Scans NVDA / TSLA-quoted launches for rich vs cheap prints.</p></div>
+        <div class="card"><h3>Base power user</h3><p>Wants one place for launches <em>and</em> random CA pastes.</p></div>
+        <div class="card"><h3>Eligible non-U.S. trader</h3><p>Already in Coinbase tokenized equities / o1 markets.</p></div>
+        <div class="card"><h3>Terminal maximalist</h3><p>Watchlist, quick buy, profile book, mobile nav.</p></div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>08 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" data-title="GTM">
+      <p class="eyebrow">Go-to-market</p>
+      <h2>Ship the desk. Own the narrative.</h2>
+      <div class="row cols-2">
+        <div class="card">
+          <p class="big-stat">01</p>
+          <h3>Live product</h3>
+          <p>Production on Base with real o1 + Kyber paths.</p>
+        </div>
+        <div class="card">
+          <p class="big-stat">02</p>
+          <h3>Narrative</h3>
+          <p>“Stock pairs on Base” — adjacent to Stocks Maxxing culture.</p>
+        </div>
+        <div class="card">
+          <p class="big-stat">03</p>
+          <h3>Distribution</h3>
+          <p>Base · o1 community · terminal social · partner surfaces.</p>
+        </div>
+        <div class="card">
+          <p class="big-stat">04</p>
+          <h3>Retention</h3>
+          <p>Watchlist, PnL book, sync trades → then alerts / pro tier.</p>
+        </div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>09 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" data-title="Business">
+      <p class="eyebrow">Business model</p>
+      <h2>1% to the Treasury.</h2>
+      <p class="lead">Every Basis-routed trade takes <strong style="color:#fff">1%</strong> of notional. That fee lands in the <strong style="color:#fff">Basis Treasury</strong> on Base — not a personal wallet. Traders keep 99%; venue/LP fees stay separate.</p>
+      <div class="row cols-3" style="margin-top:1.25rem;">
+        <div class="card">
+          <p class="big-stat" style="color:var(--cerulean);">1%</p>
+          <h3>Protocol fee</h3>
+          <p>100 bps on executed notional (o1 + Kyber rails).</p>
+        </div>
+        <div class="card">
+          <p class="big-stat" style="color:var(--bid);">99%</p>
+          <h3>To the swap</h3>
+          <p>Remainder hits liquidity via o1 or Kyber.</p>
+        </div>
+        <div class="card">
+          <p class="big-stat">Safe</p>
+          <h3>Treasury</h3>
+          <p>Multisig on Base — ops, data, incentives, runway.</p>
+        </div>
+      </div>
+      <table style="margin-top:1.25rem;">
+        <thead><tr><th>Stream</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>1% → Treasury</td><td>Model</td><td>Primary revenue · disclosed pre-confirm</td></tr>
+          <tr><td>Referrals / partners</td><td>Planned</td><td>o1 · terminal partners</td></tr>
+          <tr><td>Terminal SaaS</td><td>Planned</td><td>Alerts, API — may discount the 1%</td></tr>
+          <tr><td>Token / flywheel</td><td>Later</td><td>Fee rebates after retention</td></tr>
+        </tbody>
+      </table>
+      <div class="footer-bar"><span>basis</span><span>10 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" data-title="Traction">
+      <p class="eyebrow">Traction</p>
+      <h2>Shipped, not slideware.</h2>
+      <div class="row cols-3">
+        <div class="card">
+          <p class="big-stat" style="color:var(--bid);">Live</p>
+          <h3>Production app</h3>
+          <p>basis-brown.vercel.app on Base mainnet.</p>
+        </div>
+        <div class="card">
+          <p class="big-stat">2</p>
+          <h3>Swap rails</h3>
+          <p>o1 launches + Kyber external tokens.</p>
+        </div>
+        <div class="card">
+          <p class="big-stat">4</p>
+          <h3>Core surfaces</h3>
+          <p>Home · Discover · Token · Profile.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <p>Open source: <span class="mono">github.com/AmaanSayyad/Basis</span></p>
+        <p>X: <span class="mono">@Basisbrown</span> · Telegram: <span class="mono">t.me/basisbrown</span></p>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>11 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" data-title="Roadmap">
+      <p class="eyebrow">Roadmap</p>
+      <h2>Depth over distraction.</h2>
+      <div class="row cols-3">
+        <div class="card">
+          <span class="tag">Now</span>
+          <h3 style="margin-top:0.75rem;">Desk v1</h3>
+          <ul class="clean">
+            <li>Discover + basis meter</li>
+            <li>After-hours awareness</li>
+            <li>o1 + Kyber swaps</li>
+            <li>Profile journal + sync</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag warn">Next</span>
+          <h3 style="margin-top:0.75rem;">Sharper marks</h3>
+          <ul class="clean">
+            <li>Richer equity refs</li>
+            <li>Alerts / shareable desks</li>
+            <li>Deeper mobile polish</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag" style="color:var(--cerulean);border-color:rgba(60,138,255,0.4);background:rgba(60,138,255,0.1);">Later</span>
+          <h3 style="margin-top:0.75rem;">Scale</h3>
+          <ul class="clean">
+            <li>Pro SaaS</li>
+            <li>Public API</li>
+            <li>Optional incentives</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar"><span>basis</span><span>12 / <span class="total"></span></span></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide" data-title="Ask">
+      <p class="eyebrow">The ask</p>
+      <h2>Build the default desk for stock pairs on Base.</h2>
+      <p class="lead">We’re looking for design partners, distribution (Base / o1 / terminal communities), and capital that values shipped product over narrative theater.</p>
+      <div class="hero-actions">
+        <a class="pill" href="https://basis-brown.vercel.app" target="_blank" rel="noreferrer">Open Basis ↗</a>
+        <a class="pill ghost" href="https://github.com/AmaanSayyad/Basis" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="pill ghost" href="https://x.com/Basisbrown" target="_blank" rel="noreferrer">X</a>
+        <a class="pill ghost" href="https://t.me/basisbrown" target="_blank" rel="noreferrer">Telegram</a>
+        <a class="pill ghost" href="./litepaper.md" target="_blank" rel="noreferrer">Litepaper</a>
+      </div>
+      <p style="margin-top:2rem;font-size:0.85rem;color:var(--steel);max-width:40rem;">
+        Not financial advice. Coinbase tokenized stocks &amp; stock-paired markets are for eligible non-U.S. users only. Not available to U.S. persons.
+      </p>
+      <div class="footer-bar"><span>basis</span><span>13 / <span class="total"></span></span></div>
+    </section>
+  </div>
+
+  <div class="nav">
+    <button type="button" id="prev" aria-label="Previous">←</button>
+    <button type="button" id="next" aria-label="Next">→</button>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const progress = document.getElementById("progress");
+    const totals = document.querySelectorAll(".total");
+    totals.forEach((el) => (el.textContent = String(slides.length).padStart(2, "0")));
+    let i = 0;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+      progress.style.width = ((i + 1) / slides.length) * 100 + "%";
+      document.title = "Basis — " + (slides[i].dataset.title || "Pitch Deck");
+    }
+    document.getElementById("prev").onclick = () => show(i - 1);
+    document.getElementById("next").onclick = () => show(i + 1);
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+      if (e.key === "Home") show(0);
+      if (e.key === "End") show(slides.length - 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>

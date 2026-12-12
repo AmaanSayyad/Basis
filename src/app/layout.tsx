@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Inter_Tight, Roboto_Mono, Doto } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { VercelAnalytics } from "@/components/analytics/vercel-analytics";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
   title: "basis - stock-pair trading terminal on Base",
   description:
     "Trade o1 stock-paired launches on Base. Basis meter, after-hours risk, and live flow - built for Stocks Maxxing.",
+  metadataBase: new URL("https://basis-brown.vercel.app"),
   icons: {
     icon: [{ url: "/logos/basis.svg", type: "image/svg+xml" }],
     apple: [{ url: "/logos/basis-logo.png" }],
@@ -42,7 +44,11 @@ export const metadata: Metadata = {
     title: "basis",
     description: "Where stock pairs get a trading desk - on Base.",
     type: "website",
+    url: "https://basis-brown.vercel.app",
     images: [{ url: "/logos/basis-logo.png" }],
+  },
+  other: {
+    "github:repo": "https://github.com/AmaanSayyad/Basis",
   },
 };
 
@@ -61,6 +67,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full antialiased">
         <Providers cookies={cookies}>{children}</Providers>
+        <VercelAnalytics />
       </body>
     </html>
   );
