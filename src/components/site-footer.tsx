@@ -170,7 +170,7 @@ export function SiteFooter() {
               <ul className="flex flex-col gap-3.5">
                 {solutions.map((l) => (
                   <li key={l.label}>
-                    <FooterLink href={l.href} external={l.external}>
+                    <FooterLink href={l.href}>
                       {l.label}
                     </FooterLink>
                   </li>
