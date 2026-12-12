@@ -32,17 +32,18 @@ const doto = Doto({
 });
 
 export const metadata: Metadata = {
-  title: "basis - stock-pair trading terminal on Base",
+  title: "basis — stock-pair trading terminal on Base · $BasisBrown",
   description:
-    "Trade o1 stock-paired launches on Base. Basis meter, after-hours risk, and live flow - built for Stocks Maxxing.",
+    "Trade o1 stock-paired launches on Base. $BasisBrown / NVDAc live. Basis meter, after-hours risk, and wallet-native swaps.",
   metadataBase: new URL("https://basis-brown.vercel.app"),
   icons: {
     icon: [{ url: "/logos/basis.svg", type: "image/svg+xml" }],
     apple: [{ url: "/logos/basis-logo.png" }],
   },
   openGraph: {
-    title: "basis",
-    description: "Where stock pairs get a trading desk - on Base.",
+    title: "basis · $BasisBrown / NVDAc",
+    description:
+      "Where stock pairs get a trading desk on Base. CA 0xA96D5C8654E87fDed770D472A719312298445801",
     type: "website",
     url: "https://basis-brown.vercel.app",
     images: [{ url: "/logos/basis-logo.png" }],

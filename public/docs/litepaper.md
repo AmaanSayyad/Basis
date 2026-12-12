@@ -269,6 +269,17 @@ Discover the pair. Read the basis. Respect the session. Confirm in wallet.
 
 This document is for informational purposes only. Nothing herein is an offer to sell or a solicitation to buy any security, token, or financial instrument. Trading cryptoassets and tokenized equities involves substantial risk of loss. Coinbase tokenized stocks and stock-paired markets are for eligible non-U.S. users only. Not available to U.S. persons. Not financial advice.
 
+### Token (live on Base)
+
+| Field | Value |
+|-------|--------|
+| Name / symbol | **Basis** / **BasisBrown** |
+| Pair | **BasisBrown / NVDAc** (Uniswap v4 · locked pool on o1) |
+| Contract (CA) | [`0xA96D5C8654E87fDed770D472A719312298445801`](https://basescan.org/token/0xA96D5C8654E87fDed770D472A719312298445801) |
+| Pool | [`0x17ef1249…5cc25a`](https://dexscreener.com/base/0x17ef1249c8ad9f6b5fac6033432f85ebc86f3c77ef527593c6fb65d5155cc25a) |
+| o1 | [launch.o1.exchange](https://launch.o1.exchange/token/0xa96d5c8654e87fded770d472a719312298445801?chain=8453) |
+| Chain | Base (`8453`) |
+
 ### Contact
 
 Product: [basis-brown.vercel.app](https://basis-brown.vercel.app)  

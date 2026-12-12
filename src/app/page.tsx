@@ -18,6 +18,7 @@ import {
 import { StocksMaxxingWave } from "@/components/stocksmaxxing-wave";
 import { BaseBrandSections } from "@/components/base-brand-sections";
 import { usePairs } from "@/hooks/usePairs";
+import { BASIS_APP_TOKEN_PATH, BASIS_O1_URL } from "@/lib/links";
 import { formatPct, formatUsd } from "@/lib/utils";
 
 export default function HomePage() {
@@ -100,6 +101,22 @@ export default function HomePage() {
               Start trading
               <ArrowUpRight size={18} />
             </Link>
+            <Link
+              href={BASIS_APP_TOKEN_PATH}
+              className="btn-ghost justify-center px-8 py-3.5 text-base"
+            >
+              Trade $BasisBrown
+              <ArrowUpRight size={18} />
+            </Link>
+            <a
+              href={BASIS_O1_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-ghost justify-center px-6 py-3.5 text-sm text-[var(--fog)]"
+            >
+              o1 launch
+              <ArrowUpRight size={16} />
+            </a>
           </motion.div>
         </div>
 

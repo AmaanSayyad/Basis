@@ -1,10 +1,22 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { CopyCa } from "@/components/copy-ca";
+import {
+  BASIS_APP_TOKEN_PATH,
+  BASIS_BASESCAN_URL,
+  BASIS_DEXSCREENER_URL,
+  BASIS_O1_URL,
+  GITHUB_REPO_URL,
+  TELEGRAM_URL,
+  X_URL,
+} from "@/lib/links";
+import { BASIS_TOKEN_CA } from "@/lib/token";
 
 const solutions = [
   { label: "Discover", href: "/discover" },
   { label: "Live pairs", href: "/#live" },
   { label: "Profile", href: "/profile" },
+  { label: "Trade $BasisBrown", href: BASIS_APP_TOKEN_PATH },
 ];
 
 const resources = [
@@ -12,9 +24,11 @@ const resources = [
   { label: "Litepaper", href: "/docs/litepaper.md", external: true },
   { label: "Architecture", href: "/docs/architecture.md", external: true },
   { label: "Pitch deck", href: "/docs/pitch-deck.html", external: true },
+  { label: "o1 Launchpad", href: BASIS_O1_URL, external: true },
+  { label: "DexScreener", href: BASIS_DEXSCREENER_URL, external: true },
   {
     label: "GitHub",
-    href: "https://github.com/AmaanSayyad/Basis",
+    href: GITHUB_REPO_URL,
     external: true,
   },
 ];
@@ -109,17 +123,17 @@ function BasisWordmark() {
 const socials = [
   {
     label: "X",
-    href: "https://x.com/Basisbrown",
+    href: X_URL,
     icon: <XIcon className="h-[18px] w-[18px]" />,
   },
   {
     label: "Telegram",
-    href: "https://t.me/basisbrown",
+    href: TELEGRAM_URL,
     icon: <TelegramIcon className="h-[18px] w-[18px]" />,
   },
   {
     label: "GitHub",
-    href: "https://github.com/AmaanSayyad/Basis",
+    href: GITHUB_REPO_URL,
     icon: <GithubIcon className="h-[18px] w-[18px]" />,
   },
 ];
@@ -149,9 +163,41 @@ export function SiteFooter() {
                 <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
                 All Systems Operational
               </div>
-              <p className="mb-6 text-sm leading-relaxed text-[var(--gray-60)]">
-                Trade the basis on Base.
+              <p className="mb-4 text-sm leading-relaxed text-[var(--gray-60)]">
+                Trade the basis on Base. $BasisBrown / NVDAc live on o1.
               </p>
+              <div className="mb-5">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                  Token CA · Base
+                </p>
+                <CopyCa address={BASIS_TOKEN_CA} compact className="max-w-full" />
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+                  <a
+                    href={BASIS_O1_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--base-blue-ui)] transition hover:underline"
+                  >
+                    o1
+                  </a>
+                  <a
+                    href={BASIS_DEXSCREENER_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--base-blue-ui)] transition hover:underline"
+                  >
+                    DexScreener
+                  </a>
+                  <a
+                    href={BASIS_BASESCAN_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--base-blue-ui)] transition hover:underline"
+                  >
+                    Basescan
+                  </a>
+                </div>
+              </div>
               <div className="flex items-center gap-1">
                 {socials.map((s) => (
                   <a
@@ -209,35 +255,43 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 border-t border-[var(--line)] pt-6 sm:mt-14 sm:pt-7">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
-            <span>© {new Date().getFullYear()} basis</span>
-            <span aria-hidden>·</span>
-            <a
-              href="https://x.com/Basisbrown"
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              X
-            </a>
-            <span aria-hidden>·</span>
-            <a
-              href="https://t.me/basisbrown"
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              Telegram
-            </a>
-            <span aria-hidden>·</span>
-            <a
-              href="https://github.com/AmaanSayyad/Basis"
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              GitHub
-            </a>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
+              <span>© {new Date().getFullYear()} basis</span>
+              <span aria-hidden>·</span>
+              <a
+                href={X_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-white"
+              >
+                X
+              </a>
+              <span aria-hidden>·</span>
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-white"
+              >
+                Telegram
+              </a>
+              <span aria-hidden>·</span>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-white"
+              >
+                GitHub
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gray-40)]">
+                CA
+              </span>
+              <CopyCa address={BASIS_TOKEN_CA} compact />
+            </div>
           </div>
         </div>
 

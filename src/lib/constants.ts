@@ -1,3 +1,5 @@
+import { BASIS_TOKEN_CA } from "./token";
+
 /** Base mainnet chain id used across swaps and wallet guards. */
 export const BASE_CHAIN_ID = 8453 as const;
 
@@ -6,6 +8,9 @@ export const DEFAULT_PAIRS_LIMIT = 25 as const;
 
 /** USDC on Base — common quote for external DexScreener pairs. */
 export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as const;
+
+/** Live BasisBrown project token CA on Base (re-export). */
+export const BASIS_TOKEN_ADDRESS = BASIS_TOKEN_CA;
 
 /**
  * Basis protocol fee on executed notional (basis points).
