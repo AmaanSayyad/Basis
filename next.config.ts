@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: import("next").NextConfig: NextConfig = {
+const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "gmgn.ai" },
@@ -10,6 +10,8 @@ const nextConfig: import("next").NextConfig: NextConfig = {
       { protocol: "https", hostname: "metadata.coinbase.com" },
       { protocol: "https", hostname: "**.o1.exchange" },
       { protocol: "https", hostname: "launch.o1.exchange" },
+      { protocol: "https", hostname: "cdn.dexscreener.com" },
+      { protocol: "https", hostname: "www.google.com" },
     ],
   },
   typescript: { ignoreBuildErrors: true },
