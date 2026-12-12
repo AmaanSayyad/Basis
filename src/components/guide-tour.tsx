@@ -201,11 +201,15 @@ function placeCard(
     right: vw - (rect.left + rect.width),
   };
 
+  const sides: Array<"top" | "bottom" | "left" | "right"> = [
+    "bottom",
+    "top",
+    "right",
+    "left",
+  ];
   let side: "top" | "bottom" | "left" | "right" =
     prefer === "auto"
-      ? (["bottom", "top", "right", "left"] as const).sort(
-          (a, b) => space[b] - space[a],
-        )[0]
+      ? [...sides].sort((a, b) => space[b] - space[a])[0]
       : prefer;
 
   // Prefer bottom/top on narrow screens
