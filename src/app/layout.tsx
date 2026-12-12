@@ -1,8 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Inter_Tight, Roboto_Mono, Doto } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#000000",
+};
 
 const sans = Inter_Tight({
   variable: "--font-sans",
@@ -23,14 +31,18 @@ const doto = Doto({
 });
 
 export const metadata: Metadata = {
-  title: "basis — stock-pair trading terminal on Base",
+  title: "basis - stock-pair trading terminal on Base",
   description:
-    "Trade o1 stock-paired launches on Base. Basis meter, after-hours risk, and live flow — built for Stocks Maxxing.",
-  icons: { icon: "/favicon.svg" },
+    "Trade o1 stock-paired launches on Base. Basis meter, after-hours risk, and live flow - built for Stocks Maxxing.",
+  icons: {
+    icon: [{ url: "/logos/basis.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/logos/basis-logo.png" }],
+  },
   openGraph: {
     title: "basis",
-    description: "Where stock pairs get a trading desk — on Base.",
+    description: "Where stock pairs get a trading desk - on Base.",
     type: "website",
+    images: [{ url: "/logos/basis-logo.png" }],
   },
 };
 

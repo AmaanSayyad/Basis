@@ -26,3 +26,17 @@ export function tradingViewSymbol(stockSymbol: string): string {
   const s = stockSymbol.trim().toUpperCase();
   return TV_SYMBOL[s] ?? `NASDAQ:${s}`;
 }
+
+/** True when quote maps to a real equity chart (not USDC/ETH/meme quotes). */
+export function hasTradingViewEquity(stockSymbol: string): boolean {
+  return stockSymbol.trim().toUpperCase() in TV_SYMBOL;
+}
+
+export function gmgnChartUrl(tokenAddress: string, opts?: { interval?: string }) {
+  const interval = opts?.interval ?? "15";
+  return `https://www.gmgn.cc/kline/base/${tokenAddress}?theme=dark&interval=${interval}`;
+}
+
+export function gmgnTokenUrl(tokenAddress: string) {
+  return `https://gmgn.ai/base/token/${tokenAddress}`;
+}

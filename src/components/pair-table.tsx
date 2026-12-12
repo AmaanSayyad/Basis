@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BasisPair } from "@/lib/types";
 import { cn, formatAge, formatCompact, formatUsd } from "@/lib/utils";
 import { BasisMeter } from "./basis-meter";
-import { Sparkline } from "./sparkline";
+import { PairChartMini } from "./pair-chart-mini";
+import { PairAvatar } from "./pair-avatar";
 
 export function PairTable({
   pairs,
@@ -15,16 +15,23 @@ export function PairTable({
   onToggleWatch,
   quickBuyUsd,
   onQuickBuy,
+  className,
 }: {
   pairs: BasisPair[];
   watchlistHas: (id: string) => boolean;
   onToggleWatch: (id: string) => void;
   quickBuyUsd: number;
   onQuickBuy: (pair: BasisPair) => void;
+  className?: string;
 }) {
   return (
-    <div className="panel overflow-hidden rounded-3xl">
-      <div className="hidden grid-cols-[minmax(220px,1.4fr)_70px_repeat(5,minmax(90px,1fr))_110px] gap-2 border-b border-[var(--line)] px-4 py-3 text-[10px] uppercase tracking-[0.16em] text-[var(--steel)] lg:grid">
+    <div
+      className={cn(
+        "panel flex h-full min-h-0 flex-col overflow-hidden rounded-3xl",
+        className,
+      )}
+    >
+      <div className="hidden shrink-0 grid-cols-[minmax(220px,1.4fr)_148px_repeat(5,minmax(90px,1fr))_110px] gap-2 border-b border-[var(--line)] px-4 py-3 text-[10px] uppercase tracking-[0.16em] text-[var(--steel)] lg:grid">
         <div className="flex items-center gap-3">
           <span>Token</span>
           <span className="rounded-full border border-[var(--line)] bg-black px-2 py-0.5 mono text-[var(--base-cerulean)]">
@@ -40,7 +47,7 @@ export function PairTable({
         <div className="text-right">Age</div>
       </div>
 
-      <div className="max-h-[calc(100vh-280px)] overflow-auto scroll-thin">
+      <div className="min-h-0 flex-1 overflow-auto scroll-thin">
         <AnimatePresence initial={false}>
           {pairs.map((p, idx) => {
             const watched = watchlistHas(p.id);
@@ -52,15 +59,15 @@ export function PairTable({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.015, 0.3) }}
-                className="row-hover border-b border-[var(--line)] px-3 py-3 lg:grid lg:grid-cols-[minmax(220px,1.4fr)_70px_repeat(5,minmax(90px,1fr))_110px] lg:items-center lg:gap-2 lg:px-4"
+                className="row-hover border-b border-[var(--line)] px-3 py-3 lg:grid lg:grid-cols-[minmax(220px,1.4fr)_148px_repeat(5,minmax(90px,1fr))_110px] lg:items-center lg:gap-2 lg:px-4"
               >
-                <div className="mb-3 flex items-center gap-3 lg:mb-0">
+                <div className="mb-3 flex items-center gap-2.5 sm:gap-3 lg:mb-0">
                   <button
                     type="button"
                     aria-label="Watch"
                     onClick={() => onToggleWatch(p.id)}
                     className={cn(
-                      "rounded p-1 transition",
+                      "rounded p-1.5 transition",
                       watched
                         ? "text-[var(--base-cerulean)]"
                         : "text-[var(--steel)] hover:text-white",
@@ -70,9 +77,14 @@ export function PairTable({
                   </button>
                   <Link
                     href={`/token/${p.address}`}
-                    className="flex min-w-0 items-center gap-3"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3"
                   >
-                    <TokenAvatar pair={p} />
+                    <PairAvatar
+                      symbol={p.symbol}
+                      stockSymbol={p.stockSymbol}
+                      imageUrl={p.imageUrl}
+                      size="md"
+                    />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="truncate font-semibold">{p.symbol}</span>
@@ -90,53 +102,61 @@ export function PairTable({
                   <button
                     type="button"
                     onClick={() => onQuickBuy(p)}
-                    className="ml-auto rounded-full bg-[var(--base-blue-ui)] px-3 py-1.5 text-xs font-bold text-white shadow-[0_0_18px_var(--glow)] transition hover:brightness-110"
+                    className="ml-auto shrink-0 rounded-full bg-[var(--base-blue-ui)] px-3 py-2 text-xs font-bold text-white shadow-[0_0_18px_var(--glow)] transition hover:brightness-110"
                   >
                     Buy
                   </button>
                 </div>
 
                 <div className="mb-2 hidden lg:mb-0 lg:block">
-                  <Sparkline seed={p.priceUsd || p.mcapUsd || 1} positive={up} />
-                </div>
-
-                <Cell
-                  label="Mcap"
-                  mono
-                  className={up ? "text-[var(--bid)]" : "text-[var(--ask)]"}
-                >
-                  {formatUsd(p.mcapUsd)}
-                </Cell>
-                <Cell label="Vol" mono>
-                  {formatUsd(p.volume24h)}
-                </Cell>
-                <Cell label="Liq" mono>
-                  {formatUsd(p.liquidityUsd)}
-                </Cell>
-                <Cell label="Stock" mono>
-                  <span className="text-white">{p.stockSymbol}</span>
-                  <span className="ml-1 text-[var(--steel)]">
-                    {formatUsd(p.stockPriceUsd)}
-                  </span>
-                </Cell>
-                <div className="mb-2 lg:mb-0">
-                  <div className="mb-1 text-[10px] uppercase tracking-wider text-[var(--steel)] lg:hidden">
-                    Basis
-                  </div>
-                  <BasisMeter
-                    bps={p.basisBps}
+                  <PairChartMini
                     stockSymbol={p.stockSymbol}
-                    size="sm"
+                    tokenAddress={p.address}
+                    symbol={p.symbol}
+                    seed={p.priceUsd || p.mcapUsd || 1}
+                    positive={up}
                   />
                 </div>
-                <div className="flex items-center justify-between lg:justify-end">
-                  <span className="text-[10px] uppercase tracking-wider text-[var(--steel)] lg:hidden">
-                    Age / tx
-                  </span>
-                  <div className="text-right mono text-sm text-[var(--fog)]">
-                    <div>{formatAge(p.createdAt)}</div>
-                    <div className="text-[11px] text-[var(--steel)]">
-                      {formatCompact(p.trades24h)} tx
+
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 lg:contents">
+                  <Cell
+                    label="Mcap"
+                    mono
+                    className={up ? "text-[var(--bid)]" : "text-[var(--ask)]"}
+                  >
+                    {formatUsd(p.mcapUsd)}
+                  </Cell>
+                  <Cell label="Vol" mono>
+                    {formatUsd(p.volume24h)}
+                  </Cell>
+                  <Cell label="Liq" mono>
+                    {formatUsd(p.liquidityUsd)}
+                  </Cell>
+                  <Cell label="Stock" mono>
+                    <span className="text-white">{p.stockSymbol}</span>
+                    <span className="ml-1 text-[var(--steel)]">
+                      {formatUsd(p.stockPriceUsd)}
+                    </span>
+                  </Cell>
+                  <div className="mb-0 lg:mb-0">
+                    <div className="mb-1 text-[10px] uppercase tracking-wider text-[var(--steel)] lg:hidden">
+                      Basis
+                    </div>
+                    <BasisMeter
+                      bps={p.basisBps}
+                      stockSymbol={p.stockSymbol}
+                      size="sm"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between lg:justify-end">
+                    <span className="text-[10px] uppercase tracking-wider text-[var(--steel)] lg:hidden">
+                      Age / tx
+                    </span>
+                    <div className="text-right mono text-sm text-[var(--fog)]">
+                      <div>{formatAge(p.createdAt)}</div>
+                      <div className="text-[11px] text-[var(--steel)]">
+                        {formatCompact(p.trades24h)} tx
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -175,22 +195,4 @@ function Cell({
   );
 }
 
-function TokenAvatar({ pair }: { pair: BasisPair }) {
-  if (pair.imageUrl) {
-    return (
-      <Image
-        src={pair.imageUrl}
-        alt={pair.symbol}
-        width={36}
-        height={36}
-        unoptimized
-        className="h-9 w-9 rounded-full border border-[var(--line)] object-cover"
-      />
-    );
-  }
-  return (
-    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--gray-10)] text-xs font-bold text-[var(--base-cerulean)]">
-      {pair.symbol.slice(0, 2)}
-    </div>
-  );
-}
+

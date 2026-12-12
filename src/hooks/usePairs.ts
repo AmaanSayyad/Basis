@@ -16,13 +16,28 @@ export function usePairs(opts?: { stock?: string; sort?: string }) {
   return useQuery({
     queryKey: ["pairs", stock, sort],
     queryFn: async (): Promise<PairsResponse> => {
-      const params = new URLSearchParams({ sort, limit: "60" });
+      const params = new URLSearchParams({
+        sort: sort === "new" || sort === "newest" ? "newest" : "trending",
+        limit: "25",
+      });
       if (stock && stock !== "ALL") params.set("stock", stock);
-      const res = await fetch(`/api/pairs?${params}`);
-      if (!res.ok) throw new Error("Failed to fetch pairs");
-      return res.json();
+      const res = await fetch(`/api/pairs?${params}`, { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error || "Failed to fetch pairs");
+      }
+      return {
+        pairs: json.pairs ?? [],
+        marketOpen: Boolean(json.marketOpen),
+        fetchedAt: json.fetchedAt ?? new Date().toISOString(),
+      };
     },
-    refetchInterval: 20_000,
+    // Keep o1 keyless quota for swaps — lists are cheap but add up
+    staleTime: 90_000,
+    refetchInterval: 120_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+    retryDelay: 5000,
   });
 }
 
@@ -37,5 +52,34 @@ export function usePair(address: string) {
     },
     enabled: Boolean(address),
     refetchInterval: 15_000,
+  });
+}
+
+export type TokenSearchPayload = {
+  pairs: BasisPair[];
+  degraded?: boolean;
+  invalidAddress?: boolean;
+};
+
+/** Remote o1 search across RWA + standard launches (address, symbol, name…). */
+export function useTokenSearch(q: string, enabled = true) {
+  const query = q.trim();
+  return useQuery({
+    queryKey: ["token-search", query],
+    queryFn: async (): Promise<TokenSearchPayload> => {
+      const res = await fetch(
+        `/api/pairs/search?q=${encodeURIComponent(query)}&market=all&limit=25`,
+        { cache: "no-store" },
+      );
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error || "Search failed");
+      return {
+        pairs: json.pairs ?? [],
+        degraded: Boolean(json.degraded),
+        invalidAddress: Boolean(json.invalidAddress),
+      };
+    },
+    enabled: enabled && query.length >= 1,
+    staleTime: 15_000,
   });
 }

@@ -30,8 +30,19 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof O1ApiError) {
       return NextResponse.json(
-        { error: e.message, code: e.code, action: e.action },
-        { status: e.status },
+        {
+          error: e.message,
+          code: e.code,
+          action: e.action,
+          retryAfterSec: e.retryAfterSec,
+        },
+        {
+          status: e.status,
+          headers:
+            e.retryAfterSec != null
+              ? { "Retry-After": String(e.retryAfterSec) }
+              : undefined,
+        },
       );
     }
     return NextResponse.json(

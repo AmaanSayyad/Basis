@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, LayoutList, Radio, Star, Trophy } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Bell, Radio, Star, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type RailTab = "feed" | "watch" | "board" | "following";
@@ -9,7 +10,7 @@ const ITEMS: {
   id: RailTab;
   label: string;
   hint: string;
-  Icon: typeof LayoutList;
+  Icon: LucideIcon;
 }[] = [
   { id: "feed", label: "Feed", hint: "Live stock-pair flow", Icon: Radio },
   { id: "watch", label: "Watch", hint: "Starred pairs", Icon: Star },
@@ -27,7 +28,7 @@ export function SideRail({
   return (
     <nav
       aria-label="Discover panels"
-      className="panel sticky top-20 z-[2] flex gap-1 rounded-[1.75rem] p-1.5 md:flex-col md:gap-1.5"
+      className="panel z-[2] flex gap-1 rounded-[1.75rem] p-1.5 lg:sticky lg:top-20 lg:flex-col lg:gap-1.5"
     >
       {ITEMS.map(({ id, label, hint, Icon }) => {
         const active = tab === id;

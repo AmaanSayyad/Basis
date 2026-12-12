@@ -42,10 +42,11 @@ export type BasisPair = {
   symbol: string;
   decimals: number;
   imageUrl?: string;
+  /** Quote asset ticker (stock for RWA, or USDC/ETH/etc for standard) */
   stockSymbol: string;
   stockAddress: string;
   stockDecimals: number;
-  market?: "standard" | "rwa" | "external" | string;
+  market?: "standard" | "rwa" | string;
   poolId: string;
   createdAt: string;
   priceUsd: number;
@@ -58,10 +59,12 @@ export type BasisPair = {
   trades24h: number;
   stockPriceUsd: number;
   stockUpdatedAt?: string;
+  /** Rough basis: how expensive the meme is relative to stock inventory context */
   basisBps: number;
   tax: boolean;
   lastTradeAt?: string;
   change24hProxy: number;
+  /** o1 launch vs DexScreener / other Base token */
   source?: "o1" | "dexscreener";
   externalUrl?: string;
 };
@@ -79,24 +82,36 @@ export type PlanIssue = {
   remediation_step_id?: string;
 };
 
-export type SwapStep =
-  | {
-      kind: "transaction";
-      transaction: {
-        to: string;
-        data: `0x${string}`;
-        value?: string;
-      };
-    }
-  | {
-      kind: "typed_data";
-      typed_data: {
-        domain: Record<string, unknown>;
-        types: Record<string, unknown>;
-        primaryType: string;
-        message: Record<string, unknown>;
-      };
-    };
+export type TxRequest = {
+  chain_id: number;
+  from: string;
+  to: string;
+  data: `0x${string}`;
+  value: string;
+};
+
+export type TypedDataStep = {
+  id: string;
+  kind: "typed_data";
+  label: string;
+  depends_on: string[];
+  typed_data: {
+    domain: Record<string, unknown>;
+    types: Record<string, Array<{ name: string; type: string }>>;
+    primaryType: string;
+    message: Record<string, unknown>;
+  };
+};
+
+export type TransactionStep = {
+  id: string;
+  kind: "transaction";
+  label: string;
+  depends_on: string[];
+  transaction: TxRequest;
+};
+
+export type SwapStep = TransactionStep | TypedDataStep;
 
 export type SwapQuote = {
   quote_id: string;

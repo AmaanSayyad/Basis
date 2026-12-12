@@ -66,57 +66,66 @@ export function listTrades(wallet?: string): TradeRecord[] {
 }
 
 export function recordTrade(
-  input: Omit<TradeRecord, "id" | "createdAt"> & { createdAt?: string },
+  input: Omit<TradeRecord, "id" | "createdAt"> & {
+    createdAt?: string;
+    id?: string;
+  },
 ): TradeRecord {
   const row: TradeRecord = {
     ...input,
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    id:
+      input.id ??
+      `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
     wallet: input.wallet.toLowerCase(),
     tokenAddress: input.tokenAddress.toLowerCase(),
     createdAt: input.createdAt ?? new Date().toISOString(),
   };
   const all = readAll();
-  // de-dupe by tx hash
-  if (row.txHash && all.some((t) => t.txHash === row.txHash)) {
-    return all.find((t) => t.txHash === row.txHash)!;
+  // de-dupe by tx + token + side (Basescan can emit both directions)
+  const dup = all.find(
+    (t) =>
+      t.txHash &&
+      t.txHash === row.txHash &&
+      t.tokenAddress === row.tokenAddress &&
+      t.side === row.side,
+  );
+  if (dup) {
+    // Prefer row with more USD notional / image metadata
+    const merged: TradeRecord = {
+      ...dup,
+      ...row,
+      usdNotional: Math.max(dup.usdNotional, row.usdNotional),
+      tokenAmount: row.tokenAmount || dup.tokenAmount,
+      priceUsd: row.priceUsd || dup.priceUsd,
+      imageUrl: row.imageUrl || dup.imageUrl,
+      stockSymbol:
+        row.stockSymbol !== "—" ? row.stockSymbol : dup.stockSymbol,
+      name: row.name || dup.name,
+      symbol: row.symbol || dup.symbol,
+    };
+    const next = all.map((t) => (t.id === dup.id ? merged : t));
+    writeAll(next);
+    return merged;
   }
   all.unshift(row);
   writeAll(all);
   return row;
 }
 
+/** Merge remote fills into the local journal (idempotent). */
+export function mergeRemoteTrades(rows: TradeRecord[]): number {
+  let added = 0;
+  for (const row of rows) {
+    const before = readAll().length;
+    recordTrade(row);
+    if (readAll().length > before) added += 1;
+  }
+  return added;
+}
+
 export function clearTrades(wallet: string) {
   const w = wallet.toLowerCase();
   writeAll(readAll().filter((t) => t.wallet.toLowerCase() !== w));
-}
-
-/** Merge remote/Basescan fills into the local journal; returns newly added count. */
-export function mergeRemoteTrades(remote: TradeRecord[]): number {
-  if (!remote?.length) return 0;
-  const all = readAll();
-  const byTx = new Set(all.map((t) => t.txHash).filter(Boolean) as string[]);
-  const byId = new Set(all.map((t) => t.id));
-  let added = 0;
-  for (const row of remote) {
-    if (row.txHash && byTx.has(row.txHash)) continue;
-    if (byId.has(row.id)) continue;
-    all.push({
-      ...row,
-      wallet: row.wallet.toLowerCase(),
-      tokenAddress: row.tokenAddress.toLowerCase(),
-    });
-    if (row.txHash) byTx.add(row.txHash);
-    byId.add(row.id);
-    added += 1;
-  }
-  if (added) {
-    all.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-    writeAll(all);
-  }
-  return added;
 }
 
 /** Build open positions from fills + live marks. */

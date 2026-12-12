@@ -8,10 +8,16 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PairAvatar } from "@/components/pair-avatar";
 import { TradingViewChart } from "@/components/tradingview-chart";
+import { GmgnChart } from "@/components/gmgn-chart";
 import { TradePanel } from "@/components/trade-panel";
 import { BasisMeter } from "@/components/basis-meter";
 import { usePair } from "@/hooks/usePairs";
 import { useWatchlist } from "@/hooks/useWatchlist";
+import {
+  gmgnTokenUrl,
+  hasTradingViewEquity,
+  tradingViewSymbol,
+} from "@/lib/tradingview";
 import { cn, formatAge, formatUsd, isUsMarketOpen, shortAddr } from "@/lib/utils";
 
 export default function TokenPage({
@@ -23,6 +29,7 @@ export default function TokenPage({
   const { data: pair, isLoading, error } = usePair(address);
   const { has, toggle } = useWatchlist();
   const marketOpen = isUsMarketOpen();
+  const useEquityChart = pair ? hasTradingViewEquity(pair.stockSymbol) : false;
 
   return (
     <div className="relative min-h-screen bg-black">
@@ -34,10 +41,10 @@ export default function TokenPage({
       <div className="relative z-[1]">
         <SiteHeader solid marketOpen={marketOpen} />
 
-        <main className="mx-auto max-w-[1600px] px-3 py-5 sm:px-5">
+        <main className="mx-auto max-w-[1600px] px-3 py-4 sm:px-5 sm:py-5">
           <Link
             href="/discover"
-            className="mb-4 inline-flex items-center gap-2 text-sm text-[var(--steel)] hover:text-white"
+            className="mb-3 inline-flex items-center gap-2 text-sm text-[var(--steel)] hover:text-white sm:mb-4"
           >
             <ArrowLeft size={14} /> Back to discover
           </Link>
@@ -48,12 +55,17 @@ export default function TokenPage({
 
           {error && (
             <div className="panel rounded-3xl p-8 text-center text-[var(--ask)]">
-              Couldn’t load this pair. It may be too new to index.
-              <div className="mt-4">
-                <Link
-                  href="/discover"
+              Couldn’t load this token on Base. Check the contract address.
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={`https://dexscreener.com/base/${address}`}
+                  target="_blank"
+                  rel="noreferrer"
                   className="text-[var(--base-cerulean)] underline"
                 >
+                  Open on DexScreener
+                </a>
+                <Link href="/discover" className="text-[var(--steel)] underline">
                   Back to discover
                 </Link>
               </div>
@@ -112,11 +124,15 @@ export default function TokenPage({
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-[var(--line)] pt-3 lg:border-0 lg:pt-0">
-                  <PriceBlock label="Mark" value={formatUsd(pair.priceUsd, 6)} large />
+                <div className="grid grid-cols-2 gap-3 border-t border-[var(--line)] pt-3 sm:flex sm:flex-wrap sm:items-end sm:gap-x-6 sm:gap-y-3 lg:border-0 lg:pt-0">
+                  <PriceBlock label="Mark" value={formatUsd(pair.priceUsd)} large />
                   <PriceBlock
                     label={`${pair.stockSymbol} spot`}
-                    value={formatUsd(pair.stockPriceUsd)}
+                    value={
+                      pair.stockPriceUsd > 0
+                        ? formatUsd(pair.stockPriceUsd)
+                        : "—"
+                    }
                   />
                   <PriceBlock label="Mcap" value={formatUsd(pair.mcapUsd)} />
                   <PriceBlock label="Liq" value={formatUsd(pair.liquidityUsd)} />
@@ -141,23 +157,38 @@ export default function TokenPage({
                 <div className="panel flex min-h-0 flex-col overflow-hidden rounded-3xl">
                   <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
                     <span className="text-xs text-[var(--steel)]">
-                      {pair.stockSymbol} · TradingView
+                      {useEquityChart
+                        ? `${pair.stockSymbol} · TradingView`
+                        : `${pair.symbol} · GMGN chart`}
                     </span>
                     <a
-                      href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(pair.stockSymbol)}`}
+                      href={
+                        useEquityChart
+                          ? `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tradingViewSymbol(pair.stockSymbol))}`
+                          : gmgnTokenUrl(pair.address)
+                      }
                       target="_blank"
                       rel="noreferrer"
                       className="mono text-[10px] text-[var(--base-cerulean)] hover:underline"
                     >
-                      Full chart
+                      {useEquityChart ? "Full chart" : "Open GMGN"}
                     </a>
                   </div>
                   <div className="p-2 sm:p-3">
-                    <TradingViewChart
-                      stockSymbol={pair.stockSymbol}
-                      height={520}
-                      className="!rounded-2xl"
-                    />
+                    {useEquityChart ? (
+                      <TradingViewChart
+                        stockSymbol={pair.stockSymbol}
+                        height={520}
+                        className="!rounded-2xl"
+                      />
+                    ) : (
+                      <GmgnChart
+                        tokenAddress={pair.address}
+                        symbol={pair.symbol}
+                        height={520}
+                        className="!rounded-2xl"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -166,60 +197,90 @@ export default function TokenPage({
                 </div>
               </div>
 
-              {/* Full-width basis strip */}
-              <div className="panel overflow-hidden rounded-3xl">
-                <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
-                  <div className="space-y-4 border-b border-[var(--line)] p-5 lg:border-b-0 lg:border-r">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 className="text-sm font-semibold text-white">
-                          Basis vs {pair.stockSymbol}
-                        </h2>
-                        <p className="mt-0.5 text-[11px] text-[var(--steel)]">
-                          Premium / discount vs cash equity reference
-                        </p>
-                      </div>
-                      <BasisBadge bps={pair.basisBps} />
-                    </div>
-                    <BasisMeter
-                      bps={pair.basisBps}
-                      stockSymbol={pair.stockSymbol}
-                      size="lg"
-                      showScale
+              {/* Full-width basis strip (o1 stock launches) or market facts (external) */}
+              {pair.source === "dexscreener" || pair.market === "external" ? (
+                <div className="panel rounded-3xl p-5">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Fact label="Quote" value={pair.stockSymbol} hint="Pool quote" />
+                    <Fact label="Chain" value="Base" hint="Mainnet 8453" />
+                    <Fact
+                      label="24h Δ"
+                      value={`${pair.change24hProxy >= 0 ? "+" : ""}${pair.change24hProxy.toFixed(1)}%`}
+                      hint="DexScreener"
+                      tone={pair.change24hProxy >= 0 ? "ok" : "warn"}
+                    />
+                    <Fact
+                      label="Source"
+                      value="DEX"
+                      hint="Not an o1 launch"
                     />
                   </div>
-
-                  <div className="flex flex-col justify-center gap-3 p-5">
-                    <div className="grid grid-cols-3 gap-2">
-                      <Fact
-                        label="Quote"
-                        value={pair.stockSymbol}
-                        hint="Spend to buy"
-                      />
-                      <Fact label="Chain" value="Base" hint="Mainnet 8453" />
-                      <Fact
-                        label="Session"
-                        value={marketOpen ? "Open" : "AH"}
-                        hint={marketOpen ? "Live ref" : "Stale risk"}
-                        tone={marketOpen ? "ok" : "warn"}
+                  {pair.externalUrl && (
+                    <a
+                      href={pair.externalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-4 inline-block text-xs text-[var(--base-cerulean)] hover:underline"
+                    >
+                      Open pair on DexScreener →
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <div className="panel overflow-hidden rounded-3xl">
+                  <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
+                    <div className="space-y-4 border-b border-[var(--line)] p-5 lg:border-b-0 lg:border-r">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-sm font-semibold text-white">
+                            Basis vs {pair.stockSymbol}
+                          </h2>
+                          <p className="mt-0.5 text-[11px] text-[var(--steel)]">
+                            Premium / discount vs cash equity reference
+                          </p>
+                        </div>
+                        <BasisBadge bps={pair.basisBps} />
+                      </div>
+                      <BasisMeter
+                        bps={pair.basisBps}
+                        stockSymbol={pair.stockSymbol}
+                        size="lg"
+                        showScale
                       />
                     </div>
-                    {!marketOpen && (
-                      <div className="flex items-start gap-2 rounded-xl border border-[rgba(255,186,73,0.25)] bg-[rgba(255,186,73,0.08)] px-3 py-2.5">
-                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--amber)]" />
-                        <p className="text-[11px] leading-relaxed text-[var(--amber)]">
-                          Cash market closed — overnight gaps can move the basis
-                          fast.
-                        </p>
+
+                    <div className="flex flex-col justify-center gap-3 p-5">
+                      <div className="grid grid-cols-3 gap-2">
+                        <Fact
+                          label="Quote"
+                          value={pair.stockSymbol}
+                          hint="Spend to buy"
+                        />
+                        <Fact label="Chain" value="Base" hint="Mainnet 8453" />
+                        <Fact
+                          label="Session"
+                          value={marketOpen ? "Open" : "AH"}
+                          hint={marketOpen ? "Live ref" : "Stale risk"}
+                          tone={marketOpen ? "ok" : "warn"}
+                        />
                       </div>
-                    )}
-                    <p className="text-[11px] leading-relaxed text-[var(--fog)]">
-                      Pool is quoted in {pair.stockSymbol}. Buys spend the stock
-                      token; sells return it.
-                    </p>
+                      {!marketOpen && (
+                        <div className="flex items-start gap-2 rounded-xl border border-[rgba(255,186,73,0.25)] bg-[rgba(255,186,73,0.08)] px-3 py-2.5">
+                          <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--amber)]" />
+                          <p className="text-[11px] leading-relaxed text-[var(--amber)]">
+                            Cash market closed — overnight gaps can move the basis
+                            fast.
+                          </p>
+                        </div>
+                      )}
+                      <p className="text-[11px] leading-relaxed text-[var(--fog)]">
+                        Pool is quoted in {pair.stockSymbol}. Buys spend the stock
+                        token; sells return it.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
         </main>

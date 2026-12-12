@@ -4,8 +4,7 @@ import Link from "next/link";
 const solutions = [
   { label: "Discover", href: "/discover" },
   { label: "Live pairs", href: "/#live" },
-  { label: "Launch on o1", href: "https://launch.o1.exchange", external: true },
-  { label: "Connect wallet", href: "/discover" },
+  { label: "Profile", href: "/profile" },
 ];
 
 function FooterLink({
@@ -73,31 +72,36 @@ function LinkedinIcon({ className }: { className?: string }) {
   );
 }
 
-/** Abstract block wordmark — Discover-style letterforms for "basis". */
+/** Abstract block wordmark letterforms for "basis". */
 function BasisWordmark() {
-  const block = "bg-[var(--gray-20)]";
+  const block = "bg-[#3a3a3a]";
   return (
-    <div className="flex items-end gap-2 md:gap-2.5" aria-hidden>
+    <div
+      className="basis-wordmark flex shrink-0 items-end gap-2 md:gap-2.5"
+      aria-hidden
+    >
       {/* b */}
-      <div className="flex h-[4.5rem] w-11 flex-col justify-end md:h-24 md:w-14">
+      <div className="flex h-[72px] w-[44px] shrink-0 flex-col justify-end md:h-[96px] md:w-[56px]">
         <div className={`h-[36%] w-[44%] rounded-[6px] ${block}`} />
         <div className={`mt-1.5 h-[58%] w-full rounded-[6px] ${block}`} />
       </div>
       {/* a */}
-      <div className={`h-12 w-11 rounded-[6px] md:h-16 md:w-14 ${block}`} />
+      <div
+        className={`h-[48px] w-[44px] shrink-0 rounded-[6px] md:h-[64px] md:w-[56px] ${block}`}
+      />
       {/* s */}
-      <div className="flex h-12 w-11 flex-col justify-between md:h-16 md:w-14">
+      <div className="flex h-[48px] w-[44px] shrink-0 flex-col justify-between md:h-[64px] md:w-[56px]">
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-[68%] self-end rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
       </div>
       {/* i */}
-      <div className="flex h-12 w-7 flex-col items-center gap-1.5 md:h-16 md:w-9">
-        <div className={`h-2.5 w-2.5 rounded-[3px] md:h-3 md:w-3 ${block}`} />
+      <div className="flex h-[48px] w-[28px] shrink-0 flex-col items-center gap-1.5 md:h-[64px] md:w-[36px]">
+        <div className={`h-[10px] w-[10px] rounded-[3px] md:h-3 md:w-3 ${block}`} />
         <div className={`w-full flex-1 rounded-[6px] ${block}`} />
       </div>
       {/* s */}
-      <div className="flex h-12 w-11 flex-col justify-between md:h-16 md:w-14">
+      <div className="flex h-[48px] w-[44px] shrink-0 flex-col justify-between md:h-[64px] md:w-[56px]">
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-[68%] self-end rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
@@ -117,41 +121,48 @@ const socials = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--line)] bg-black">
-      <div className="mx-auto max-w-[1600px] px-4 pt-16 pb-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          {/* Brand + status */}
-          <div className="max-w-sm shrink-0">
-            <div className="mb-4 flex items-center gap-2.5">
-              <span className="base-square !h-3.5 !w-3.5" />
-              <span className="text-lg font-semibold tracking-tight text-white">
-                basis
-              </span>
+      <div className="mx-auto max-w-[1600px] overflow-hidden px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-10 lg:px-8">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:gap-16 md:gap-28">
+            {/* Brand + status */}
+            <div className="max-w-[260px]">
+              <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logos/basis.svg"
+                  alt=""
+                  width={22}
+                  height={22}
+                  className="h-[22px] w-[22px] rounded-[6px]"
+                />
+                <span className="text-lg font-semibold tracking-tight text-white">
+                  basis
+                </span>
+              </Link>
+              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-white">
+                <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
+                All Systems Operational
+              </div>
+              <p className="mb-6 text-sm leading-relaxed text-[var(--gray-60)]">
+                Trade the basis on Base.
+              </p>
+              <div className="flex items-center gap-1">
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={s.label}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--gray-60)] transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    {s.icon}
+                  </a>
+                ))}
+              </div>
             </div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-white">
-              <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
-              All Systems Operational
-            </div>
-            <p className="mb-6 text-sm leading-relaxed text-[var(--gray-60)]">
-              Trade the basis on Base.
-            </p>
-            <div className="flex items-center gap-1">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={s.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--gray-60)] transition hover:bg-white/[0.06] hover:text-white"
-                >
-                  {s.icon}
-                </a>
-              ))}
-            </div>
-          </div>
 
-          {/* Product + wordmark */}
-          <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between sm:gap-16 lg:gap-20 xl:gap-28">
+            {/* Product */}
             <div>
               <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
                 Product
@@ -166,48 +177,20 @@ export function SiteFooter() {
                 ))}
               </ul>
             </div>
+          </div>
 
-            <div className="sm:pb-0.5">
+          {/* Wordmark — right of Product on large screens */}
+          <div className="max-w-full overflow-hidden lg:pb-1">
+            <div className="origin-left scale-[0.72] sm:scale-90 md:scale-100">
               <BasisWordmark />
-              <p className="sr-only">basis</p>
             </div>
+            <p className="sr-only">basis</p>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-5 border-t border-[var(--line)] pt-7 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 border-t border-[var(--line)] pt-6 sm:mt-14 sm:pt-7">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
             <span>© {new Date().getFullYear()} basis</span>
-            <span className="text-[var(--gray-20)]">·</span>
-            <a
-              href="/discover"
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              Terms
-            </a>
-            <span className="text-[var(--gray-20)]">·</span>
-            <a
-              href="https://www.coinbase.com/legal/privacy"
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              Privacy
-            </a>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex rounded-full border border-[var(--line)] bg-[var(--gray-0)] p-0.5 text-[11px]">
-              <span className="rounded-full bg-[var(--gray-10)] px-3 py-1 font-medium text-white">
-                Dark
-              </span>
-              <span className="px-3 py-1 text-[var(--gray-60)]">Base</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-1.5 text-[11px] text-[var(--gray-60)]">
-              <span className="base-square !h-2.5 !w-2.5" />
-              English
-            </div>
           </div>
         </div>
 

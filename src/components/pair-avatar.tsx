@@ -1,14 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
-import { googleLogoUrl, stockDomain, stockLogoUrl } from "@/lib/logos";
+import { resolveTokenLogo, stockLogoUrl } from "@/lib/logos";
 import { cn } from "@/lib/utils";
 
 type Props = {
   symbol: string;
   stockSymbol: string;
-  /** Optional meme/token art - only used if it loads; never letter monograms. */
+  /** Token art from feed; overridden by Google-curated marks when known. */
   imageUrl?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -21,8 +20,9 @@ const SIZES = {
 } as const;
 
 /**
- * Real logos only: Google company mark for the quote stock as primary.
- * Optional token image as secondary badge. No letter monograms.
+ * Real logos only — no letter monograms.
+ * Primary: token image (Google / CDN / o1). Fallback: quote mark.
+ * Badge: quote asset (ETH/USDC) or equity stock mark.
  */
 export function PairAvatar({
   symbol,
@@ -33,55 +33,43 @@ export function PairAvatar({
 }: Props) {
   const s = SIZES[size];
   const [tokenFailed, setTokenFailed] = useState(false);
-  const [stockFailed, setStockFailed] = useState(false);
-
-  const primary = stockLogoUrl(stockSymbol);
-  const domain = stockDomain(stockSymbol);
-  const stockFallback = domain ? googleLogoUrl(domain) : primary;
-  const showToken = Boolean(imageUrl) && !tokenFailed;
+  const [badgeFailed, setBadgeFailed] = useState(false);
+  const quoteSrc = stockLogoUrl(stockSymbol) || "/logos/quotes/BASE.svg";
+  const tokenSrc = resolveTokenLogo(symbol, imageUrl);
+  const useToken = Boolean(tokenSrc) && !tokenFailed;
+  const primary = (useToken ? tokenSrc : quoteSrc) || "/logos/quotes/BASE.svg";
+  const badgeSrc = badgeFailed ? "/logos/quotes/BASE.svg" : quoteSrc;
 
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
-      {!stockFailed ? (
-        <Image
-          src={primary}
-          alt={stockSymbol}
-          width={s.px}
-          height={s.px}
-          className={cn(
-            "rounded-full border border-[var(--line)] bg-black object-cover",
-            s.box,
-          )}
-          unoptimized
-          onError={() => setStockFailed(true)}
-        />
-      ) : (
-        <Image
-          src={stockFallback}
-          alt={stockSymbol}
-          width={s.px}
-          height={s.px}
-          className={cn(
-            "rounded-full border border-[var(--line)] bg-black object-cover",
-            s.box,
-          )}
-          unoptimized
-        />
-      )}
-      {showToken ? (
-        <Image
-          src={imageUrl!}
-          alt={symbol}
-          width={s.badge}
-          height={s.badge}
-          className={cn(
-            "absolute -bottom-0.5 -right-0.5 rounded-full border border-black bg-black object-cover",
-            s.badgeCls,
-          )}
-          unoptimized
-          onError={() => setTokenFailed(true)}
-        />
-      ) : null}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        key={primary}
+        src={primary}
+        alt={useToken ? symbol : stockSymbol}
+        width={s.px}
+        height={s.px}
+        className={cn(
+          "rounded-full border border-[var(--line)] bg-black object-cover",
+          s.box,
+        )}
+        onError={() => {
+          if (useToken) setTokenFailed(true);
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        key={badgeSrc}
+        src={badgeSrc}
+        alt={stockSymbol}
+        width={s.badge}
+        height={s.badge}
+        className={cn(
+          "absolute -bottom-0.5 -right-0.5 rounded-full border border-black bg-black object-cover",
+          s.badgeCls,
+        )}
+        onError={() => setBadgeFailed(true)}
+      />
     </span>
   );
 }

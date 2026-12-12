@@ -4,8 +4,6 @@ import { normalizeContractQuery } from "@/lib/o1-search-local";
 
 export const dynamic = "force-dynamic";
 
-const ADDR_RE = /^0x[a-fA-F0-9]{40}$/i;
-
 export async function GET(req: NextRequest) {
   try {
     const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
@@ -28,16 +26,11 @@ export async function GET(req: NextRequest) {
 
     let pairs = searched;
 
-    // Exact / normalized address: detail lookup so paste-CA never looks broken
-    const { exact, candidates } = normalizeContractQuery(q);
-    if (pairs.length === 0 && (exact || candidates.length)) {
-      for (const addr of exact ? [exact] : candidates.slice(0, 6)) {
-        const one = await fetchO1Token(addr);
-        if (one) {
-          pairs = [one];
-          break;
-        }
-      }
+    // One detail lookup for a valid CA when search missed (skip when already rate-limited)
+    const { exact } = normalizeContractQuery(q);
+    if (pairs.length === 0 && exact && !degraded) {
+      const one = await fetchO1Token(exact);
+      if (one) pairs = [one];
     }
 
     return NextResponse.json({
@@ -50,7 +43,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error(error);
-    // Soft-fail — empty results beat a scary error for discover UX
     return NextResponse.json({
       pairs: [],
       q: req.nextUrl.searchParams.get("q")?.trim() ?? "",

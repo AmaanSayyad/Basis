@@ -10,11 +10,8 @@ import { projectId, wagmiAdapter } from "@/config";
 const metadata = {
   name: "basis",
   description: "Stock-pair trading terminal on Base",
-  url:
-    typeof window !== "undefined"
-      ? window.location.origin
-      : "https://basis.base.local",
-  icons: ["/favicon.svg"],
+  url: "http://localhost:3000",
+  icons: ["/logos/basis.svg"],
 };
 
 createAppKit({

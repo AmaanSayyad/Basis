@@ -8,6 +8,7 @@ import {
   CrosshairMode,
   LineStyle,
   createChart,
+  createSeriesMarkers,
   type IChartApi,
   type ISeriesApi,
   type LineData,
@@ -199,7 +200,8 @@ export function PortfolioChart({
 
     // Mark real trade timestamps (pre-densify) as dots
     if (raw.length > 1) {
-      series.setMarkers(
+      createSeriesMarkers(
+        series,
         raw.slice(1, -1).map((r, i) => ({
           time: r.time as Time,
           position: "inBar" as const,

@@ -49,16 +49,16 @@ export function PriceChart({
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, timeVisible: true },
       crosshair: {
-        vertLine: { color: "rgba(200,245,74,0.35)" },
-        horzLine: { color: "rgba(200,245,74,0.35)" },
+        vertLine: { color: "rgba(0,82,255,0.45)" },
+        horzLine: { color: "rgba(0,82,255,0.45)" },
       },
       height: 320,
     });
 
     const series = chart.addSeries(AreaSeries, {
-      lineColor: positive === false ? "#ff5c7a" : "#c8f54a",
+      lineColor: positive === false ? "#ff5c7a" : "#3c8aff",
       topColor:
-        positive === false ? "rgba(255,92,122,0.28)" : "rgba(200,245,74,0.28)",
+        positive === false ? "rgba(255,92,122,0.28)" : "rgba(0,82,255,0.35)",
       bottomColor: "rgba(0,0,0,0)",
       lineWidth: 2,
     });

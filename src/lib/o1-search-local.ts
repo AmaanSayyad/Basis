@@ -1,11 +1,9 @@
 import type { BasisPair } from "./types";
-import { FALLBACK_PAIRS } from "./o1-fallback";
-import { readPairsDiskCache } from "./o1-pairs-cache";
 
 const ADDR_RE = /^0x[a-fA-F0-9]{40}$/i;
 const HEX_RE = /^0x([a-fA-F0-9]+)$/i;
 
-/** Valid 0x+40hex, or null if not an address-shaped query. */
+/** Valid 0x+40hex, or candidates when paste length is off. */
 export function normalizeContractQuery(raw: string): {
   exact: string | null;
   candidates: string[];
@@ -32,6 +30,7 @@ export function normalizeContractQuery(raw: string): {
     const excess = hex.length - 40;
     const out = new Set<string>();
     const walk = (i: number, left: number, acc: string) => {
+      if (out.size > 64) return;
       if (left === 0) {
         out.add(`0x${acc}${hex.slice(i)}`);
         return;
@@ -60,14 +59,7 @@ export function normalizeContractQuery(raw: string): {
 }
 
 function haystack(p: BasisPair): string {
-  return [
-    p.address,
-    p.stockAddress,
-    p.symbol,
-    p.name,
-    p.stockSymbol,
-    p.id,
-  ]
+  return [p.address, p.stockAddress, p.symbol, p.name, p.stockSymbol, p.id]
     .join(" ")
     .toLowerCase();
 }
@@ -94,27 +86,11 @@ export function filterPairsLocally(
       hits.push(p);
       continue;
     }
-    if (addrs.size && ADDR_RE.test(query)) continue;
+    if (addrs.size && (ADDR_RE.test(query) || query.startsWith("0x"))) {
+      // Address-shaped query: only match CAs, not accidental substring symbol hits
+      continue;
+    }
     if (haystack(p).includes(query)) hits.push(p);
   }
   return hits;
-}
-
-/** Merge memory disk cache + fallback for offline / rate-limited search. */
-export async function loadSearchablePairs(): Promise<BasisPair[]> {
-  const byId = new Map<string, BasisPair>();
-  const push = (rows: BasisPair[]) => {
-    for (const p of rows) {
-      const id = p.address.toLowerCase();
-      if (!byId.has(id)) byId.set(id, p);
-    }
-  };
-
-  const disk = await readPairsDiskCache("trending");
-  if (disk?.pairs?.length) push(disk.pairs);
-  const newest = await readPairsDiskCache("newest");
-  if (newest?.pairs?.length) push(newest.pairs);
-  push(FALLBACK_PAIRS);
-
-  return [...byId.values()];
 }

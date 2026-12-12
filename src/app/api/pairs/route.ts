@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
     const { pairs, nextCursor } = await fetchO1StockPairs({
       sort,
-      limit: Math.min(limit, 100),
+      limit: Math.min(Number.isFinite(limit) && limit > 0 ? limit : 25, 25),
       cursor,
     });
 
@@ -28,8 +28,12 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error(error);
+    const message =
+      error instanceof Error && /429/.test(error.message)
+        ? "o1 rate limited — retry in a moment"
+        : "Failed to load pairs";
     return NextResponse.json(
-      { error: "Failed to load pairs", pairs: [] },
+      { error: message, pairs: [] },
       { status: 502 },
     );
   }

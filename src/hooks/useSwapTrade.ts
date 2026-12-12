@@ -253,14 +253,25 @@ export function useSwapTrade(pair: BasisPair) {
         },
       );
 
-      // Mirror into SwapQuote shape for UI est. out
+      // Minimal quote shape for UI estimated-out display
       setQuote({
         quote_id: `dex:${dex.router}`,
+        prepared_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 60_000).toISOString(),
+        chain_id: base.id,
+        input_currency: tokenIn,
+        output_currency: tokenOut,
+        amount_in_raw: dex.amountIn,
         expected_out_raw: dex.amountOut,
         minimum_out_raw: dex.amountOut,
-        steps: [],
+        review: {
+          side,
+          token_address: pair.address,
+          slippage_bps: slippageBps,
+        },
         issues: [],
-      } as SwapQuote);
+        steps: [],
+      });
 
       if (!publicClient) {
         throw new Error("RPC client unavailable");
@@ -308,6 +319,7 @@ export function useSwapTrade(pair: BasisPair) {
         expectedOut: dex.amountOut,
         hash,
       });
+      // Stay on confirming until receipt lands; UI promotes to success card
       setStatus("success");
     },
     [

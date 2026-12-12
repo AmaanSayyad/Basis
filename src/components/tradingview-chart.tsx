@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useMemo, useState } from "react";
 import { tradingViewSymbol } from "@/lib/tradingview";
 import { cn } from "@/lib/utils";
 
@@ -8,34 +8,20 @@ import { cn } from "@/lib/utils";
 export function TradingViewChart({
   stockSymbol,
   className,
-  height = 420,
+  height = 560,
 }: {
   stockSymbol: string;
   className?: string;
   height?: number;
 }) {
-  const id = useId().replace(/:/g, "");
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
   const symbol = tradingViewSymbol(stockSymbol);
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    el.innerHTML = "";
-
-    const widget = document.createElement("div");
-    widget.className = "tradingview-widget-container__widget";
-    widget.style.height = "calc(100% - 32px)";
-    widget.style.width = "100%";
-    el.appendChild(widget);
-
-    const script = document.createElement("script");
-    script.src =
-      "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-    script.type = "text/javascript";
-    script.async = true;
-    script.innerHTML = JSON.stringify({
-      autosize: true,
+  const src = useMemo(() => {
+    const config = {
+      autosize: false,
+      width: "100%",
+      height,
       symbol,
       interval: "15",
       timezone: "America/New_York",
@@ -43,37 +29,51 @@ export function TradingViewChart({
       style: "1",
       locale: "en",
       enable_publishing: false,
+      allow_symbol_change: true,
       hide_top_toolbar: false,
       hide_legend: false,
       save_image: false,
       calendar: false,
       hide_volume: false,
       support_host: "https://www.tradingview.com",
-      backgroundColor: "rgba(0, 0, 0, 1)",
+      backgroundColor: "#000000",
       gridColor: "rgba(255, 255, 255, 0.06)",
-      allow_symbol_change: true,
-    });
-    el.appendChild(script);
-
-    const credit = document.createElement("div");
-    credit.className = "tradingview-widget-copyright";
-    credit.innerHTML = `<a href="https://www.tradingview.com/symbols/${encodeURIComponent(symbol.replace(":", "-"))}/" rel="noopener nofollow" target="_blank"><span class="blue-text">${stockSymbol} chart</span></a><span class="trademark"> by TradingView</span>`;
-    el.appendChild(credit);
-
-    return () => {
-      el.innerHTML = "";
     };
-  }, [symbol, stockSymbol]);
+    return `https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#${encodeURIComponent(JSON.stringify(config))}`;
+  }, [symbol, height]);
 
   return (
     <div
       className={cn(
-        "tradingview-widget-container overflow-hidden rounded-2xl border border-[var(--line)] bg-black",
+        "tradingview-widget-container relative overflow-hidden rounded-2xl border border-[var(--line)] bg-black",
         className,
       )}
       style={{ height }}
     >
-      <div ref={containerRef} id={`tv-adv-${id}`} className="h-full w-full" />
+      {!ready && (
+        <div className="absolute inset-0 z-[1] flex items-center justify-center bg-black">
+          <div className="flex flex-col items-center gap-2">
+            <div className="h-8 w-8 animate-pulse rounded-md bg-[var(--gray-10)]" />
+            <span className="mono text-[10px] text-[var(--steel)]">
+              Loading {stockSymbol} chart…
+            </span>
+          </div>
+        </div>
+      )}
+      <iframe
+        key={src}
+        src={src}
+        title={`${stockSymbol} · TradingView`}
+        loading="eager"
+        referrerPolicy="no-referrer-when-downgrade"
+        allow="fullscreen"
+        className={cn(
+          "block h-full w-full border-0 transition-opacity duration-300",
+          ready ? "opacity-100" : "opacity-0",
+        )}
+        style={{ height }}
+        onLoad={() => setReady(true)}
+      />
     </div>
   );
 }

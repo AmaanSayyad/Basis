@@ -26,10 +26,12 @@ export function Sparkline({
     const min = Math.min(...vals);
     const max = Math.max(...vals);
     const span = max - min || 1;
+    const pad = 3;
     return vals
       .map((val, i) => {
-        const x = (i / (n - 1)) * width;
-        const y = height - ((val - min) / span) * (height - 4) - 2;
+        const x = pad + (i / (n - 1)) * (width - pad * 2);
+        const y =
+          height - pad - ((val - min) / span) * (height - pad * 2);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(" ");
@@ -42,12 +44,12 @@ export function Sparkline({
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className="overflow-visible"
+      className="overflow-hidden"
     >
       <polyline
         fill="none"
         stroke={stroke}
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={points}

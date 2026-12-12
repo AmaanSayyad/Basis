@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Base brand — brand.Discover */
+  /* Base network brand blues */
   --base-blue: #0000ff;
   --base-blue-ui: #0052ff;
   --base-cerulean: #3c8aff;
@@ -53,6 +53,11 @@ body {
   height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--black);
@@ -60,6 +65,46 @@ body {
   font-family: var(--font-sans), Inter, system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 639px) {
+  body {
+    /* Room for fixed mobile tab bar */
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Don't force height:auto on video — breaks object-cover heroes */
+video {
+  max-width: 100%;
+}
+
+/* Horizontal chip / filter scroller on small screens */
+.scroll-x-mobile {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.scroll-x-mobile::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .btn-signal,
+  .btn-ghost,
+  .btn-white {
+    min-height: 44px;
+  }
 }
 
 a {
@@ -115,11 +160,14 @@ input {
   font-weight: 600;
   padding: 0.7rem 1.25rem;
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 0 0 0 rgba(0, 82, 255, 0);
 }
 
 .btn-signal:hover {
   filter: brightness(1.1);
+  box-shadow: 0 0 28px rgba(0, 82, 255, 0.45);
+  transform: translateY(-1px);
 }
 
 .btn-white {
@@ -206,6 +254,14 @@ input {
   animation: marquee 42s linear infinite;
 }
 
+.partner-marquee {
+  animation: marquee 48s linear infinite;
+}
+
+.partner-marquee:hover {
+  animation-play-state: paused;
+}
+
 @keyframes pulse-dot {
   0%,
   100% {
@@ -237,7 +293,7 @@ input {
 
 .slant-badge {
   display: inline-block;
-  background: var(--base-blue);
+  background: var(--base-blue-ui);
   color: var(--white);
   font-weight: 800;
   text-transform: uppercase;
@@ -251,20 +307,60 @@ input {
   transform: skewX(12deg);
 }
 
+/* Brand mark — Basis “B” (replaces old Base blue square + white dot) */
 .base-square {
-  display: inline-flex;
-  width: 1.1em;
-  height: 1.1em;
-  border-radius: 0.25em;
-  background: var(--base-blue);
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+  border-radius: 0.28em;
+  background: url("/logos/basis.svg") center / cover no-repeat;
+  vertical-align: -0.15em;
 }
 
 .base-square::after {
-  content: "";
-  width: 0.42em;
-  height: 0.42em;
-  border-radius: 999px;
-  background: white;
+  content: none;
+  display: none;
+}
+
+/* Reown AppKit - tighten into Base header */
+.reown-connect {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Table mini charts — hard-clip TV iframe (transforms ignore overflow alone) */
+.tv-mini {
+  isolation: isolate;
+  transform: translateZ(0);
+}
+.tv-mini-clip {
+  overflow: hidden !important;
+  clip-path: inset(0 round 7px);
+  -webkit-clip-path: inset(0 round 7px);
+  contain: paint;
+}
+.tv-mini iframe {
+  border: 0 !important;
+  max-width: none !important;
+}
+
+/* TradingView embeds */
+.tradingview-widget-copyright {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem 0.5rem;
+  font-size: 10px;
+  color: var(--steel);
+}
+.tradingview-widget-copyright .blue-text {
+  color: var(--base-cerulean);
+}
+.tradingview-widget-copyright a {
+  text-decoration: none;
+}
+.tradingview-widget-copyright a:hover {
+  text-decoration: underline;
 }

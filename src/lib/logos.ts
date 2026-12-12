@@ -1,7 +1,7 @@
 /**
- * Real brand logos — CoinGecko / Google. No letter monograms.
- * Stocks: Coinbase tokenized equity marks (local) + Google favicon fallback.
- * Tokens: curated Google/web marks, else feed imageUrl.
+ * Real brand logos — curated local marks + Google favicon fallback.
+ * Stocks: local SVG/PNG when present, else Google.
+ * Tokens: curated marks, else feed imageUrl.
  */
 
 const STOCK_DOMAIN: Record<string, string> = {
@@ -26,23 +26,25 @@ const STOCK_DOMAIN: Record<string, string> = {
   IBM: "ibm.com",
 };
 
-const LOCAL_STOCKS = new Set([
-  "NVDA",
-  "AAPL",
-  "TSLA",
-  "META",
-  "MSFT",
-  "AMZN",
-  "GOOGL",
-  "COIN",
-  "ANT",
-  "MSTR",
-  "AMD",
-  "PLTR",
-  "NFLX",
-  "HOOD",
-  "ORCL",
-]);
+/** Prefer these local files when present (higher quality than tiny favicons). */
+const LOCAL_STOCK_LOGO: Record<string, string> = {
+  NVDA: "/logos/stocks/NVDA.svg",
+  AAPL: "/logos/stocks/AAPL.svg",
+  TSLA: "/logos/stocks/TSLA.svg",
+  META: "/logos/stocks/META.svg",
+  MSFT: "/logos/stocks/MSFT.png",
+  AMZN: "/logos/stocks/AMZN.png",
+  GOOGL: "/logos/stocks/GOOGL.svg",
+  GOOG: "/logos/stocks/GOOGL.svg",
+  COIN: "/logos/stocks/COIN.svg",
+  AMD: "/logos/stocks/AMD.svg",
+  NFLX: "/logos/stocks/NFLX.svg",
+  ANT: "/logos/stocks/ANT.png",
+  MSTR: "/logos/stocks/MSTR.png",
+  PLTR: "/logos/stocks/PLTR.svg",
+  HOOD: "/logos/stocks/HOOD.png",
+  ORCL: "/logos/stocks/ORCL.png",
+};
 
 /** Google/web-sourced token marks when o1 image is missing or wrong. */
 const TOKEN_LOGO: Record<string, string> = {
@@ -55,16 +57,25 @@ export function googleLogoUrl(domain: string, size = 128): string {
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=${size}`;
 }
 
-export function stockDomain(symbol: string): string | undefined {
-  return STOCK_DOMAIN[symbol.trim().toUpperCase()];
-}
+/** Quote assets (ETH/USDC/…) — not equities; used as pair avatar badge. */
+const QUOTE_LOGO: Record<string, string> = {
+  ETH: "/logos/quotes/ETH.png",
+  WETH: "/logos/quotes/WETH.png",
+  USDC: "/logos/quotes/USDC.png",
+  USDG: "/logos/quotes/USDC.png",
+  USDT: "/logos/quotes/USDT.svg",
+  BASE: "/logos/quotes/BASE.svg",
+  CBETH: "/logos/quotes/ETH.png",
+  WSTETH: "/logos/quotes/ETH.png",
+};
 
 export function stockLogoUrl(symbol: string): string {
   const s = symbol.trim().toUpperCase();
-  if (LOCAL_STOCKS.has(s)) return `/logos/stocks/${s}.png`;
+  if (QUOTE_LOGO[s]) return QUOTE_LOGO[s];
+  if (LOCAL_STOCK_LOGO[s]) return LOCAL_STOCK_LOGO[s];
   const domain = STOCK_DOMAIN[s];
-  if (domain) return googleLogoUrl(domain);
-  return googleLogoUrl(`${s.toLowerCase()}.com`);
+  if (domain) return googleLogoUrl(domain, 128);
+  return googleLogoUrl(`${s.toLowerCase()}.com`, 128);
 }
 
 /** Prefer curated Google/web logo, else feed imageUrl. */

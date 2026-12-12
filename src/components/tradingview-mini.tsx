@@ -132,36 +132,44 @@ export function TradingViewMini({
     <div
       ref={rootRef}
       className={cn(
-        "tv-mini relative h-12 w-[140px] overflow-hidden rounded-lg border border-[var(--line)] bg-black",
+        "tv-mini relative h-12 w-[140px] rounded-lg border border-[var(--line)] bg-black",
         className,
       )}
       title={`${stockSymbol} · TradingView`}
     >
-      <div
-        className={cn(
-          "absolute inset-0 flex items-center justify-center transition-opacity duration-200",
-          ready ? "pointer-events-none opacity-0" : "opacity-100",
-        )}
-      >
-        <Sparkline seed={seed} positive={positive} width={120} height={36} />
-      </div>
-
-      {canLoad && (
-        <iframe
-          src={src}
-          title={`${stockSymbol} chart`}
-          loading="eager"
-          referrerPolicy="no-referrer-when-downgrade"
+      <div className="tv-mini-clip absolute inset-0 overflow-hidden rounded-[7px]">
+        <div
           className={cn(
-            "pointer-events-none absolute left-1/2 top-1/2 h-[120px] w-[220px] -translate-x-1/2 -translate-y-[42%] border-0 transition-opacity duration-300",
-            ready ? "opacity-100" : "opacity-0",
+            "absolute inset-0 z-[1] flex items-center justify-center px-2 transition-opacity duration-200",
+            ready ? "pointer-events-none opacity-0" : "opacity-100",
           )}
-          onLoad={() => {
-            setReady(true);
-            finishSlot();
-          }}
-        />
-      )}
+        >
+          <Sparkline seed={seed} positive={positive} width={116} height={28} />
+        </div>
+
+        {canLoad && (
+          <iframe
+            src={src}
+            title={`${stockSymbol} chart`}
+            loading="eager"
+            referrerPolicy="no-referrer-when-downgrade"
+            className={cn(
+              "pointer-events-none absolute left-1/2 top-1/2 border-0 transition-opacity duration-300",
+              ready ? "opacity-100" : "opacity-0",
+            )}
+            style={{
+              width: 220,
+              height: 120,
+              transform: "translate(-50%, -46%) scale(0.72)",
+              transformOrigin: "center center",
+            }}
+            onLoad={() => {
+              setReady(true);
+              finishSlot();
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

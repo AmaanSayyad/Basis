@@ -4,19 +4,24 @@ import Image from "next/image";
 
 const PARTNERS = [
   {
+    name: "Basis",
+    src: "/logos/basis.svg",
+    href: "/",
+  },
+  {
     name: "o1 Exchange",
     src: "/logos/o1-exchange-icon.svg",
     href: "https://o1.exchange",
   },
   {
     name: "Coinbase Stocks",
-    src: "/logos/coinbase.svg",
+    src: "/logos/coinbase.png",
     href: "https://www.coinbase.com/tokenize",
   },
   {
     name: "Base",
     src: "/logos/base-square.svg",
-    href: "https://www.Discover",
+    href: "https://basescan.org",
   },
   {
     name: "Uniswap v4",
@@ -25,7 +30,7 @@ const PARTNERS = [
   },
   {
     name: "GMGN",
-    src: "/logos/gmgn.svg",
+    src: "/logos/gmgn.png?v=2",
     href: "https://gmgn.ai/?chain=base",
   },
   {
@@ -50,28 +55,28 @@ const PARTNERS = [
   },
   {
     name: "Hydropump by Hydrex",
-    src: "/logos/feel-cash.webp",
-    href: "https://www.Discover/stocksmaxxing",
+    src: "/logos/hydropump.webp",
+    href: "https://hydrex.fi",
   },
   {
     name: "Clanker",
     src: "/logos/clanker.svg",
-    href: "https://www.Discover/stocksmaxxing",
+    href: "https://www.clanker.world",
   },
   {
     name: "Sento",
     src: "/logos/sento.svg",
-    href: "https://www.Discover/stocksmaxxing",
+    href: "/discover",
   },
   {
     name: "Bankr",
     src: "/logos/bankr.svg",
-    href: "https://www.Discover/stocksmaxxing",
+    href: "https://bankr.bot",
   },
   {
     name: "Stonks Exchange",
     src: "/logos/stonks-exchange.webp",
-    href: "https://www.Discover/stocksmaxxing",
+    href: "/discover",
   },
 ] as const;
 
@@ -117,7 +122,7 @@ export function PartnerStrip() {
       <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-16 bg-gradient-to-r from-black to-transparent sm:w-24" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-[1] w-16 bg-gradient-to-l from-black to-transparent sm:w-24" />
 
-      <div className="partner-marquee flex w-max items-center gap-10 py-5 pr-10 sm:gap-14 sm:py-6">
+      <div className="partner-marquee flex w-max items-center gap-10 py-4 pr-10 sm:gap-14 sm:py-5">
         {loop.map((p, i) => (
           <PartnerItem key={`${p.name}-${i}`} {...p} />
         ))}

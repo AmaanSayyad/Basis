@@ -88,6 +88,128 @@ Discover / search
 - **Charts:** TradingView for equities where available; GMGN/DexScreener embeds for launches
 - **Degraded mode:** when o1 is rate-limited, cached pairs + DexScreener keep Discover usable
 
+### Sequence: Discover & search
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Trader
+  participant UI as Basis UI<br/>/discover
+  participant API as Next.js API<br/>/api/pairs*
+  participant O1 as o1 Launchpad API
+  participant DS as DexScreener
+
+  Trader->>UI: Open Discover / paste CA / search
+  UI->>API: GET /api/pairs or /api/pairs/search
+  API->>O1: List / search RWA launches
+
+  alt o1 OK
+    O1-->>API: Stock-paired launches
+    API-->>UI: BasisPair[] (+ basis meter inputs)
+  else o1 429 / unavailable
+    API->>API: Serve short-lived cache
+    opt No local hit / external CA
+      API->>DS: Resolve Base token / deepest pool
+      DS-->>API: Token + pair meta
+    end
+    API-->>UI: Cached / DexScreener rows (degraded)
+  end
+
+  UI-->>Trader: Feed, filters, watchlist, open token desk
+```
+
+### Sequence: Trade o1 stock-paired launch
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Trader
+  participant UI as Trade panel
+  participant API as Next.js API
+  participant O1 as o1 swaps
+  participant Wallet as Wallet<br/>wagmi / Reown
+  participant Base as Base chain
+
+  Trader->>UI: Set side + size → Confirm
+  UI->>API: POST /api/swaps/quote
+  API->>O1: Quote
+  O1-->>API: Quote (steps / amounts)
+  API-->>UI: SwapQuote
+
+  UI->>API: POST /api/swaps/prepare
+  API->>O1: Prepare txs
+  O1-->>API: Unsigned steps
+  API-->>UI: Prepared calls
+
+  loop Each step (approve / swap / permit)
+    UI->>Wallet: Request signature / send tx
+    Wallet->>Base: Submit
+    Base-->>Wallet: Receipt
+    Wallet-->>UI: Confirmed
+  end
+
+  UI->>UI: recordTrade (local journal)
+  UI-->>Trader: Success → Profile equity curve
+```
+
+### Sequence: Trade external Base token (Kyber)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Trader
+  participant UI as Trade panel
+  participant API as Next.js API<br/>/api/swaps/dex/quote
+  participant Kyber as KyberSwap Aggregator
+  participant Wallet as Wallet<br/>wagmi / Reown
+  participant Token as ERC-20
+  participant Router as Kyber Router<br/>Base
+
+  Trader->>UI: Trade DexScreener / external pair
+  UI->>API: POST dex quote (tokenIn/Out, amount)
+  API->>Kyber: GET /routes → /route/build
+  Kyber-->>API: Calldata + amountOut + router
+  API-->>UI: DexSwapQuote
+
+  opt Allowance too low
+    UI->>Wallet: approve(spender=router)
+    Wallet->>Token: approve
+    Token-->>Wallet: Receipt
+  end
+
+  UI->>Wallet: sendTransaction(router calldata)
+  Wallet->>Router: Swap
+  Router-->>Wallet: Receipt
+  Wallet-->>UI: Tx hash
+
+  UI->>UI: recordTrade (local journal)
+  UI-->>Trader: Success
+```
+
+### Sequence: Profile history sync
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Trader
+  participant UI as /profile
+  participant Journal as localStorage journal
+  participant API as /api/wallets/[address]/history
+  participant Scan as Basescan API
+
+  Trader->>UI: Connect wallet → open Profile
+  UI->>Journal: Load open / closed / activity
+  Journal-->>UI: Local fills + equity points
+
+  Trader->>UI: Sync trades
+  UI->>API: GET history(address)
+  API->>Scan: Token transfers / txs
+  Scan-->>API: Transfer rows
+  API-->>UI: Normalized activity
+  UI->>Journal: Merge + dedupe
+  UI-->>Trader: Updated book + portfolio chart
+```
+
 ---
 
 ## 6. Target users
@@ -191,6 +313,31 @@ public/
 | `POST /api/swaps/prepare` | o1 prepare |
 | `POST /api/swaps/dex/quote` | Kyber executable quote |
 | `GET /api/wallets/[address]/history` | Wallet fills sync |
+
+### Sequence: end-to-end request path
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Trader
+  participant Edge as Vercel / Next.js
+  participant Hooks as Client hooks<br/>usePairs / useSwapTrade
+  participant Lib as lib/*<br/>o1 · dexscreener · kyber
+  participant Ext as External APIs
+  participant Chain as Base 8453
+
+  Trader->>Edge: Browse /discover /token /profile
+  Edge->>Hooks: Hydrate client UI
+  Hooks->>Edge: Call App Router APIs
+  Edge->>Lib: Server-side fetch / build
+  Lib->>Ext: o1 · DexScreener · Kyber · Basescan
+  Ext-->>Lib: JSON quotes / pairs / history
+  Lib-->>Edge: Normalized DTOs
+  Edge-->>Hooks: API responses
+  Hooks->>Chain: Wallet confirm (when trading)
+  Chain-->>Hooks: Receipts
+  Hooks-->>Trader: Desk + journal updates
+```
 
 ---
 

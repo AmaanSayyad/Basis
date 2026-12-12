@@ -31,7 +31,7 @@ export function LiveFeed({ pairs }: { pairs: BasisPair[] }) {
   }, [pairs]);
 
   return (
-    <div className="panel flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl">
+    <div className="panel flex h-full min-h-0 flex-col overflow-hidden rounded-3xl">
       <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
         <div>
           <div className="text-sm font-semibold">Live flow</div>

@@ -2,20 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "gmgn.ai" },
-      { protocol: "https", hostname: "**.gmgn.ai" },
-      { protocol: "https", hostname: "ipfs.filebase.io" },
-      { protocol: "https", hostname: "**.filebase.io" },
-      { protocol: "https", hostname: "metadata.coinbase.com" },
-      { protocol: "https", hostname: "**.o1.exchange" },
-      { protocol: "https", hostname: "launch.o1.exchange" },
-      { protocol: "https", hostname: "cdn.dexscreener.com" },
-      { protocol: "https", hostname: "www.google.com" },
-    ],
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
-  typescript: { ignoreBuildErrors: true },
-  eslint: { ignoreDuringBuilds: true },
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
 };
 
 export default nextConfig;

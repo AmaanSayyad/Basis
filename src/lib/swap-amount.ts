@@ -1,4 +1,4 @@
-import { parseUnits } from "viem";
+import { formatUnits, parseUnits } from "viem";
 import type { BasisPair, SwapSide } from "./types";
 
 /** Convert a USD notional into exact-input raw units for o1 swaps. */
@@ -40,6 +40,37 @@ export function usdToAmountInRaw(
       maximumFractionDigits: 4,
     }),
     humanUnit: pair.symbol,
+  };
+}
+
+/**
+ * Sell/buy from wallet balance by %.
+ * Max (100%) auto-haircuts to 99.5% so quote never exceeds on-chain balance.
+ */
+export function pctOfBalanceToRaw(
+  balanceRaw: bigint,
+  pct: number,
+  decimals: number,
+  humanUnit: string,
+): { amountInRaw: string; humanIn: string; humanUnit: string; effectivePct: number } {
+  if (balanceRaw <= 0n) {
+    throw new Error("No balance to trade");
+  }
+  let bps = Math.round(Math.min(100, Math.max(0, pct)) * 100);
+  // Full bag → leave a small buffer (rounding / tax / permit dust)
+  if (bps >= 10_000) bps = 9_950;
+  const amount = (balanceRaw * BigInt(bps)) / 10_000n;
+  if (amount <= 0n) {
+    throw new Error("Amount too small");
+  }
+  const human = Number(formatUnits(amount, decimals));
+  return {
+    amountInRaw: amount.toString(),
+    humanIn: human.toLocaleString(undefined, {
+      maximumFractionDigits: Math.min(6, decimals),
+    }),
+    humanUnit,
+    effectivePct: bps / 100,
   };
 }
 

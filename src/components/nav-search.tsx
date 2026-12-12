@@ -47,7 +47,7 @@ export function NavSearch({ className }: { className?: string }) {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search symbol, stock, or contract"
+        placeholder="Search any o1 token or 0x contract"
         aria-label="Search pairs"
         className="w-full rounded-full border border-[var(--line)] bg-[var(--gray-0)] py-2 pr-3 pl-9 text-sm text-white outline-none placeholder:text-[var(--steel)] transition focus:border-[var(--base-blue-ui)] focus:bg-black"
       />

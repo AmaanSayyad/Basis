@@ -8,6 +8,7 @@ import {
   CandlestickChart,
   Copy,
   ExternalLink,
+  RefreshCw,
   Share2,
   Sparkles,
   Trophy,
@@ -19,10 +20,13 @@ import { SiteFooter } from "@/components/site-footer";
 import { PairAvatar } from "@/components/pair-avatar";
 import {
   PortfolioChart,
+  formatChartHoverTime,
+  formatChartValue,
+  type ChartHover,
   type ChartRange,
 } from "@/components/portfolio-chart";
 import { useTradeHistory } from "@/hooks/useTradeHistory";
-import { cn, formatAge, formatUsd, shortAddr } from "@/lib/utils";
+import { cn, formatAge, formatAmount, formatUsd, shortAddr } from "@/lib/utils";
 
 const RANGES: ChartRange[] = ["24h", "7d", "30d", "all"];
 
@@ -31,11 +35,20 @@ type Tab = "positions" | "history" | "activity";
 export default function ProfilePage() {
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
-  const { trades, positions, series, stats } = useTradeHistory(address);
+  const {
+    trades,
+    positions,
+    series,
+    stats,
+    syncFromChain,
+    syncing,
+    syncError,
+  } = useTradeHistory(address);
   const [range, setRange] = useState<ChartRange>("all");
   const [chartMode, setChartMode] = useState<"pnl" | "value">("pnl");
   const [tab, setTab] = useState<Tab>("positions");
   const [copied, setCopied] = useState(false);
+  const [hover, setHover] = useState<ChartHover>(null);
 
   const openPositions = useMemo(
     () => positions.filter((p) => p.amount > 1e-8),
@@ -103,13 +116,32 @@ export default function ProfilePage() {
                           {joined ? (
                             <span>Trading since {formatAge(joined)} ago</span>
                           ) : (
-                            <span>No Basis trades yet</span>
+                            <span>
+                              {syncing
+                                ? "Pulling on-chain fills…"
+                                : "No fills synced yet"}
+                            </span>
+                          )}
+                          {syncError && (
+                            <span className="text-[var(--ask)]">{syncError}</span>
                           )}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={syncing}
+                        onClick={() => void syncFromChain()}
+                        className="btn-ghost inline-flex items-center gap-1.5 !py-2 text-xs disabled:opacity-50"
+                      >
+                        <RefreshCw
+                          size={12}
+                          className={syncing ? "animate-spin" : undefined}
+                        />
+                        {syncing ? "Syncing…" : "Sync trades"}
+                      </button>
                       {isEmpty && (
                         <Link href="/discover" className="btn-signal text-xs !py-2">
                           Start trading
@@ -149,33 +181,60 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="relative mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-                    <Stat label="Portfolio" value={formatUsd(stats.valueUsd)} />
-                    <Stat
-                      label="Total PnL"
-                      value={`${pnlPositive ? "+" : ""}${formatUsd(stats.totalPnl)}`}
-                      tone={isEmpty ? undefined : pnlPositive ? "bid" : "ask"}
-                    />
-                    <Stat
-                      label="Realized"
-                      value={`${stats.realized >= 0 ? "+" : ""}${formatUsd(stats.realized)}`}
-                      tone={isEmpty ? undefined : stats.realized >= 0 ? "bid" : "ask"}
-                    />
-                    <Stat
-                      label="Unrealized"
-                      value={`${stats.unrealized >= 0 ? "+" : ""}${formatUsd(stats.unrealized)}`}
-                      tone={
-                        isEmpty ? undefined : stats.unrealized >= 0 ? "bid" : "ask"
-                      }
-                    />
-                    <Stat
-                      label="Win rate"
-                      value={
-                        stats.winRate == null
-                          ? "—"
-                          : `${stats.winRate.toFixed(0)}%`
-                      }
-                    />
-                    <Stat label="Volume" value={formatUsd(stats.volume)} />
+                    {(
+                      [
+                        {
+                          label: "Portfolio",
+                          value: formatUsd(stats.valueUsd),
+                        },
+                        {
+                          label: "Total PnL",
+                          value: `${pnlPositive ? "+" : ""}${formatUsd(stats.totalPnl)}`,
+                          tone: isEmpty
+                            ? undefined
+                            : pnlPositive
+                              ? "bid"
+                              : "ask",
+                        },
+                        {
+                          label: "Realized",
+                          value: `${stats.realized >= 0 ? "+" : ""}${formatUsd(stats.realized)}`,
+                          tone: isEmpty
+                            ? undefined
+                            : stats.realized >= 0
+                              ? "bid"
+                              : "ask",
+                        },
+                        {
+                          label: "Unrealized",
+                          value: `${stats.unrealized >= 0 ? "+" : ""}${formatUsd(stats.unrealized)}`,
+                          tone: isEmpty
+                            ? undefined
+                            : stats.unrealized >= 0
+                              ? "bid"
+                              : "ask",
+                        },
+                        {
+                          label: "Win rate",
+                          value:
+                            stats.winRate == null
+                              ? "—"
+                              : `${stats.winRate.toFixed(0)}%`,
+                        },
+                        {
+                          label: "Volume",
+                          value: formatUsd(stats.volume),
+                        },
+                      ] as const
+                    ).map((s, i) => (
+                      <Stat
+                        key={s.label}
+                        label={s.label}
+                        value={s.value}
+                        tone={"tone" in s ? s.tone : undefined}
+                        delay={i * 0.04}
+                      />
+                    ))}
                   </div>
                 </div>
               </motion.section>
@@ -189,25 +248,40 @@ export default function ProfilePage() {
                       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                         <div>
                           <div className="text-[11px] uppercase tracking-[0.16em] text-[var(--steel)]">
-                            {chartMode === "pnl"
-                              ? "Profit & loss"
-                              : "Portfolio value"}
+                            {hover
+                              ? formatChartHoverTime(hover.time)
+                              : chartMode === "pnl"
+                                ? "Profit & loss"
+                                : "Portfolio value"}
                           </div>
-                          <div
+                          <motion.div
+                            key={
+                              hover
+                                ? `h-${hover.time}`
+                                : `m-${chartMode}-${stats.totalPnl}`
+                            }
+                            initial={{ opacity: 0.55, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
                             className={cn(
-                              "mt-1 mono text-[28px] font-semibold leading-none",
-                              pnlPositive
-                                ? "text-[var(--bid)]"
+                              "mt-1 mono text-[28px] font-semibold leading-none sm:text-[32px]",
+                              (hover ? hover.value : chartMode === "pnl" ? stats.totalPnl : stats.valueUsd) >=
+                                0
+                                ? chartMode === "value"
+                                  ? "text-white"
+                                  : "text-[var(--bid)]"
                                 : "text-[var(--ask)]",
                             )}
                           >
-                            {chartMode === "pnl"
-                              ? `${pnlPositive ? "+" : ""}${formatUsd(stats.totalPnl)}`
-                              : formatUsd(stats.valueUsd)}
-                          </div>
+                            {hover
+                              ? formatChartValue(hover.value, chartMode)
+                              : chartMode === "pnl"
+                                ? `${pnlPositive ? "+" : ""}${formatUsd(stats.totalPnl)}`
+                                : formatUsd(stats.valueUsd)}
+                          </motion.div>
                           <div className="mt-1.5 text-[11px] text-[var(--steel)]">
-                            {stats.tradeCount} trades · {stats.buys} buys ·{" "}
-                            {stats.sells} sells · {stats.openCount} open
+                            {hover
+                              ? "Crosshair · release to see live total"
+                              : `${stats.tradeCount} trades · ${stats.buys} buys · ${stats.sells} sells · ${stats.openCount} open`}
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -217,7 +291,10 @@ export default function ProfilePage() {
                               { id: "pnl", label: "PnL" },
                               { id: "value", label: "Value" },
                             ]}
-                            onChange={setChartMode}
+                            onChange={(v) => {
+                              setHover(null);
+                              setChartMode(v);
+                            }}
                           />
                           <Segmented
                             value={range}
@@ -225,7 +302,10 @@ export default function ProfilePage() {
                               id: r,
                               label: r.toUpperCase(),
                             }))}
-                            onChange={setRange}
+                            onChange={(v) => {
+                              setHover(null);
+                              setRange(v);
+                            }}
                             accent
                           />
                         </div>
@@ -234,7 +314,8 @@ export default function ProfilePage() {
                         points={series}
                         mode={chartMode}
                         range={range}
-                        height={260}
+                        height={320}
+                        onHover={setHover}
                       />
                     </section>
 
@@ -289,15 +370,28 @@ export default function ProfilePage() {
                   </div>
 
                   <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-                    <div className="rounded-[28px] border border-[var(--line)] bg-[var(--gray-5)] p-5">
-                      <div className="mb-4 flex items-center gap-2 text-sm font-semibold">
-                        <Trophy
-                          size={14}
-                          className="text-[var(--base-blue-ui)]"
-                        />
-                        Performance
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.08 }}
+                      className="overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--gray-5)]"
+                    >
+                      <div className="border-b border-[var(--line)] bg-gradient-to-br from-[var(--signal-dim)]/80 to-transparent px-5 py-4">
+                        <div className="flex items-center gap-2 text-sm font-semibold">
+                          <Trophy
+                            size={14}
+                            className="text-[var(--base-blue-ui)]"
+                          />
+                          Performance
+                        </div>
                       </div>
-                      <div className="space-y-3.5 text-sm">
+                      <div className="flex flex-col items-center px-5 pt-5 pb-4">
+                        <WinRing value={stats.winRate} />
+                        <p className="mt-3 text-center text-[11px] text-[var(--steel)]">
+                          Win rate on closed books
+                        </p>
+                      </div>
+                      <div className="space-y-3 border-t border-[var(--line)] px-5 py-4 text-sm">
                         <Row
                           label="Avg trade"
                           value={
@@ -310,25 +404,19 @@ export default function ProfilePage() {
                           label="Buys / sells"
                           value={`${stats.buys} / ${stats.sells}`}
                         />
-                        <Row label="Open cost" value={formatUsd(stats.costUsd)} />
+                        <Row
+                          label="Open cost"
+                          value={formatUsd(stats.costUsd)}
+                        />
                         <Row
                           label="Mark value"
                           value={formatUsd(stats.valueUsd)}
                         />
-                        <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
-                          <div
-                            className="h-full rounded-full bg-[var(--base-blue-ui)]"
-                            style={{
-                              width: `${Math.min(100, Math.max(6, stats.winRate ?? 0))}%`,
-                            }}
-                          />
-                        </div>
-                        <p className="text-[11px] leading-relaxed text-[var(--steel)]">
-                          Win rate on closed books. Activity syncs in this browser
-                          when you swap on Basis.
+                        <p className="pt-1 text-[11px] leading-relaxed text-[var(--steel)]">
+                          Activity syncs in this browser when you swap on Basis.
                         </p>
                       </div>
-                    </div>
+                    </motion.div>
 
                     <QuickLinks address={address!} />
                   </aside>
@@ -363,8 +451,8 @@ function EmptyPortfolio() {
               Your equity curve starts with a trade.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--fog)]">
-              Buy a stock-paired launch on Discover. Basis records the fill here —
-              PnL, open size, and activity stay on this device.
+              Fills sync from Basescan (and o1 when an API key is set). Trade on
+              Discover or hit Sync trades after a buy/sell elsewhere.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/discover" className="btn-signal text-sm">
@@ -502,24 +590,33 @@ function Segmented<T extends string>({
   accent?: boolean;
 }) {
   return (
-    <div className="flex rounded-full border border-[var(--line)] bg-black/30 p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          onClick={() => onChange(o.id)}
-          className={cn(
-            "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide transition",
-            value === o.id
-              ? accent
-                ? "bg-[var(--signal-dim)] text-white"
-                : "bg-white/10 text-white"
-              : "text-[var(--steel)] hover:text-white",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div className="relative flex rounded-full border border-[var(--line)] bg-black/30 p-0.5">
+      {options.map((o) => {
+        const active = value === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            className={cn(
+              "relative z-[1] rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide transition",
+              active ? "text-white" : "text-[var(--steel)] hover:text-white",
+            )}
+          >
+            {active && (
+              <motion.span
+                layoutId={accent ? "seg-accent" : "seg-mode"}
+                className={cn(
+                  "absolute inset-0 -z-[1] rounded-full",
+                  accent ? "bg-[var(--base-blue-ui)]" : "bg-white/12",
+                )}
+                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              />
+            )}
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -552,24 +649,71 @@ function Stat({
   label,
   value,
   tone,
+  delay = 0,
 }: {
   label: string;
   value: string;
   tone?: "bid" | "ask";
+  delay?: number;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-black/45 px-3 py-3">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: 0.35 }}
+      className="rounded-2xl border border-[var(--line)] bg-black/45 px-3 py-3.5 transition hover:border-white/15 hover:bg-black/60"
+    >
       <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--steel)]">
         {label}
       </div>
       <div
         className={cn(
-          "mt-1.5 mono text-sm font-semibold sm:text-[15px]",
+          "mt-1.5 mono text-sm font-semibold tracking-tight sm:text-[15px]",
           tone === "bid" && "text-[var(--bid)]",
           tone === "ask" && "text-[var(--ask)]",
         )}
       >
         {value}
+      </div>
+    </motion.div>
+  );
+}
+
+function WinRing({ value }: { value: number | null }) {
+  const pct = value == null ? 0 : Math.max(0, Math.min(100, value));
+  const r = 36;
+  const c = 2 * Math.PI * r;
+  const offset = c - (pct / 100) * c;
+
+  return (
+    <div className="relative h-[100px] w-[100px]">
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="rgba(255,255,255,0.08)"
+          strokeWidth="8"
+        />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="var(--base-blue-ui)"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c }}
+          animate={{ strokeDashoffset: value == null ? c : offset }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="mono text-lg font-bold text-white">
+          {value == null ? "—" : `${pct.toFixed(0)}%`}
+        </span>
       </div>
     </div>
   );
@@ -615,73 +759,136 @@ function PositionsTable({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead>
-          <tr className="border-b border-[var(--line)] text-[10px] uppercase tracking-[0.14em] text-[var(--steel)]">
-            <th className="px-4 py-3 font-medium">Token</th>
-            <th className="px-3 py-3 font-medium">
-              {closed ? "Sold" : "Remaining"}
-            </th>
-            <th className="px-3 py-3 font-medium">Cost / Sold</th>
-            <th className="px-3 py-3 font-medium">PnL</th>
-            <th className="px-4 py-3 text-right font-medium">Last</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((p) => {
-            const pnl = closed ? p.realizedPnlUsd : p.unrealizedPnlUsd;
-            const up = pnl >= 0;
-            return (
-              <tr
-                key={p.tokenAddress}
-                className="border-b border-[var(--line)] hover:bg-white/[0.02]"
-              >
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/token/${p.tokenAddress}`}
-                    className="flex items-center gap-2.5"
-                  >
-                    <PairAvatar
-                      symbol={p.symbol}
-                      stockSymbol={p.stockSymbol}
-                      imageUrl={p.imageUrl}
-                      size="sm"
-                    />
-                    <div className="min-w-0">
-                      <div className="font-semibold">{p.symbol}</div>
-                      <div className="truncate text-[11px] text-[var(--steel)]">
-                        {p.name} · {p.stockSymbol}
-                      </div>
-                    </div>
-                  </Link>
-                </td>
-                <td className="px-3 py-3 mono text-[var(--fog)]">
-                  {closed
-                    ? formatUsd(p.soldUsd)
-                    : `${p.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} · ${formatUsd(p.valueUsd)}`}
-                </td>
-                <td className="px-3 py-3 mono text-[var(--fog)]">
-                  {formatUsd(p.costUsd)} / {formatUsd(p.soldUsd)}
-                </td>
-                <td
+    <>
+      {/* Mobile cards */}
+      <div className="space-y-2 p-3 sm:hidden">
+        {rows.map((p) => {
+          const pnl = closed ? p.realizedPnlUsd : p.unrealizedPnlUsd;
+          const up = pnl >= 0;
+          return (
+            <Link
+              key={p.tokenAddress}
+              href={`/token/${p.tokenAddress}`}
+              className="block rounded-2xl border border-[var(--line)] bg-black/40 p-3 transition hover:border-[var(--base-blue-ui)]/40"
+            >
+              <div className="flex items-center gap-2.5">
+                <PairAvatar
+                  symbol={p.symbol}
+                  stockSymbol={p.stockSymbol}
+                  imageUrl={p.imageUrl}
+                  size="sm"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{p.symbol}</div>
+                  <div className="truncate text-[11px] text-[var(--steel)]">
+                    {p.name} · {p.stockSymbol}
+                  </div>
+                </div>
+                <div
                   className={cn(
-                    "px-3 py-3 mono font-medium",
+                    "mono text-sm font-medium",
                     up ? "text-[var(--bid)]" : "text-[var(--ask)]",
                   )}
                 >
                   {up ? "+" : ""}
                   {formatUsd(pnl)}
-                </td>
-                <td className="px-4 py-3 text-right mono text-[11px] text-[var(--steel)]">
-                  {formatAge(p.lastAt)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                </div>
+              </div>
+              <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
+                <div>
+                  <div className="text-[var(--steel)]">
+                    {closed ? "Sold" : "Remaining"}
+                  </div>
+                  <div className="mono text-[var(--fog)]">
+                    {closed
+                      ? formatUsd(p.soldUsd)
+                      : `${formatAmount(p.amount)} · ${formatUsd(p.valueUsd)}`}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[var(--steel)]">Cost / Sold</div>
+                  <div className="mono text-[var(--fog)]">
+                    {formatUsd(p.costUsd)} / {formatUsd(p.soldUsd)}
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 mono text-[10px] text-[var(--steel)]">
+                Last {formatAge(p.lastAt)}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto sm:block">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-[var(--line)] text-[10px] uppercase tracking-[0.14em] text-[var(--steel)]">
+              <th className="px-4 py-3 font-medium">Token</th>
+              <th className="px-3 py-3 font-medium">
+                {closed ? "Sold" : "Remaining"}
+              </th>
+              <th className="px-3 py-3 font-medium">Cost / Sold</th>
+              <th className="px-3 py-3 font-medium">PnL</th>
+              <th className="px-4 py-3 text-right font-medium">Last</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => {
+              const pnl = closed ? p.realizedPnlUsd : p.unrealizedPnlUsd;
+              const up = pnl >= 0;
+              return (
+                <tr
+                  key={p.tokenAddress}
+                  className="border-b border-[var(--line)] hover:bg-white/[0.02]"
+                >
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/token/${p.tokenAddress}`}
+                      className="flex items-center gap-2.5"
+                    >
+                      <PairAvatar
+                        symbol={p.symbol}
+                        stockSymbol={p.stockSymbol}
+                        imageUrl={p.imageUrl}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-semibold">{p.symbol}</div>
+                        <div className="truncate text-[11px] text-[var(--steel)]">
+                          {p.name} · {p.stockSymbol}
+                        </div>
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="px-3 py-3 mono text-[var(--fog)]">
+                    {closed
+                      ? formatUsd(p.soldUsd)
+                      : `${formatAmount(p.amount)} · ${formatUsd(p.valueUsd)}`}
+                  </td>
+                  <td className="px-3 py-3 mono text-[var(--fog)]">
+                    {formatUsd(p.costUsd)} / {formatUsd(p.soldUsd)}
+                  </td>
+                  <td
+                    className={cn(
+                      "px-3 py-3 mono font-medium",
+                      up ? "text-[var(--bid)]" : "text-[var(--ask)]",
+                    )}
+                  >
+                    {up ? "+" : ""}
+                    {formatUsd(pnl)}
+                  </td>
+                  <td className="px-4 py-3 text-right mono text-[11px] text-[var(--steel)]">
+                    {formatAge(p.lastAt)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 

@@ -10,6 +10,7 @@ import {
   recordTrade,
   type TradeRecord,
 } from "@/lib/trade-history";
+import { fetchBasescanTradesClient } from "@/lib/wallet-history-client";
 import { usePairs } from "./usePairs";
 
 export function useTradeHistory(wallet?: string) {
@@ -30,21 +31,35 @@ export function useTradeHistory(wallet?: string) {
     setSyncing(true);
     setSyncError(null);
     try {
-      const res = await fetch(
-        `/api/wallets/${encodeURIComponent(wallet)}/history`,
-        { cache: "no-store" },
+      // 1) Browser → Basescan (custom + o1 tokens)
+      const scanned = await fetchBasescanTradesClient(wallet).catch(
+        () => [] as TradeRecord[],
       );
-      const json = (await res.json()) as {
-        trades?: TradeRecord[];
-        error?: string;
-      };
-      if (!res.ok) {
-        throw new Error(json.error || "Sync failed");
+
+      // 2) Server → o1 activity when API key is configured
+      let remote: TradeRecord[] = [];
+      try {
+        const res = await fetch(
+          `/api/wallets/${encodeURIComponent(wallet)}/history`,
+          { cache: "no-store" },
+        );
+        const json = (await res.json()) as {
+          trades?: TradeRecord[];
+          error?: string;
+        };
+        if (res.ok) remote = json.trades ?? [];
+      } catch {
+        /* optional */
       }
-      const added = mergeRemoteTrades(json.trades ?? []);
+
+      const added =
+        mergeRemoteTrades(scanned) + mergeRemoteTrades(remote);
       refresh();
       window.dispatchEvent(new Event("basis-trades"));
       setLastSyncAt(new Date().toISOString());
+      if (!scanned.length && !remote.length) {
+        setSyncError(null);
+      }
       return { added };
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Sync failed";
