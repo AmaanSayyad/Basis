@@ -63,8 +63,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const navigateForStep = useCallback(
     (i: number) => {
       const route = GUIDE_STEPS[i]?.route;
-      if (!route) return;
-      if (pathnameRef.current !== route) {
+      if (route && pathnameRef.current !== route) {
         router.push(route);
       }
     },
@@ -114,7 +113,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return;
     try {
       if (!localStorage.getItem(GUIDE_STORAGE_KEY)) {
-        const t = window.setTimeout(() => openGuide(0), 800);
+        const t = window.setTimeout(() => openGuide(0), 900);
         return () => window.clearTimeout(t);
       }
     } catch {
@@ -126,12 +125,22 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeGuide({ seen: true });
-      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowRight" || e.key === "Enter") next();
       if (e.key === "ArrowLeft") back();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, closeGuide, next, back]);
+
+  // Lock body scroll while guide is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   const value = useMemo(
     () => ({ open, step, openGuide, closeGuide, next, back, goToStep }),
@@ -158,54 +167,29 @@ function pickVisible(selector: string): HTMLElement | null {
   return null;
 }
 
-function measureTarget(selector: string): Rect | null {
-  const el = pickVisible(selector);
-  if (!el) return null;
-  el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+function readRect(el: HTMLElement): Rect {
   const r = el.getBoundingClientRect();
-  if (r.width < 4 || r.height < 4) return null;
   return {
     top: r.top - PAD,
     left: r.left - PAD,
-    width: r.width + PAD * 2,
-    height: r.height + PAD * 2,
+    width: Math.max(r.width + PAD * 2, 40),
+    height: Math.max(r.height + PAD * 2, 40),
   };
-}
-
-function waitForTarget(selector: string, tries = 40): Promise<Rect | null> {
-  return new Promise((resolve) => {
-    let n = 0;
-    const tick = () => {
-      const rect = measureTarget(selector);
-      if (rect) {
-        window.setTimeout(() => resolve(measureTarget(selector) ?? rect), 320);
-        return;
-      }
-      n += 1;
-      if (n >= tries) {
-        resolve(null);
-        return;
-      }
-      window.setTimeout(tick, 100);
-    };
-    tick();
-  });
 }
 
 function placeCard(
   rect: Rect | null,
   placement: GuideStep["placement"],
-): { top: number; left: number; arrow: "top" | "bottom" | "left" | "right" } {
+): { top: number; left: number } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const cardH = 240;
+  const cardH = 260;
   const gap = 16;
 
   if (!rect) {
     return {
-      top: Math.max(24, (vh - cardH) / 2),
-      left: Math.max(16, (vw - CARD_W) / 2),
-      arrow: "top",
+      top: Math.max(24, Math.min(vh - cardH - 24, vh * 0.28)),
+      left: Math.max(12, (vw - CARD_W) / 2),
     };
   }
 
@@ -217,16 +201,17 @@ function placeCard(
     right: vw - (rect.left + rect.width),
   };
 
-  const sides: Array<"top" | "bottom" | "left" | "right"> = [
-    "bottom",
-    "top",
-    "right",
-    "left",
-  ];
-  const side: "top" | "bottom" | "left" | "right" =
+  let side: "top" | "bottom" | "left" | "right" =
     prefer === "auto"
-      ? [...sides].sort((a, b) => space[b] - space[a])[0]
+      ? (["bottom", "top", "right", "left"] as const).sort(
+          (a, b) => space[b] - space[a],
+        )[0]
       : prefer;
+
+  // Prefer bottom/top on narrow screens
+  if (vw < 720 && (side === "left" || side === "right")) {
+    side = space.bottom >= space.top ? "bottom" : "top";
+  }
 
   let top = 0;
   let left = 0;
@@ -247,8 +232,7 @@ function placeCard(
 
   left = Math.min(Math.max(12, left), vw - CARD_W - 12);
   top = Math.min(Math.max(12, top), vh - cardH - 12);
-
-  return { top, left, arrow: side };
+  return { top, left };
 }
 
 function GuideSpotlight() {
@@ -259,182 +243,171 @@ function GuideSpotlight() {
   const first = step === 0;
 
   const [rect, setRect] = useState<Rect | null>(null);
-  const [card, setCard] = useState<{
-    top: number;
-    left: number;
-    arrow: "top" | "bottom" | "left" | "right";
-  }>({ top: 80, left: 24, arrow: "top" });
-  const [ready, setReady] = useState(false);
-  const [routeReady, setRouteReady] = useState(false);
+  const [card, setCard] = useState({ top: 96, left: 24 });
+  const [status, setStatus] = useState<"navigating" | "seeking" | "ready">(
+    "navigating",
+  );
+  const targetRef = useRef<HTMLElement | null>(null);
 
-  // Gate spotlight until the required route is active
+  // Navigate + measure whenever step or path changes
   useEffect(() => {
+    let cancelled = false;
     const needed = current.route;
-    if (!needed || pathname === needed) {
-      setRouteReady(true);
+    const onRoute = !needed || pathname === needed;
+
+    if (!onRoute) {
+      setStatus("navigating");
+      setRect(null);
       return;
     }
-    setRouteReady(false);
-    setReady(false);
-  }, [current.route, pathname]);
 
-  useEffect(() => {
-    if (!routeReady) return;
+    setStatus("seeking");
+    targetRef.current = null;
 
-    let cancelled = false;
-    setReady(false);
-
-    const run = async () => {
-      // Let the new page paint
-      await new Promise((r) => setTimeout(r, 120));
+    const settleAndMeasure = async () => {
+      // Wait for route content to paint
+      await new Promise((r) => setTimeout(r, 180));
       if (cancelled) return;
 
       const sel = guideSelector(current.target);
-      const measured = await waitForTarget(sel);
+      let found: HTMLElement | null = null;
+
+      for (let i = 0; i < 50; i++) {
+        found = pickVisible(sel);
+        if (found) break;
+        await new Promise((r) => setTimeout(r, 80));
+        if (cancelled) return;
+      }
+
       if (cancelled) return;
 
-      setRect(measured);
-      setCard(placeCard(measured, current.placement));
-      setReady(true);
+      if (found) {
+        found.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "nearest",
+        });
+        await new Promise((r) => setTimeout(r, 350));
+        if (cancelled) return;
+        const measured = readRect(found);
+        targetRef.current = found;
+        setRect(measured);
+        setCard(placeCard(measured, current.placement));
+      } else {
+        targetRef.current = null;
+        setRect(null);
+        setCard(placeCard(null, current.placement));
+      }
+      setStatus("ready");
     };
 
-    void run();
+    void settleAndMeasure();
 
-    const onResize = () => {
-      const measured = measureTarget(guideSelector(current.target));
+    const sync = () => {
+      const el = targetRef.current;
+      if (!el || !document.contains(el)) return;
+      const measured = readRect(el);
       setRect(measured);
       setCard(placeCard(measured, current.placement));
     };
-    window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onResize, true);
 
+    window.addEventListener("resize", sync);
+    window.addEventListener("scroll", sync, true);
     return () => {
       cancelled = true;
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onResize, true);
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", sync, true);
     };
-  }, [step, current, routeReady]);
+  }, [step, current, pathname]);
 
-  const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
-  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-
-  const hole = rect ?? {
-    top: Math.max(80, vh / 2 - 48),
-    left: Math.max(24, vw / 2 - 100),
-    width: 200,
-    height: 96,
-  };
-
-  const rx = Math.min(16, hole.width / 4, hole.height / 4);
+  const hole = rect;
+  const rx = hole
+    ? Math.min(14, hole.width / 4, hole.height / 4)
+    : 14;
 
   return (
     <div
-      className="fixed inset-0 z-[100]"
+      className="fixed inset-0 z-[200]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="guide-title"
     >
-      {/* Dim + cutout via SVG mask */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        width={vw}
-        height={vh}
-        aria-hidden
-      >
-        <defs>
-          <mask id="guide-cutout">
-            <rect x="0" y="0" width="100%" height="100%" fill="white" />
-            <rect
-              x={hole.left}
-              y={hole.top}
-              width={hole.width}
-              height={hole.height}
-              rx={rx}
-              ry={rx}
-              fill="black"
-            />
-          </mask>
-        </defs>
-        <rect
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-          fill="rgba(0,0,0,0.72)"
-          mask="url(#guide-cutout)"
-          className={cn(
-            "transition-opacity duration-200",
-            ready ? "opacity-100" : "opacity-70",
-          )}
+      {/* Dim pads around the hole (or full screen while seeking) */}
+      {hole ? (
+        <>
+          <button
+            type="button"
+            aria-label="Skip guide"
+            className="absolute left-0 right-0 top-0 z-[1] bg-black/70"
+            style={{ height: Math.max(0, hole.top) }}
+            onClick={() => closeGuide({ seen: true })}
+          />
+          <button
+            type="button"
+            aria-label="Skip guide"
+            className="absolute left-0 z-[1] bg-black/70"
+            style={{
+              top: hole.top,
+              width: Math.max(0, hole.left),
+              height: hole.height,
+            }}
+            onClick={() => closeGuide({ seen: true })}
+          />
+          <button
+            type="button"
+            aria-label="Skip guide"
+            className="absolute right-0 z-[1] bg-black/70"
+            style={{
+              top: hole.top,
+              left: hole.left + hole.width,
+              height: hole.height,
+            }}
+            onClick={() => closeGuide({ seen: true })}
+          />
+          <button
+            type="button"
+            aria-label="Skip guide"
+            className="absolute bottom-0 left-0 right-0 z-[1] bg-black/70"
+            style={{ top: hole.top + hole.height }}
+            onClick={() => closeGuide({ seen: true })}
+          />
+          {/* Blue ring around target */}
+          <div
+            className="pointer-events-none absolute z-[1] transition-[top,left,width,height] duration-300"
+            style={{
+              top: hole.top,
+              left: hole.left,
+              width: hole.width,
+              height: hole.height,
+              borderRadius: rx,
+              boxShadow:
+                "0 0 0 2px #3c8aff, 0 0 28px 4px rgba(0,82,255,0.45)",
+            }}
+          />
+        </>
+      ) : (
+        <button
+          type="button"
+          aria-label="Skip guide"
+          className="absolute inset-0 z-[1] bg-black/70"
+          onClick={() => closeGuide({ seen: true })}
         />
-      </svg>
+      )}
 
-      {/* Click-catcher outside the hole */}
-      <button
-        type="button"
-        aria-label="Skip guide"
-        className="absolute inset-0 z-[1] cursor-default"
-        style={{
-          clipPath: `polygon(
-            0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
-            ${hole.left}px ${hole.top}px,
-            ${hole.left}px ${hole.top + hole.height}px,
-            ${hole.left + hole.width}px ${hole.top + hole.height}px,
-            ${hole.left + hole.width}px ${hole.top}px,
-            ${hole.left}px ${hole.top}px
-          )`,
-        }}
-        onClick={() => closeGuide({ seen: true })}
-      />
-
-      {/* Highlight ring */}
-      <div
-        className={cn(
-          "pointer-events-none absolute z-[2] transition-all duration-300",
-          ready ? "opacity-100" : "opacity-0",
-        )}
-        style={{
-          top: hole.top,
-          left: hole.left,
-          width: hole.width,
-          height: hole.height,
-          borderRadius: rx,
-          border: "2px solid #3c8aff",
-          boxShadow:
-            "0 0 0 2px rgba(0,82,255,0.9), 0 0 32px 6px rgba(0,82,255,0.45)",
-        }}
-      />
-
-      {/* Tooltip — OpenGap-style light card, explicit colors (no zinc dependency) */}
+      {/* Tooltip — ALWAYS visible (never opacity-0) */}
       <div
         data-tour-card="true"
-        className={cn(
-          "guide-panel absolute z-[3] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-opacity duration-200",
-          ready ? "opacity-100" : "opacity-0",
-        )}
+        className="guide-panel absolute z-[2] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
         style={{
           top: card.top,
           left: card.left,
           background: "#f4f4f5",
           color: "#111111",
-          border: "1px solid rgba(0,0,0,0.08)",
+          border: "1px solid rgba(0,0,0,0.1)",
         }}
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
       >
-        <span
-          aria-hidden
-          className="absolute size-2.5 rotate-45"
-          style={{
-            background: "#f4f4f5",
-            ...(card.arrow === "bottom"
-              ? { top: -5, left: 28 }
-              : card.arrow === "top"
-                ? { bottom: -5, left: 28 }
-                : card.arrow === "right"
-                  ? { top: 28, left: -5 }
-                  : { top: 28, right: -5 }),
-          }}
-        />
-
         <div className="flex items-center gap-1.5">
           {GUIDE_STEPS.map((s, i) => (
             <button
@@ -451,7 +424,7 @@ function GuideSpotlight() {
           ))}
           <span
             className="ml-auto text-[11px] font-medium tabular-nums"
-            style={{ color: "#666666" }}
+            style={{ color: "#71717a" }}
           >
             {step + 1}/{GUIDE_STEPS.length}
           </span>
@@ -468,20 +441,18 @@ function GuideSpotlight() {
           {current.body}
         </p>
         <p className="mt-2 text-xs" style={{ color: "#71717a" }}>
-          {current.hint ?? "Scroll to see more."}
+          {status === "navigating"
+            ? `Opening ${current.route}…`
+            : status === "seeking"
+              ? "Finding this control…"
+              : (current.hint ?? "Use Next to continue.")}
         </p>
-
-        {!routeReady ? (
-          <p className="mt-2 text-xs font-medium" style={{ color: "#0052ff" }}>
-            Opening {current.route}…
-          </p>
-        ) : null}
 
         <div className="mt-4 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => closeGuide({ seen: true })}
-            className="text-sm transition hover:opacity-80"
+            className="text-sm font-medium"
             style={{ color: "#71717a" }}
           >
             Skip
@@ -491,8 +462,8 @@ function GuideSpotlight() {
               <button
                 type="button"
                 onClick={back}
-                className="h-8 rounded-lg px-3 text-[0.8rem] font-medium transition hover:opacity-90"
-                style={{ color: "#27272a", background: "rgba(0,0,0,0.06)" }}
+                className="h-8 rounded-lg px-3 text-[0.8rem] font-medium"
+                style={{ color: "#27272a", background: "rgba(0,0,0,0.08)" }}
               >
                 Back
               </button>
@@ -500,7 +471,7 @@ function GuideSpotlight() {
             <button
               type="button"
               onClick={next}
-              className="h-8 rounded-lg px-3.5 text-[0.8rem] font-semibold text-white transition hover:opacity-90"
+              className="h-8 rounded-lg px-3.5 text-[0.8rem] font-semibold text-white"
               style={{ background: "#0052ff" }}
             >
               {last ? "Done" : "Next"}

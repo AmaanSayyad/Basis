@@ -103,7 +103,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
 ];
 
-export const GUIDE_STORAGE_KEY = "basis.guide.seen.v2";
+export const GUIDE_STORAGE_KEY = "basis.guide.seen.v3";
 
 export function guideSelector(target: string): string {
   return `[data-guide="${target}"]`;
