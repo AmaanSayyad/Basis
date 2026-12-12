@@ -61,6 +61,7 @@ export function BaseBrandSections() {
             },
             {
               n: "02",
+              guide: "trade",
               title: "Trade from your wallet",
               body: "Buy and sell with $ or % of bag. Approvals and swaps stay on Base.",
               href: "/discover",
@@ -68,6 +69,7 @@ export function BaseBrandSections() {
             },
             {
               n: "03",
+              guide: "book-card",
               title: "Track your book",
               body: "Profile PnL, open positions, and activity from swaps you place on Basis.",
               href: "/profile",
@@ -76,6 +78,7 @@ export function BaseBrandSections() {
           ].map((card, i) => (
             <motion.div
               key={card.n}
+              data-guide={"guide" in card ? card.guide : undefined}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

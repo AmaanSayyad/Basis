@@ -53,6 +53,7 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pb-6 pt-6 sm:px-6 sm:pt-8">
           <motion.h1
+            data-guide="hero"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
@@ -114,7 +115,7 @@ export default function HomePage() {
         className="mx-auto grid max-w-6xl gap-5 px-4 py-10 sm:gap-6 sm:px-6 sm:py-16 lg:grid-cols-[1.1fr_0.9fr]"
       >
 
-        <div className="panel overflow-hidden rounded-3xl">
+        <div data-guide="pairs" className="panel overflow-hidden rounded-3xl">
           <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-4">
             <div className="flex items-center gap-2 text-sm">
               <span className="live-dot h-2 w-2 rounded-full bg-[var(--bid)]" />
@@ -218,18 +219,21 @@ export default function HomePage() {
       <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-8 sm:px-6 sm:pb-10 md:grid-cols-3">
         {[
           {
+            guide: "meter",
             icon: <Gauge className="text-[var(--base-cerulean)]" />,
             title: "Basis meter",
             body: "Know when a stock-paired coin is trading rich or cheap versus its quote stock.",
             visual: <VisualBasisMeter />,
           },
           {
+            guide: "flow",
             icon: <Radio className="text-[var(--bid)]" />,
             title: "Live stock flow",
             body: "Discover only RWA / stock-paired markets — not the entire meme firehose.",
             visual: <VisualLiveFlow pairs={preview} />,
           },
           {
+            guide: "afterhours",
             icon: <CandlestickChart className="text-[var(--amber)]" />,
             title: "After-hours aware",
             body: "US cash hours status and stale NAV warnings so overnight prints don’t fake you out.",
@@ -238,6 +242,7 @@ export default function HomePage() {
         ].map((card, i) => (
           <motion.div
             key={card.title}
+            data-guide={card.guide}
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

@@ -172,7 +172,7 @@ export default function DiscoverPage() {
           </div>
 
           <div className="mb-4 flex flex-col gap-3 lg:flex-row">
-            <div className="relative flex-1">
+            <div data-guide="search" className="relative flex-1">
               <Search
                 size={16}
                 className="absolute top-1/2 left-3 -translate-y-1/2 text-[var(--steel)]"
@@ -195,7 +195,7 @@ export default function DiscoverPage() {
                 className="w-full rounded-full border border-[var(--line)] bg-[var(--gray-0)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[var(--base-blue-ui)]"
               />
             </div>
-            <div className="scroll-x-mobile -mx-1 px-1">
+            <div data-guide="stocks" className="scroll-x-mobile -mx-1 px-1">
               {STOCKS.map((s) => {
                 const active = stock === s;
                 return (
@@ -265,7 +265,10 @@ export default function DiscoverPage() {
               <SideRail tab={rail} onChange={setRail} />
             </div>
 
-            <div className="order-2 flex min-h-[360px] min-w-0 flex-col sm:min-h-[420px] lg:order-none lg:h-full lg:min-h-0">
+            <div
+              data-guide="tape"
+              className="order-2 flex min-h-[360px] min-w-0 flex-col sm:min-h-[420px] lg:order-none lg:h-full lg:min-h-0"
+            >
               {(searching
                 ? isSearching && searchPayload === undefined
                 : isLoading) ? (

@@ -16,6 +16,7 @@ export function ConnectWallet() {
     return (
       <button
         type="button"
+        data-guide="connect"
         onClick={() => open({ view: "Account" })}
         className="btn-ghost mono text-xs !py-2"
         title={caipNetwork?.name ?? "Base"}
@@ -28,6 +29,7 @@ export function ConnectWallet() {
   return (
     <button
       type="button"
+      data-guide="connect"
       onClick={() => open({ view: "Connect" })}
       className="btn-signal text-xs !py-2"
     >

@@ -8,6 +8,7 @@ const solutions = [
 ];
 
 const resources = [
+  { label: "Guide", href: "/guide" },
   { label: "Litepaper", href: "/docs/litepaper.md", external: true },
   { label: "Architecture", href: "/docs/architecture.md", external: true },
   { label: "Pitch deck", href: "/docs/pitch-deck.html", external: true },

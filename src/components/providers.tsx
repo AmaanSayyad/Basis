@@ -7,6 +7,7 @@ import { createAppKit } from "@reown/appkit/react";
 import { base } from "@reown/appkit/networks";
 import { projectId, wagmiAdapter } from "@/config";
 import { PostHogProvider } from "@/components/analytics/posthog-provider";
+import { GuideProvider } from "@/components/guide-tour";
 
 const metadata = {
   name: "basis",
@@ -58,7 +59,9 @@ export function Providers({
       initialState={initialState}
     >
       <QueryClientProvider client={queryClient}>
-        <PostHogProvider>{children}</PostHogProvider>
+        <PostHogProvider>
+          <GuideProvider>{children}</GuideProvider>
+        </PostHogProvider>
       </QueryClientProvider>
     </WagmiProvider>
   );

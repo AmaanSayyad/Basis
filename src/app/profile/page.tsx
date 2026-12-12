@@ -78,7 +78,10 @@ export default function ProfilePage() {
       <div className="relative z-[1]">
         <SiteHeader solid />
 
-        <main className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8">
+        <main
+          data-guide="book"
+          className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8"
+        >
           {!isConnected ? (
             <ConnectPrompt onConnect={() => open({ view: "Connect" })} />
           ) : (

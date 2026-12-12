@@ -35,6 +35,7 @@ export function NavSearch({ className }: { className?: string }) {
 
   return (
     <form
+      data-guide="search"
       onSubmit={submit}
       className={cn("relative min-w-0 flex-1", className)}
       role="search"

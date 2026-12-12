@@ -9,6 +9,7 @@ import { AppKitNetworkButton } from "@reown/appkit/react";
 import { BasisLogo } from "@/components/basis-logo";
 import { ConnectWallet } from "@/components/connect-wallet";
 import { NavSearch } from "@/components/nav-search";
+import { GuideButton } from "@/components/guide-tour";
 
 export function SiteHeader({
   solid = false,
@@ -59,22 +60,6 @@ export function SiteHeader({
               >
                 Profile
               </NavLink>
-              <a
-                href="https://x.com/Basisbrown"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--steel)] transition hover:bg-white/[0.06] hover:text-white"
-              >
-                X
-              </a>
-              <a
-                href="https://github.com/AmaanSayyad/Basis"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--steel)] transition hover:bg-white/[0.06] hover:text-white"
-              >
-                GitHub
-              </a>
             </nav>
           </div>
 
@@ -93,20 +78,24 @@ export function SiteHeader({
           </Suspense>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {typeof marketOpen === "boolean" && (
-              <div className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.03] px-3 py-1 text-xs text-[var(--fog)] lg:flex">
-                <span
-                  className={cn(
-                    "live-dot h-1.5 w-1.5 rounded-full",
-                    marketOpen ? "bg-[var(--bid)]" : "bg-[var(--amber)]",
-                  )}
-                />
-                <Activity size={12} className="text-[var(--steel)]" />
-                <span className="mono">
-                  {marketOpen ? "US cash open" : "After hours"}
-                </span>
-              </div>
-            )}
+            <div
+              data-guide="session"
+              className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.03] px-2 py-1 text-xs text-[var(--fog)] sm:flex sm:px-3"
+            >
+              <span
+                className={cn(
+                  "live-dot h-1.5 w-1.5 rounded-full",
+                  marketOpen === false
+                    ? "bg-[var(--amber)]"
+                    : "bg-[var(--bid)]",
+                )}
+              />
+              <Activity size={12} className="text-[var(--steel)]" />
+              <span className="mono">
+                {marketOpen === false ? "After hours" : "US cash open"}
+              </span>
+            </div>
+            <GuideButton className="inline-flex" />
             <button
               type="button"
               aria-label={mobileSearch ? "Close search" : "Search"}
