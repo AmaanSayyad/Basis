@@ -1,48 +1,362 @@
-# basis
+# Basis
 
-Stock-pair trading terminal for [o1](https://launch.o1.exchange/?market=rwa) launches on Base — FOMO-style discover feed with a basis meter, after-hours awareness, and one-click trade into o1.
+**Stock-pair trading terminal on Base.**
 
-## Stack
+Discover, chart, and trade o1 stock-paired launches (and any Base token) from one desk — FOMO-style flow with a basis meter, after-hours awareness, and wallet-native swaps.
 
-- Next.js 16 (App Router) + Tailwind CSS v4 + Framer Motion
-- wagmi / viem (Base, injected wallet)
-- lightweight-charts for token mark charts
-- Live data from `api.launch.o1.exchange` (`market=rwa`)
+> Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)
 
-## Run
+---
+
+## 1. What this is and who it's for
+
+**Basis** is a Base-native trading terminal for **stock-paired markets** — meme/launch tokens quoted against Coinbase tokenized equities (NVDA, TSLA, AAPL, …) via [o1 Launchpad](https://launch.o1.exchange/?market=rwa), plus a path to trade **any Base contract** through DEX aggregation when it isn’t an o1 launch.
+
+It’s built for:
+
+- Onchain traders who live in terminals (FOMO / Axiom / Padre energy)
+- People trading **basis** (premium/discount vs the cash equity / quote stock)
+- Builders and power users who want Discover → chart → wallet confirm in one product
+
+Not financial advice. Coinbase tokenized stocks and stock-paired markets are for **eligible non-U.S. users** only.
+
+---
+
+## 2. Story & inspiration
+
+Crypto got great memecoin terminals. Equities got tokenized on Base. The missing piece is a desk that treats **“token / stock”** as a first-class pair — not a generic swap UI bolted onto a launchpad.
+
+Inspiration:
+
+- **FOMO / Axiom / Padre** — speed, tape, discover density
+- **Base brand & Stocks Maxxing** — always-on equities culture on Base
+- **o1 RWA market** — launches quoted in tokenized stocks
+- Classic **basis trading** — trade rich vs cheap relative to the reference asset
+
+Basis is that desk: stock chips, basis meter, after-hours risk, profile PnL, and confirm-in-wallet execution.
+
+---
+
+## 3. Problem
+
+| Pain | Reality today |
+|------|----------------|
+| Stock-paired launches are hard to scan | Data lives on o1; UX is launchpad-centric, not terminal-centric |
+| “Basis” is invisible | Traders can’t see premium/discount vs the quote stock at a glance |
+| After-hours risk is ignored | Tokenized stocks trade 24/7; cash markets don’t |
+| Custom Base tokens need a different app | Leave the product for DexScreener / another aggregator |
+| Wallet history is fragmented | Fills don’t show up as a coherent book without API keys / journals |
+
+---
+
+## 4. Solution
+
+One Base terminal that:
+
+1. **Lists** live o1 stock-paired launches (trending / new / watchlist)
+2. **Scores** each pair with a **basis meter** and after-hours context
+3. **Opens** a token desk (chart + trade rail)
+4. **Swaps** via o1 for stock-paired launches, or via **Kyber** (wallet confirm) for external Base tokens resolved through DexScreener
+5. **Tracks** portfolio PnL, open positions, and activity (local journal + Basescan sync)
+
+---
+
+## 5. How it works
+
+```text
+Discover / search
+       │
+       ├─ o1 RWA / search API  ──► stock-paired BasisPair rows
+       │
+       └─ DexScreener fallback ──► any Base CA → deepest pool
+                │
+                ▼
+        Token desk (/token/[address])
+                │
+       ┌────────┴────────┐
+       │                 │
+  o1 launch          external token
+  quote → prepare    Kyber quote → approve → send
+  → wallet txs       → wallet txs
+       │                 │
+       └────────┬────────┘
+                ▼
+        Trade journal + Profile equity curve
+```
+
+- **Wallet:** Reown AppKit + wagmi/viem on Base (`8453`)
+- **Charts:** TradingView for equities where available; GMGN/DexScreener embeds for launches
+- **Degraded mode:** when o1 is rate-limited, cached pairs + DexScreener keep Discover usable
+
+---
+
+## 6. Target users
+
+1. **Stock-pair degen / basis trader** — scans NVDA/TSLA-quoted launches all day  
+2. **Base power user** — wants one place for launch + random CA pastes  
+3. **Non-U.S. eligible trader** — already in Coinbase tokenized equities / o1  
+4. **Terminal maximalist** — watchlist, tape, quick buy, profile book  
+
+---
+
+## 7. Features
+
+- **Discover** — trending / new / watchlist, stock filters, min volume, contract search  
+- **Basis meter** — rich vs cheap vs quote stock context  
+- **After-hours awareness** — session risk callouts when US cash market is closed  
+- **Token desk** — mark, mcap, liq, vol, chart, sticky trade panel  
+- **Wallet swaps** — o1 path for launches; Kyber + approve/confirm for external Base tokens  
+- **Profile** — portfolio value, realized/unrealized PnL, equity curve, open/closed/activity  
+- **Sync trades** — Basescan-assisted history when o1 wallet APIs aren’t keyed  
+- **Brand chrome** — Basis **B** mark, Base blues, partner strip  
+
+---
+
+## 8. Addresses & revenue
+
+### Addresses (Base mainnet)
+
+| Asset / role | Address | Notes |
+|--------------|---------|--------|
+| Base chain id | `8453` | C-chain EVM |
+| USDC (common DEX quote) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Used for many external pairs |
+| o1 launches / quote stocks | Per-token from o1 API | Stock quote CAs are Coinbase tokenized equities (e.g. NVDA-style `0xb200…`) |
+| Kyber MetaAggregationRouterV2 | `0x6131B5fae19EA4f9D964eAc0408E4408b66337b5` | DEX swap executor on Base |
+
+Token contract addresses for individual launches are dynamic — paste any `0x` CA into Discover.
+
+### Revenue (current & planned)
+
+| Stream | Status | Notes |
+|--------|--------|--------|
+| Trading UX (no take by default) | Live | App routes swaps; no protocol fee in v1 |
+| Optional referral / partner links | Planned | o1 / terminal partners |
+| Terminal SaaS (pro alerts, API) | Planned | Power-user tier |
+| Token / flywheel | Post-launch | See §§25–26 |
+
+---
+
+## 9. Sponsor & partner integrations
+
+| Partner | Role |
+|---------|------|
+| **Base** | Settlement network |
+| **o1 Exchange / Launchpad** | Stock-paired launch index + swap quote/prepare |
+| **Coinbase** | Tokenized equity quote assets |
+| **Uniswap v4** | Underlying pool venue for many launches |
+| **DexScreener** | Fallback token discovery + charts |
+| **KyberSwap** | Aggregated Base DEX execution for external tokens |
+| **Reown (AppKit)** | Wallet connect / network UX |
+| **GMGN** | Token chart embeds |
+| **Basescan** | Explorer + transfer history sync |
+
+---
+
+## 10. Tech stack
+
+| Layer | Choice |
+|-------|--------|
+| App | Next.js 16 (App Router), React 19, TypeScript |
+| Style | Tailwind CSS v4, Framer Motion |
+| Wallet | Reown AppKit, wagmi 2, viem |
+| Data | o1 Launchpad API, DexScreener API, Basescan API |
+| Swaps | o1 `/swaps/*`, Kyber aggregator `/routes` + `/route/build` |
+| Charts | lightweight-charts, TradingView embed, GMGN/DexScreener embed |
+| Deploy | Vercel |
+
+---
+
+## 11. Architecture
+
+```text
+src/
+  app/                 # Routes: /, /discover, /token/[address], /profile + API
+  components/          # Terminal UI, charts, trade panel, brand
+  hooks/               # usePairs, useSwapTrade, useTradeHistory, useWatchlist
+  lib/                 # o1, DexScreener, Kyber, journal, logos, types
+  config/              # wagmi / AppKit adapter
+public/
+  logos/               # Basis mark, stocks, partners
+  brand/               # Motion / still brand assets
+```
+
+**API surface (App Router):**
+
+| Route | Purpose |
+|-------|---------|
+| `GET /api/pairs` | o1 RWA list (+ cache / fallback) |
+| `GET /api/pairs/search` | o1 search + local/DexScreener fallback |
+| `GET /api/pairs/[address]` | Single pair / token resolve |
+| `POST /api/swaps/quote` | o1 quote |
+| `POST /api/swaps/prepare` | o1 prepare |
+| `POST /api/swaps/dex/quote` | Kyber executable quote |
+| `GET /api/wallets/[address]/history` | Wallet fills sync |
+
+---
+
+## 12. Competitors
+
+| Product | Overlap | Gap Basis fills |
+|---------|---------|-----------------|
+| o1 Launchpad UI | Source of stock-paired markets | Terminal UX, basis meter, after-hours, profile book |
+| FOMO / Axiom / Padre | Terminal density | Stock-pair / basis-native framing on Base |
+| DexScreener | Any-token discovery | In-app wallet trade + o1 stock-pair context |
+| GMGN | Charts / flow | Full Discover → trade → PnL loop |
+| Generic aggregators | Swaps | Stock chips, basis, launch meta |
+
+---
+
+## 13. Go to market
+
+1. **Base + o1-native distribution** — traders already on stock-paired launches  
+2. **Terminal crowd** — FOMO/Axiom users who want a Base equity-pair desk  
+3. **Content** — basis trades, after-hours gaps, NVDA/TSLA pair tapes  
+4. **Partner surface** — logo strip + deep links (DexScreener, GMGN, o1)  
+5. **Ship on Vercel** — fast iteration, preview URLs for community  
+
+---
+
+## 14. Business model
+
+**Near term:** free product; grow volume and mindshare on Base stock pairs.
+
+**Medium term:**
+
+- Pro features (alerts, multi-wallet, API)
+- Partner / referral economics with launch and terminal ecosystems
+- Optional execution tips (transparent, opt-in)
+
+**Long term:** token-aligned incentives (see §25) after a deliberate launch — not required for the core terminal to work.
+
+---
+
+## 15. Roadmap
+
+| Phase | Focus |
+|-------|--------|
+| **Now** | Discover, token desk, o1 + Kyber swaps, profile PnL, Vercel deploy |
+| **Next** | Stronger live flow, alerts, better after-hours models, referral links |
+| **Later** | Pro tier, mobile polish, public API, indexed analytics |
+| **Post token** | Flywheel + token details (§§25–26) |
+
+---
+
+## 16. Team
+
+Built by **Amaan Sayyad** ([@AmaanSayyad](https://github.com/AmaanSayyad)) — Base / onchain product engineering.
+
+Open to collaborators on terminal UX, market data, and risk tooling.
+
+---
+
+## 17. Run locally
+
+**Requirements:** Node 20+, npm, a Base wallet (for trading).
 
 ```bash
-npm install
+git clone https://github.com/AmaanSayyad/Basis.git
+cd Basis
+npm install --legacy-peer-deps
+cp .env.example .env.local
+# edit .env.local — at minimum NEXT_PUBLIC_PROJECT_ID from https://dashboard.reown.com
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Optional: copy `.env.example` → `.env.local` and set `O1_API_KEY` if you have one.
+### Environment
 
-## Routes
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `NEXT_PUBLIC_PROJECT_ID` | Yes (wallet UI) | Reown AppKit project id |
+| `O1_API_KEY` | Recommended | Higher o1 rate limits for lists/quotes |
+| `BASESCAN_API_KEY` | Optional | Higher wallet history limits |
 
-| Path | What |
-|------|------|
-| `/` | Brand landing + live hero pairs |
-| `/discover` | Terminal: filters, watchlist, feed, board, quick buy |
-| `/token/[address]` | Pair desk: chart, basis meter, trade panel → o1 |
+---
 
-## Notes
+## 18. Verify / tests
 
-- Coinbase tokenized stocks / stock-paired markets are for eligible non-U.S. users only.
-- Quick buy / trade CTAs deep-link into the o1 Launchpad pool for that token.
-- Not financial advice.
+```bash
+npm run lint
+npm run build
+```
 
-## Architecture
-- Next.js App Router on Base (8453)
-- o1 Launchpad for stock-paired markets; DexScreener/Kyber for custom Base tokens
-- Reown AppKit + wagmi for wallet UX
+Manual smoke:
 
-## Security notes
-- Never commit `.env.local`
-- Prefer O1_API_KEY for production swap reliability
-- DEX quotes execute only after explicit wallet confirmation
+1. `/discover` loads pairs (or cache/fallback under o1 429)  
+2. Paste a known Base CA (e.g. a DexScreener token) → results or token page  
+3. Connect wallet on Base → trade panel quotes (o1 or Kyber)  
+4. `/profile` shows journal / sync after a fill  
 
-## Deploy
-Vercel project linked to this repo. Set `NEXT_PUBLIC_PROJECT_ID`, optional `O1_API_KEY` and `BASESCAN_API_KEY`.
+Automated test suite is not the focus of v1; PRs that add Vitest/Playwright coverage are welcome.
+
+---
+
+## 19. Repo layout
+
+```text
+.
+├── public/                 # logos, brand assets, favicon
+├── src/
+│   ├── app/                # pages + API routes
+│   ├── components/         # UI
+│   ├── hooks/              # client data / trade hooks
+│   ├── lib/                # o1, dex, kyber, journal, types
+│   └── config/             # AppKit / wagmi
+├── .env.example
+├── LICENSE                 # MIT
+├── package.json
+└── README.md
+```
+
+---
+
+## 20. Security notes
+
+- **Never commit** `.env.local` or API keys  
+- Swaps require **explicit wallet confirmation** (approve + send)  
+- o1 keyless quotas are easy to exhaust — use `O1_API_KEY` in production  
+- DEX routes go through Kyber calldata; review spender/router in wallet  
+- This software is provided as-is; you are responsible for eligibility, compliance, and risk  
+- Not an offer of securities; not financial advice  
+
+---
+
+## 21. License
+
+[MIT](./LICENSE) © 2026 Basis
+
+---
+
+## 25. Token flywheel *(add after token launch)*
+
+> Placeholder — fill in when the Basis token is live.
+
+Intended outline:
+
+- Utility (fee discounts, pro unlocks, staking for alerts)
+- Demand sinks (burn / lock on volume tiers)
+- Distribution (community, traders, builders)
+- Feedback loop: more terminal usage → more demand for utility → deeper liquidity / better data
+
+---
+
+## 26. Token details *(add after token launch)*
+
+> Placeholder — fill in when the Basis token is live.
+
+| Field | Value |
+|-------|--------|
+| Name | TBD |
+| Symbol | TBD |
+| Chain | Base |
+| Contract | TBD |
+| Decimals | TBD |
+| Total supply | TBD |
+| Circulating | TBD |
+| Explorers | TBD |
+| Markets | TBD |
+
+---
+
+Built on Base. Trade the basis, not the noise.
