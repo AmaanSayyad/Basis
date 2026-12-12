@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { Inter_Tight, Roboto_Mono, Doto } from "next/font/google";
+import { Providers } from "@/components/providers";
+import "./globals.css";
+
+const sans = Inter_Tight({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const mono = Roboto_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const doto = Doto({
+  variable: "--font-doto",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+export const metadata: Metadata = {
+  title: "basis — stock-pair trading terminal on Base",
+  description:
+    "Trade o1 stock-paired launches on Base. Basis meter, after-hours risk, and live flow — built for Stocks Maxxing.",
+  icons: { icon: "/favicon.svg" },
+  openGraph: {
+    title: "basis",
+    description: "Where stock pairs get a trading desk — on Base.",
+    type: "website",
+  },
+};
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const headersObj = await headers();
+  const cookies = headersObj.get("cookie");
+
+  return (
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable} ${doto.variable} h-full`}
+    >
+      <body className="min-h-full antialiased">
+        <Providers cookies={cookies}>{children}</Providers>
+      </body>
+    </html>
+  );
+}
