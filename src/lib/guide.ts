@@ -5,13 +5,14 @@ export type GuideStep = {
   hint?: string;
   /** `data-guide` attribute value on the target element */
   target: string;
-  /** Route that must be active before highlighting (default: stay) */
-  route?: string;
+  /** Route that must be active before highlighting */
+  route: string;
   placement?: "auto" | "top" | "bottom" | "left" | "right";
 };
 
 /**
- * OpenGap-style spotlight tour — each step scrolls to & highlights a real UI target.
+ * OpenGap-style spotlight tour — each step navigates, waits for the route,
+ * then scrolls to & highlights a real UI target.
  */
 export const GUIDE_STEPS: GuideStep[] = [
   {
@@ -102,7 +103,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
 ];
 
-export const GUIDE_STORAGE_KEY = "basis.guide.seen.v1";
+export const GUIDE_STORAGE_KEY = "basis.guide.seen.v2";
 
 export function guideSelector(target: string): string {
   return `[data-guide="${target}"]`;

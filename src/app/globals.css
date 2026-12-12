@@ -377,4 +377,7 @@ input {
 }
 .guide-panel {
   animation: guideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Force readable OpenGap-style card even if theme utilities conflict */
+  color: #111111 !important;
+  background: #f4f4f5 !important;
 }

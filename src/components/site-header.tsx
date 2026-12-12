@@ -80,18 +80,18 @@ export function SiteHeader({
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
             <div
               data-guide="session"
-              className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.03] px-2 py-1 text-xs text-[var(--fog)] sm:flex sm:px-3"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/[0.03] px-2 py-1 text-xs text-[var(--fog)] sm:gap-2 sm:px-3"
             >
               <span
                 className={cn(
-                  "live-dot h-1.5 w-1.5 rounded-full",
+                  "live-dot h-1.5 w-1.5 shrink-0 rounded-full",
                   marketOpen === false
                     ? "bg-[var(--amber)]"
                     : "bg-[var(--bid)]",
                 )}
               />
-              <Activity size={12} className="text-[var(--steel)]" />
-              <span className="mono">
+              <Activity size={12} className="hidden text-[var(--steel)] sm:inline" />
+              <span className="mono whitespace-nowrap">
                 {marketOpen === false ? "After hours" : "US cash open"}
               </span>
             </div>
