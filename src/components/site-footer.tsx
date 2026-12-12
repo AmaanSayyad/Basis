@@ -12,7 +12,6 @@ const resources = [
   { label: "Litepaper", href: "/docs/litepaper.md", external: true },
   { label: "Architecture", href: "/docs/architecture.md", external: true },
   { label: "Pitch deck", href: "/docs/pitch-deck.html", external: true },
-  { label: "Analytics", href: "/analytics" },
   {
     label: "GitHub",
     href: "https://github.com/AmaanSayyad/Basis",
