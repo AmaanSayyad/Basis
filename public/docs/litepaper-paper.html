@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basis Litepaper — Stock-Pair Trading Terminal on Base</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #111111;
+      --muted: #444444;
+      --rule: #222222;
+      --accent: #0052ff;
+      --paper: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    @page {
+      size: letter;
+      margin: 0.85in 0.95in 0.95in 0.95in;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Libre Baskerville", "Times New Roman", Times, serif;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      max-width: 7.2in;
+      margin: 0 auto;
+      padding: 0.6in 0.4in 0.8in;
+    }
+
+    @media print {
+      .page { max-width: none; padding: 0; margin: 0; }
+      a { color: inherit; text-decoration: none; }
+      .no-print { display: none !important; }
+    }
+
+    /* Title block — research paper style */
+    .journal {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 8.5pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 0.55rem;
+    }
+
+    h1.title {
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 18pt;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      margin: 0 0 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 11pt;
+      font-style: italic;
+      text-align: center;
+      color: var(--muted);
+      margin: 0 0 0.85rem;
+    }
+
+    .authors {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      text-align: center;
+      margin: 0 0 0.15rem;
+    }
+
+    .affiliations {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 8.5pt;
+      text-align: center;
+      color: var(--muted);
+      margin: 0 0 0.35rem;
+    }
+
+    .meta {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 8.5pt;
+      text-align: center;
+      color: var(--muted);
+      margin: 0 0 0.9rem;
+    }
+
+    .meta a { color: var(--accent); }
+
+    hr.rule {
+      border: none;
+      border-top: 1.5px solid var(--rule);
+      margin: 0.7rem 0 0.85rem;
+    }
+
+    /* Abstract */
+    .abstract {
+      margin: 0 0 1.1rem;
+      padding: 0 0.35in;
+    }
+
+    .abstract h2 {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0 0 0.45rem;
+    }
+
+    .abstract p {
+      font-size: 9.5pt;
+      text-align: justify;
+      margin: 0 0 0.45rem;
+      hyphens: auto;
+    }
+
+    .keywords {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 9pt;
+      margin-top: 0.35rem;
+    }
+
+    .keywords strong {
+      font-weight: 700;
+    }
+
+    /* Sections */
+    h2 {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 1.15rem 0 0.45rem;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      margin: 0.85rem 0 0.35rem;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 0.55rem;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    blockquote {
+      margin: 0.55rem 0.4in;
+      padding: 0;
+      border: none;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    blockquote p { margin-bottom: 0.25rem; text-align: left; }
+
+    ol, ul {
+      margin: 0 0 0.55rem;
+      padding-left: 1.15rem;
+    }
+
+    li { margin-bottom: 0.22rem; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.45rem 0 0.75rem;
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 8.8pt;
+      line-height: 1.35;
+      page-break-inside: avoid;
+    }
+
+    th, td {
+      border: 0.6px solid #999;
+      padding: 0.28rem 0.4rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f2f2;
+      font-weight: 700;
+    }
+
+    /* Code / monospace blocks */
+    pre, .mono-block {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 7.8pt;
+      line-height: 1.4;
+      background: #f7f7f7;
+      border: 0.6px solid #ddd;
+      padding: 0.45rem 0.55rem;
+      margin: 0.4rem 0 0.7rem;
+      white-space: pre;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+
+    code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 8.5pt;
+    }
+
+    .figure {
+      margin: 0.65rem 0 0.85rem;
+      page-break-inside: avoid;
+    }
+
+    .figure-caption {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 8.5pt;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 0.25rem;
+    }
+
+    .footnote {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 8pt;
+      color: var(--muted);
+      border-top: 0.6px solid #bbb;
+      margin-top: 1.2rem;
+      padding-top: 0.55rem;
+    }
+
+    .footnote p { text-align: left; margin-bottom: 0.35rem; }
+
+    .toc {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 9pt;
+      margin: 0 0 1rem;
+      columns: 2;
+      column-gap: 1.2rem;
+    }
+
+    .toc a {
+      color: var(--ink);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.18rem;
+    }
+
+    .toc-title {
+      font-family: "Source Sans 3", Helvetica, Arial, sans-serif;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      column-span: all;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="journal">Basis Research · Technical Litepaper</div>
+    <h1 class="title">Basis: A Stock-Pair Trading Terminal<br />for Tokenized Equities on Base</h1>
+    <p class="subtitle">Discover, measure basis, and settle wallet-native swaps against Coinbase tokenized stocks</p>
+
+    <p class="authors">Amaan Sayyad</p>
+    <p class="affiliations">Basis · Base network · Stocks Maxxing</p>
+    <p class="meta">
+      Version 0.1 · December 2026<br />
+      <a href="https://basis-brown.vercel.app">basis-brown.vercel.app</a>
+      ·
+      <a href="https://github.com/AmaanSayyad/Basis">github.com/AmaanSayyad/Basis</a>
+      ·
+      <a href="https://x.com/Basisbrown">@Basisbrown</a>
+      ·
+      <a href="https://t.me/basisbrown">t.me/basisbrown</a>
+    </p>
+
+    <hr class="rule" />
+
+    <section class="abstract">
+      <h2>Abstract</h2>
+      <p>
+        Basis is a Base-native trading terminal for <em>stock-paired markets</em> — onchain launches quoted against Coinbase tokenized equities (NVDA, TSLA, AAPL, and peers). Crypto already has fast memecoin desks. Base already has tokenized stocks. What was missing is a product that treats <strong>token / stock</strong> as a first-class pair: discover density, a <strong>basis meter</strong> (rich vs cheap vs the quote equity), after-hours risk when cash markets sleep, and wallet-native settlement.
+      </p>
+      <p>
+        This litepaper describes the problem, product, architecture, go-to-market, and roadmap. It is not a securities offering, investment memo, or financial advice. Coinbase tokenized stocks and stock-paired markets are for <strong>eligible non-U.S. users</strong> only.
+      </p>
+      <p class="keywords">
+        <strong>Keywords:</strong> Base · tokenized equities · stock pairs · basis · Uniswap v4 · o1 Launchpad · Kyber · trading terminal · RWA
+      </p>
+    </section>
+
+    <hr class="rule" />
+
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <a href="#s1">1. Thesis</a>
+      <a href="#s2">2. Problem</a>
+      <a href="#s3">3. Solution</a>
+      <a href="#s4">4. Core concepts</a>
+      <a href="#s5">5. Product surface</a>
+      <a href="#s6">6. Architecture</a>
+      <a href="#s7">7. Market &amp; users</a>
+      <a href="#s8">8. Go-to-market</a>
+      <a href="#s9">9. Business model</a>
+      <a href="#s10">10. Risks &amp; constraints</a>
+      <a href="#s11">11. Roadmap</a>
+      <a href="#s12">12. Closing</a>
+      <a href="#sA">Appendix A. Live token</a>
+    </div>
+
+    <h2 id="s1">1. Thesis</h2>
+    <blockquote>
+      <p>Equities went onchain. Terminals stayed memecoin-native.</p>
+      <p>Basis is the desk for the <em>basis</em> — premium and discount versus tokenized stock quote assets, 24/7 on Base.</p>
+    </blockquote>
+    <p>Three forces collide:</p>
+    <ol>
+      <li><strong>Tokenized equities on Base</strong> (Coinbase and peers) create a durable quote asset for RWA-flavored launches.</li>
+      <li><strong>Launchpads</strong> (notably o1) list stock-paired markets, but UX remains launchpad-centric, not terminal-centric.</li>
+      <li><strong>Trader muscle memory</strong> from FOMO / Axiom / Padre expects speed, tape, filters, and confirm-in-wallet — not a generic swap modal.</li>
+    </ol>
+    <p>Basis fuses those into one surface: Discover → chart → trade → profile book.</p>
+
+    <h2 id="s2">2. Problem</h2>
+    <table>
+      <thead>
+        <tr><th>Pain</th><th>Status quo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Stock-paired launches are hard to scan</td><td>Data lives on launchpads; no FOMO-grade discover for “quoted in NVDA”</td></tr>
+        <tr><td>Basis is invisible</td><td>No at-a-glance premium/discount vs the cash / tokenized equity</td></tr>
+        <tr><td>After-hours risk is ignored</td><td>Tokenized stocks trade around the clock; US cash does not</td></tr>
+        <tr><td>External Base CAs need another app</td><td>Leave the product for DexScreener + a random aggregator</td></tr>
+        <tr><td>Wallet history is fragmented</td><td>Fills don’t become a coherent book without journals or API keys</td></tr>
+      </tbody>
+    </table>
+    <p>Traders who care about <strong>relative value</strong> to a stock are forced to stitch three products together and still miss session context.</p>
+
+    <h2 id="s3">3. Solution</h2>
+    <p><strong>One Base terminal that:</strong></p>
+    <ol>
+      <li><strong>Lists</strong> live o1 stock-paired launches (trending / new / watchlist) with stock filters and volume gates</li>
+      <li><strong>Scores</strong> each row with a <strong>basis meter</strong> and after-hours awareness</li>
+      <li><strong>Opens</strong> a token desk (mark, mcap, liq, vol, chart, sticky trade rail)</li>
+      <li><strong>Swaps</strong> via o1 for stock-paired launches, or via <strong>Kyber</strong> (approve → confirm) for external Base tokens resolved through DexScreener</li>
+      <li><strong>Tracks</strong> portfolio value, realized/unrealized PnL, equity curve, and activity (local journal + Basescan sync)</li>
+    </ol>
+
+    <h3>3.1 Product loop</h3>
+    <div class="figure">
+      <pre>Discover / search
+       │
+       ├─ o1 RWA API ──────────► stock-paired rows + basis inputs
+       └─ DexScreener fallback ► any Base CA → deepest pool
+                │
+                ▼
+        Token desk (/token/[address])
+                │
+       ┌────────┴────────┐
+       │                 │
+  o1 quote/prepare   Kyber route/build
+  → wallet txs       → approve + swap
+       │                 │
+       └────────┬────────┘
+                ▼
+        Profile book + equity curve</pre>
+      <div class="figure-caption">Figure 1. End-to-end product loop from Discover to Profile book.</div>
+    </div>
+
+    <h2 id="s4">4. Core concepts</h2>
+
+    <h3>4.1 Stock pair</h3>
+    <p>A <strong>stock pair</strong> is a launch (or any Base token) whose economic quote context is a <strong>tokenized equity</strong> (e.g. ENERGY / NVDA). Discover is filtered to that universe by default — not the full meme firehose.</p>
+
+    <h3>4.2 Basis meter</h3>
+    <p>The <strong>basis</strong> is the premium or discount of the onchain market versus its equity reference. Basis surfaces this as a meter (cheap ↔ fair ↔ rich) so traders can act on relative value instead of absolute print alone.</p>
+    <p>Exact inputs depend on available marks (token USD, stock USD, pool state). When cash references go stale overnight, the product labels <strong>after-hours risk</strong> rather than pretending the NAV is fresh.</p>
+
+    <h3>4.3 After-hours awareness</h3>
+    <p>US cash equities close. Stock-paired markets on Base do not. Basis shows session state (e.g. US cash open vs after hours) so overnight gaps don’t silently fake traders out.</p>
+
+    <h3>4.4 Dual execution path</h3>
+    <table>
+      <thead>
+        <tr><th>Path</th><th>When</th><th>How</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>o1</strong></td><td>Stock-paired launch indexed by o1</td><td>Quote → prepare → wallet steps</td></tr>
+        <tr><td><strong>Kyber</strong></td><td>External / DexScreener-resolved Base token</td><td>Aggregator route → approve → swap calldata</td></tr>
+      </tbody>
+    </table>
+    <p>One desk; two rails; same confirm-in-wallet habit.</p>
+
+    <h2 id="s5">5. Product surface</h2>
+    <table>
+      <thead>
+        <tr><th>Surface</th><th>Job</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Home</strong></td><td>Brand, live pair preview, product story</td></tr>
+        <tr><td><strong>Discover</strong></td><td>Tape, stock chips, min volume, watchlist, search / paste CA</td></tr>
+        <tr><td><strong>Token desk</strong></td><td>Chart + mark stats + sticky trade panel</td></tr>
+        <tr><td><strong>Profile</strong></td><td>Book, PnL, equity curve, Basescan sync</td></tr>
+      </tbody>
+    </table>
+    <p>Supporting UX: partner strip (o1, Coinbase Stocks, Base, Uniswap, GMGN, …), mobile bottom nav, readable price formatting for tiny marks.</p>
+
+    <h2 id="s6">6. Architecture</h2>
+    <p>Full diagrams (system context, sequences, dual rails, basis meter, deploy) live in the companion Architecture note.</p>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Choice</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>App</td><td>Next.js 16 (App Router), React 19, TypeScript</td></tr>
+        <tr><td>Style</td><td>Tailwind CSS v4, Framer Motion</td></tr>
+        <tr><td>Wallet</td><td>Reown AppKit, wagmi 2, viem · Base <code>8453</code></td></tr>
+        <tr><td>Data</td><td>o1 Launchpad API, DexScreener, Basescan</td></tr>
+        <tr><td>Swaps</td><td>o1 <code>/swaps/*</code>, Kyber aggregator</td></tr>
+        <tr><td>Charts</td><td>TradingView (equities), GMGN / DexScreener embeds</td></tr>
+        <tr><td>Deploy</td><td>Vercel</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.1 API surface</h3>
+    <table>
+      <thead>
+        <tr><th>Route</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GET /api/pairs</code></td><td>o1 RWA list (+ cache / fallback)</td></tr>
+        <tr><td><code>GET /api/pairs/search</code></td><td>Search + DexScreener fallback</td></tr>
+        <tr><td><code>GET /api/pairs/[address]</code></td><td>Single token resolve</td></tr>
+        <tr><td><code>POST /api/swaps/quote</code> · <code>/prepare</code></td><td>o1 path</td></tr>
+        <tr><td><code>POST /api/swaps/dex/quote</code></td><td>Kyber executable quote</td></tr>
+        <tr><td><code>GET /api/wallets/[address]/history</code></td><td>Transfer / fill sync</td></tr>
+      </tbody>
+    </table>
+    <p>Degraded mode: when o1 rate-limits, short-lived cache + DexScreener keep Discover usable.</p>
+
+    <div class="figure">
+      <pre>Discover / search → { o1 RWA | DexScreener }
+        → Token desk → { o1 quote→prepare→wallet | Kyber route→approve→swap }
+        → Profile journal</pre>
+      <div class="figure-caption">Figure 2. Dual-rail execution architecture.</div>
+    </div>
+
+    <h2 id="s7">7. Market &amp; users</h2>
+    <p><strong>Primary users</strong></p>
+    <ol>
+      <li>Stock-pair / basis traders scanning NVDA- and TSLA-quoted launches</li>
+      <li>Base power users who paste arbitrary CAs into one terminal</li>
+      <li>Eligible non-U.S. traders already in Coinbase tokenized equities / o1</li>
+      <li>Terminal maximalists (watchlist, quick buy, profile book)</li>
+    </ol>
+    <p><strong>Positioning.</strong> Not a general DEX aggregator homepage. Not a launchpad marketing site. A <strong>specialist desk</strong> for stock-paired flow on Base.</p>
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Gap vs Basis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Memecoin terminals</td><td>No stock-pair / basis / after-hours primitives</td></tr>
+        <tr><td>Launchpads</td><td>Weak discover density &amp; portfolio book</td></tr>
+        <tr><td>Generic wallets / swap UIs</td><td>No RWA-aware tape</td></tr>
+        <tr><td>Equity apps</td><td>Offchain hours; no onchain launch flow</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s8">8. Go-to-market</h2>
+    <ol>
+      <li><strong>Ship the desk</strong> — live product on Base with real o1 + Kyber paths</li>
+      <li><strong>Own the narrative</strong> — “stock pairs on Base” / Stocks Maxxing adjacent brand</li>
+      <li><strong>Distribution</strong> — @Basisbrown · Telegram · Base / o1 communities · partner case cards</li>
+      <li><strong>Retention</strong> — watchlist, profile PnL, sync trades, mobile-ready nav</li>
+      <li><strong>Expand</strong> — alerts, API, deeper equity marks, optional pro tier</li>
+    </ol>
+
+    <h2 id="s9">9. Business model</h2>
+    <h3>9.1 Protocol fee → Basis Treasury</h3>
+    <p>Every executed trade through Basis takes a <strong>1% protocol fee</strong> (100 bps) on notional. The fee is routed on Base to the <strong>Basis Treasury</strong> (multisig / Safe). Traders keep 99% of the economic notional after the take; pool / venue fees remain separate.</p>
+    <div class="figure">
+      <pre>Trader notional (100%)
+        │
+        ├─ 99% ──► swap / liquidity path (o1 or Kyber)
+        │
+        └─  1% ──► Basis Treasury (Base)
+                     │
+                     ├─ Product ops &amp; data costs
+                     ├─ Liquidity / maker incentives (optional)
+                     └─ Runway for terminal SaaS &amp; alerts</pre>
+      <div class="figure-caption">Figure 3. Fee split on Basis-routed notional.</div>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Fee</td><td><strong>1%</strong> (100 bps) of trade notional</td></tr>
+        <tr><td>Recipient</td><td>Basis Treasury on Base (<code>NEXT_PUBLIC_TREASURY_ADDRESS</code>)</td></tr>
+        <tr><td>Applies to</td><td>o1 stock-paired swaps + Kyber external Base swaps routed via Basis</td></tr>
+        <tr><td>Disclosure</td><td>Shown in trade UI before wallet confirm</td></tr>
+        <tr><td>Custody</td><td>None — fee is an onchain transfer / routed leg; keys stay in the trader wallet</td></tr>
+      </tbody>
+    </table>
+    <p>Treasury policy (v1 intent): fund hosting, API quotas, market-data, and product; optional share for trader incentives once volume is stable. No fee → team personal wallets.</p>
+
+    <h3>9.2 Streams</h3>
+    <table>
+      <thead>
+        <tr><th>Stream</th><th>Status</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1% protocol fee → Treasury</strong></td><td>Model / enabling</td><td>Primary revenue; <code>BASIS_PROTOCOL_FEE_BPS</code></td></tr>
+        <tr><td>Referral / partner links</td><td>Planned</td><td>Additive, not a substitute for the protocol take</td></tr>
+        <tr><td>Terminal SaaS</td><td>Planned</td><td>Fee discounts or credit against the 1% for pro tiers</td></tr>
+        <tr><td>Token / flywheel</td><td>Later</td><td>Utility can rebate or discount the protocol fee</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Unit economics (illustrative):</strong> $1M monthly notional through Basis → <strong>$10,000</strong> to Treasury at 1%.</p>
+
+    <h2 id="s10">10. Risks &amp; constraints</h2>
+    <ul>
+      <li><strong>Eligibility</strong> — tokenized equities / stock-paired markets may be restricted (non-U.S. only)</li>
+      <li><strong>Oracle / mark quality</strong> — basis depends on available prices; stale cash refs in after hours</li>
+      <li><strong>Dependency</strong> — o1 / DexScreener / Kyber availability; mitigated with cache + dual rails</li>
+      <li><strong>Regulatory</strong> — product is a frontend/terminal; not a custodian; not advice</li>
+      <li><strong>Liquidity</strong> — stock-paired launches can be thin; UI must not oversell depth</li>
+    </ul>
+
+    <h2 id="s11">11. Roadmap</h2>
+    <table>
+      <thead>
+        <tr><th>Phase</th><th>Focus</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Now</strong></td><td>Discover, basis meter, after-hours, o1 + Kyber swaps, profile journal + sync</td></tr>
+        <tr><td><strong>Next</strong></td><td>Enable 1% fee routing to Treasury on o1 + Kyber, richer marks, alerts</td></tr>
+        <tr><td><strong>Later</strong></td><td>Pro SaaS, public API, optional incentive layer once retention is proven</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s12">12. Closing</h2>
+    <p>Basis exists because <strong>relative value to a stock</strong> is becoming a native onchain behavior on Base — and traders deserve a terminal that speaks that language fluently.</p>
+    <p>Discover the pair. Read the basis. Respect the session. Confirm in wallet.</p>
+
+    <h2 id="sA">Appendix A. Live project token</h2>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Name / symbol</td><td><strong>Basis</strong> / <strong>BasisBrown</strong></td></tr>
+        <tr><td>Pair</td><td>BasisBrown / NVDAc (Uniswap v4 · locked pool on o1)</td></tr>
+        <tr><td>Contract (CA)</td><td><code>0xA96D5C8654E87fDed770D472A719312298445801</code></td></tr>
+        <tr><td>Pool</td><td><code>0x17ef1249c8ad9f6b5fac6033432f85ebc86f3c77ef527593c6fb65d5155cc25a</code></td></tr>
+        <tr><td>o1</td><td>launch.o1.exchange (Base 8453)</td></tr>
+        <tr><td>Chain</td><td>Base (<code>8453</code>)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footnote">
+      <p><strong>Disclaimer.</strong> This document is for informational purposes only. Nothing herein is an offer to sell or a solicitation to buy any security, token, or financial instrument. Trading cryptoassets and tokenized equities involves substantial risk of loss. Coinbase tokenized stocks and stock-paired markets are for eligible non-U.S. users only. Not available to U.S. persons. Not financial advice.</p>
+      <p><strong>Correspondence.</strong> Product: basis-brown.vercel.app · X: @Basisbrown · Telegram: t.me/basisbrown · Source: github.com/AmaanSayyad/Basis</p>
+    </div>
+  </div>
+</body>
+</html>

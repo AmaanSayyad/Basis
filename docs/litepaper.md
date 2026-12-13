@@ -3,6 +3,7 @@
 **Stock-pair trading terminal on Base**
 
 Version 0.1 · December 2026  
+**PDF (research paper):** [litepaper.pdf](./litepaper.pdf) · [HTML print layout](./litepaper-paper.html)  
 Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)
 
 ---
