@@ -1,36 +1,22 @@
 "use client";
 
-import { hasTradingViewEquity } from "@/lib/tradingview";
 import { GmgnMini } from "./gmgn-mini";
-import { TradingViewMini } from "./tradingview-mini";
 
-/** Equity quote → TradingView; otherwise GMGN token chart. */
+/** Always the token’s own chart (GMGN) — not the quote equity. */
 export function PairChartMini({
-  stockSymbol,
   tokenAddress,
   symbol,
   seed = 1,
   positive = true,
   className,
 }: {
-  stockSymbol: string;
+  stockSymbol?: string;
   tokenAddress: string;
   symbol?: string;
   seed?: number;
   positive?: boolean;
   className?: string;
 }) {
-  if (hasTradingViewEquity(stockSymbol)) {
-    return (
-      <TradingViewMini
-        stockSymbol={stockSymbol}
-        seed={seed}
-        positive={positive}
-        className={className}
-      />
-    );
-  }
-
   return (
     <GmgnMini
       tokenAddress={tokenAddress}

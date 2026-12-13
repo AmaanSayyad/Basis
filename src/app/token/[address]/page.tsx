@@ -29,7 +29,8 @@ export default function TokenPage({
   const { data: pair, isLoading, error } = usePair(address);
   const { has, toggle } = useWatchlist();
   const marketOpen = isUsMarketOpen();
-  const useEquityChart = pair ? hasTradingViewEquity(pair.stockSymbol) : false;
+  /** Equity TV is reference-only; the main chart is always the token on GMGN. */
+  const showEquityRef = pair ? hasTradingViewEquity(pair.stockSymbol) : false;
 
   return (
     <div className="relative min-h-screen bg-black">
@@ -154,42 +155,55 @@ export default function TokenPage({
 
               {/* Chart + trade — matched height composition */}
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="panel flex min-h-0 flex-col overflow-hidden rounded-3xl">
-                  <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
-                    <span className="text-xs text-[var(--steel)]">
-                      {useEquityChart
-                        ? `${pair.stockSymbol} · TradingView`
-                        : `${pair.symbol} · GMGN chart`}
-                    </span>
-                    <a
-                      href={
-                        useEquityChart
-                          ? `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tradingViewSymbol(pair.stockSymbol))}`
-                          : gmgnTokenUrl(pair.address)
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mono text-[10px] text-[var(--base-cerulean)] hover:underline"
-                    >
-                      {useEquityChart ? "Full chart" : "Open GMGN"}
-                    </a>
-                  </div>
-                  <div className="p-2 sm:p-3">
-                    {useEquityChart ? (
-                      <TradingViewChart
-                        stockSymbol={pair.stockSymbol}
-                        height={520}
-                        className="!rounded-2xl"
-                      />
-                    ) : (
+                <div className="flex min-h-0 flex-col gap-3">
+                  <div className="panel flex min-h-0 flex-col overflow-hidden rounded-3xl">
+                    <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
+                      <span className="text-xs text-[var(--steel)]">
+                        {pair.symbol} · GMGN
+                      </span>
+                      <a
+                        href={gmgnTokenUrl(pair.address)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mono text-[10px] text-[var(--base-cerulean)] hover:underline"
+                      >
+                        Open GMGN
+                      </a>
+                    </div>
+                    <div className="p-2 sm:p-3">
                       <GmgnChart
                         tokenAddress={pair.address}
                         symbol={pair.symbol}
                         height={520}
                         className="!rounded-2xl"
                       />
-                    )}
+                    </div>
                   </div>
+
+                  {showEquityRef ? (
+                    <div className="panel overflow-hidden rounded-3xl">
+                      <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
+                        <span className="text-xs text-[var(--steel)]">
+                          {pair.stockSymbol} cash equity · TradingView (reference)
+                        </span>
+                        <a
+                          href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tradingViewSymbol(pair.stockSymbol))}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mono text-[10px] text-[var(--base-cerulean)] hover:underline"
+                        >
+                          Full chart
+                        </a>
+                      </div>
+                      <div className="p-2 sm:p-3">
+                        <TradingViewChart
+                          stockSymbol={pair.stockSymbol}
+                          height={220}
+                          className="!rounded-2xl"
+                        />
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="lg:sticky lg:top-20">

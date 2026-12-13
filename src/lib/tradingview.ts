@@ -34,9 +34,10 @@ export function hasTradingViewEquity(stockSymbol: string): boolean {
 
 export function gmgnChartUrl(tokenAddress: string, opts?: { interval?: string }) {
   const interval = opts?.interval ?? "15";
-  return `https://www.gmgn.cc/kline/base/${tokenAddress}?theme=dark&interval=${interval}`;
+  const addr = tokenAddress.toLowerCase();
+  return `https://www.gmgn.cc/kline/base/${addr}?theme=dark&interval=${interval}`;
 }
 
 export function gmgnTokenUrl(tokenAddress: string) {
-  return `https://gmgn.ai/base/token/${tokenAddress}`;
+  return `https://gmgn.ai/base/token/${tokenAddress.toLowerCase()}`;
 }
