@@ -33,7 +33,33 @@ type GuideContextValue = {
 
 const GuideContext = createContext<GuideContextValue | null>(null);
 const PAD = 10;
-const CARD_W = 320;
+const CARD_W_DESKTOP = 320;
+const MOBILE_BP = 640;
+
+function cardWidth(): number {
+  if (typeof window === "undefined") return CARD_W_DESKTOP;
+  const vw = window.innerWidth;
+  if (vw < MOBILE_BP) return Math.min(vw - 24, 360);
+  return CARD_W_DESKTOP;
+}
+
+function cardHeightEstimate(): number {
+  if (typeof window === "undefined") return 220;
+  return window.innerWidth < MOBILE_BP ? 176 : 240;
+}
+
+function mobileNavOffset(): number {
+  if (typeof window === "undefined") return 24;
+  // Bottom tab bar (3.5rem) + safe area + gap
+  if (window.innerWidth < MOBILE_BP) {
+    return 56 + 12 + (Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "env(safe-area-inset-bottom)",
+      ),
+    ) || 0);
+  }
+  return 24;
+}
 
 export function useGuide() {
   const ctx = useContext(GuideContext);
@@ -180,16 +206,28 @@ function readRect(el: HTMLElement): Rect {
 function placeCard(
   rect: Rect | null,
   placement: GuideStep["placement"],
-): { top: number; left: number } {
+): { top: number; left: number; mobileDock: boolean } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const cardH = 260;
-  const gap = 16;
+  const cardW = cardWidth();
+  const cardH = cardHeightEstimate();
+  const gap = 12;
+  const bottomPad = mobileNavOffset();
+
+  // Mobile: compact bottom sheet so the spotlight stays visible
+  if (vw < MOBILE_BP) {
+    return {
+      top: Math.max(12, vh - cardH - bottomPad),
+      left: Math.max(12, (vw - cardW) / 2),
+      mobileDock: true,
+    };
+  }
 
   if (!rect) {
     return {
       top: Math.max(24, Math.min(vh - cardH - 24, vh * 0.28)),
-      left: Math.max(12, (vw - CARD_W) / 2),
+      left: Math.max(12, (vw - cardW) / 2),
+      mobileDock: false,
     };
   }
 
@@ -212,7 +250,6 @@ function placeCard(
       ? [...sides].sort((a, b) => space[b] - space[a])[0]
       : prefer;
 
-  // Prefer bottom/top on narrow screens
   if (vw < 720 && (side === "left" || side === "right")) {
     side = space.bottom >= space.top ? "bottom" : "top";
   }
@@ -222,21 +259,21 @@ function placeCard(
 
   if (side === "bottom") {
     top = rect.top + rect.height + gap;
-    left = rect.left + rect.width / 2 - CARD_W / 2;
+    left = rect.left + rect.width / 2 - cardW / 2;
   } else if (side === "top") {
     top = rect.top - cardH - gap;
-    left = rect.left + rect.width / 2 - CARD_W / 2;
+    left = rect.left + rect.width / 2 - cardW / 2;
   } else if (side === "right") {
     top = rect.top + rect.height / 2 - cardH / 2;
     left = rect.left + rect.width + gap;
   } else {
     top = rect.top + rect.height / 2 - cardH / 2;
-    left = rect.left - CARD_W - gap;
+    left = rect.left - cardW - gap;
   }
 
-  left = Math.min(Math.max(12, left), vw - CARD_W - 12);
-  top = Math.min(Math.max(12, top), vh - cardH - 12);
-  return { top, left };
+  left = Math.min(Math.max(12, left), vw - cardW - 12);
+  top = Math.min(Math.max(12, top), vh - cardH - 24);
+  return { top, left, mobileDock: false };
 }
 
 function GuideSpotlight() {
@@ -247,7 +284,11 @@ function GuideSpotlight() {
   const first = step === 0;
 
   const [rect, setRect] = useState<Rect | null>(null);
-  const [card, setCard] = useState({ top: 96, left: 24 });
+  const [card, setCard] = useState(() =>
+    typeof window !== "undefined"
+      ? placeCard(null, "auto")
+      : { top: 96, left: 24, mobileDock: false },
+  );
   const [status, setStatus] = useState<"navigating" | "seeking" | "ready">(
     "navigating",
   );
@@ -262,6 +303,7 @@ function GuideSpotlight() {
     if (!onRoute) {
       setStatus("navigating");
       setRect(null);
+      setCard(placeCard(null, current.placement));
       return;
     }
 
@@ -398,13 +440,21 @@ function GuideSpotlight() {
         />
       )}
 
-      {/* Tooltip — ALWAYS visible (never opacity-0) */}
+      {/* Tooltip — compact bottom sheet on mobile */}
       <div
-        data-tour-card="true"
-        className="guide-panel absolute z-[2] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+        data-guide-card="true"
+        className={cn(
+          "guide-panel absolute z-[2] shadow-[0_24px_60px_rgba(0,0,0,0.55)]",
+          card.mobileDock
+            ? "left-3 right-3 w-auto max-h-[min(38vh,17.5rem)] overflow-y-auto rounded-2xl px-3.5 py-3"
+            : "w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl p-4",
+        )}
         style={{
-          top: card.top,
-          left: card.left,
+          top: card.mobileDock ? "auto" : card.top,
+          bottom: card.mobileDock
+            ? "calc(3.5rem + env(safe-area-inset-bottom, 0px) + 0.65rem)"
+            : "auto",
+          left: card.mobileDock ? undefined : card.left,
           background: "#f4f4f5",
           color: "#111111",
           border: "1px solid rgba(0,0,0,0.1)",
@@ -412,6 +462,13 @@ function GuideSpotlight() {
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
       >
+        {card.mobileDock ? (
+          <div
+            className="mx-auto mb-2.5 h-1 w-8 rounded-full"
+            style={{ background: "rgba(17,17,17,0.18)" }}
+            aria-hidden
+          />
+        ) : null}
         <div className="flex items-center gap-1.5">
           {GUIDE_STEPS.map((s, i) => (
             <button
@@ -421,13 +478,13 @@ function GuideSpotlight() {
               onClick={() => goToStep(i)}
               className="h-1.5 rounded-full transition-all"
               style={{
-                width: i === step ? 20 : 6,
+                width: i === step ? 18 : 5,
                 background: i === step ? "#0052ff" : "rgba(17,17,17,0.28)",
               }}
             />
           ))}
           <span
-            className="ml-auto text-[11px] font-medium tabular-nums"
+            className="ml-auto text-[10px] font-medium tabular-nums sm:text-[11px]"
             style={{ color: "#71717a" }}
           >
             {step + 1}/{GUIDE_STEPS.length}
@@ -436,15 +493,33 @@ function GuideSpotlight() {
 
         <h2
           id="guide-title"
-          className="mt-3 text-lg font-semibold tracking-tight"
+          className={cn(
+            "font-semibold tracking-tight",
+            card.mobileDock
+              ? "mt-2 text-[0.95rem] leading-snug"
+              : "mt-3 text-lg",
+          )}
           style={{ color: "#111111" }}
         >
           {current.title}
         </h2>
-        <p className="mt-1.5 text-sm leading-5" style={{ color: "#3f3f46" }}>
+        <p
+          className={cn(
+            card.mobileDock
+              ? "mt-1 text-[0.8rem] leading-snug line-clamp-3"
+              : "mt-1.5 text-sm leading-5",
+          )}
+          style={{ color: "#3f3f46" }}
+        >
           {current.body}
         </p>
-        <p className="mt-2 text-xs" style={{ color: "#71717a" }}>
+        <p
+          className={cn(
+            "text-xs",
+            card.mobileDock ? "mt-1.5 line-clamp-1" : "mt-2",
+          )}
+          style={{ color: "#71717a" }}
+        >
           {status === "navigating"
             ? `Opening ${current.route}…`
             : status === "seeking"
@@ -452,7 +527,12 @@ function GuideSpotlight() {
               : (current.hint ?? "Use Next to continue.")}
         </p>
 
-        <div className="mt-4 flex items-center justify-between gap-2">
+        <div
+          className={cn(
+            "flex items-center justify-between gap-2",
+            card.mobileDock ? "mt-2.5" : "mt-4",
+          )}
+        >
           <button
             type="button"
             onClick={() => closeGuide({ seen: true })}
@@ -486,6 +566,7 @@ function GuideSpotlight() {
     </div>
   );
 }
+
 
 export function GuideButton({ className }: { className?: string }) {
   const { openGuide } = useGuide();
