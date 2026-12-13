@@ -8,7 +8,7 @@
   <link rel="icon" href="/logos/basis.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;500;700&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <style>
     :root {
@@ -24,6 +24,9 @@
       --bid: #3dff9a;
       --ask: #ff5c7a;
       --amber: #f5c542;
+      --font-sans: "Inter Tight", Inter, system-ui, sans-serif;
+      --font-display: Doto, "Inter Tight", system-ui, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -31,7 +34,9 @@
       height: 100%;
       background: var(--bg);
       color: #fff;
-      font-family: Syne, system-ui, sans-serif;
+      font-family: var(--font-sans);
+      font-feature-settings: "ss01" on, "cv11" on;
+      -webkit-font-smoothing: antialiased;
       overflow: hidden;
     }
     .deck { height: 100%; width: 100%; position: relative; }
@@ -69,43 +74,54 @@
     }
     .slide > * { position: relative; z-index: 1; }
     .eyebrow {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.2em;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--cerulean);
       margin: 0 0 0.85rem;
+      font-weight: 500;
     }
     h1 {
-      font-size: clamp(2.4rem, 6.5vw, 5.2rem);
-      line-height: 0.95;
-      letter-spacing: -0.045em;
+      font-family: var(--font-sans);
+      font-size: clamp(2.35rem, 6vw, 4.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
       margin: 0 0 1rem;
       font-weight: 800;
     }
     h2 {
-      font-size: clamp(1.7rem, 3.8vw, 2.85rem);
-      letter-spacing: -0.035em;
+      font-family: var(--font-sans);
+      font-size: clamp(1.65rem, 3.5vw, 2.65rem);
+      letter-spacing: -0.03em;
       margin: 0 0 1.1rem;
-      font-weight: 750;
-      max-width: 22ch;
-      line-height: 1.05;
+      font-weight: 700;
+      max-width: 24ch;
+      line-height: 1.1;
     }
-    h3 { font-size: 1.05rem; margin: 0 0 0.4rem; font-weight: 700; }
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      margin: 0 0 0.4rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
     p, li {
+      font-family: var(--font-sans);
       color: var(--fog);
-      font-size: clamp(0.95rem, 1.45vw, 1.15rem);
+      font-size: clamp(0.95rem, 1.4vw, 1.12rem);
       line-height: 1.55;
-      font-weight: 500;
+      font-weight: 400;
       max-width: 48rem;
     }
     .lead {
-      font-size: clamp(1.05rem, 1.9vw, 1.35rem);
+      font-size: clamp(1.05rem, 1.85vw, 1.3rem);
       color: rgba(255,255,255,0.78);
       max-width: 38rem;
-      font-weight: 500;
+      font-weight: 450;
+      letter-spacing: -0.01em;
     }
-    .mono { font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+    .mono { font-family: var(--font-mono); font-weight: 500; }
     .row { display: grid; gap: 0.9rem; margin-top: 1.25rem; }
     @media (min-width: 820px) {
       .row.cols-2 { grid-template-columns: 1fr 1fr; }
@@ -170,7 +186,7 @@
       align-items: center;
       gap: 1rem;
       color: var(--steel);
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
       letter-spacing: 0.04em;
     }
@@ -236,13 +252,13 @@
       font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
     }
     td { color: var(--fog); font-weight: 500; }
     td:first-child { color: #fff; font-weight: 700; }
     .tag {
       display: inline-block;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.68rem;
       color: var(--bid);
       border: 1px solid rgba(61,255,154,0.35);
@@ -265,7 +281,7 @@
     ul.clean li { margin: 0.3rem 0; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.5rem; }
     .big-stat {
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: clamp(1.7rem, 3.8vw, 2.5rem);
       color: #fff;
       font-weight: 600;
@@ -278,7 +294,7 @@
       margin: 1rem 0 0;
     }
     .chip {
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
       padding: 0.35rem 0.65rem;
       border-radius: 999px;
@@ -312,7 +328,7 @@
       justify-content: space-between;
       width: min(100%, 280px);
       margin-top: 0.35rem;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.68rem;
       color: var(--steel);
     }
@@ -321,7 +337,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.75rem;
     }
     .flow .node {
@@ -337,7 +353,7 @@
     }
     .flow .arrow { color: var(--cerulean); }
     .mock {
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
     }
     .mock-bar {
@@ -390,7 +406,7 @@
       background: linear-gradient(90deg, rgba(61,255,154,0.25), rgba(61,255,154,0.08));
       display: grid;
       place-items: center;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.75rem;
       color: var(--bid);
     }
@@ -399,7 +415,7 @@
       min-width: 2.75rem;
       display: grid;
       place-items: center;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.7rem;
       font-weight: 600;
     }
@@ -426,7 +442,7 @@
     }
     .matrix .head {
       background: var(--panel-2);
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.65rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -440,7 +456,7 @@
       left: 1rem;
       bottom: 1.15rem;
       z-index: 30;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
       font-size: 0.65rem;
       color: var(--steel);
       letter-spacing: 0.06em;
@@ -532,8 +548,8 @@
                 <path d="M20 100 A90 90 0 0 1 200 100" fill="none" stroke="url(#gMeter)" stroke-width="14" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="70">
                   <animate attributeName="stroke-dashoffset" values="220;70;70" dur="2.2s" fill="freeze"/>
                 </path>
-                <text x="110" y="78" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="18" font-weight="600">+746 bps</text>
-                <text x="110" y="98" text-anchor="middle" fill="#8a8a93" font-family="IBM Plex Mono" font-size="10">RICH vs NVDA</text>
+                <text x="110" y="78" text-anchor="middle" fill="#fff" font-family="Roboto Mono" font-size="18" font-weight="600">+746 bps</text>
+                <text x="110" y="98" text-anchor="middle" fill="#8a8a93" font-family="Roboto Mono" font-size="10">RICH vs NVDA</text>
               </svg>
               <div class="meter-label"><span>Cheap</span><span>Fair</span><span>Rich</span></div>
             </div>
@@ -643,8 +659,8 @@ flowchart LR
             <rect x="20" y="48" width="160" height="8" rx="2" fill="rgba(255,255,255,0.12)"/>
             <rect x="20" y="64" width="120" height="8" rx="2" fill="rgba(255,255,255,0.08)"/>
             <rect x="200" y="48" width="96" height="72" rx="10" fill="rgba(0,82,255,0.12)" stroke="rgba(60,138,255,0.35)"/>
-            <text x="248" y="78" text-anchor="middle" fill="#3c8aff" font-family="IBM Plex Mono" font-size="11">TRADE</text>
-            <text x="248" y="96" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="13">$420</text>
+            <text x="248" y="78" text-anchor="middle" fill="#3c8aff" font-family="Roboto Mono" font-size="11">TRADE</text>
+            <text x="248" y="96" text-anchor="middle" fill="#fff" font-family="Roboto Mono" font-size="13">$420</text>
             <path d="M28 150 C60 120, 90 170, 130 140 S190 110, 220 130 S270 160, 300 125" fill="none" stroke="#3dff9a" stroke-width="2.5"/>
             <circle cx="300" cy="125" r="3.5" fill="#3dff9a">
               <animate attributeName="r" values="3;5;3" dur="1.6s" repeatCount="indefinite"/>
@@ -914,7 +930,7 @@ flowchart TD
         clusterBkg: "#0a0a0c",
         titleColor: "#fff",
         edgeLabelBackground: "#000",
-        fontFamily: "IBM Plex Mono, monospace",
+        fontFamily: "Roboto Mono, ui-monospace, monospace",
       },
       flowchart: { curve: "basis", padding: 12 },
     });
