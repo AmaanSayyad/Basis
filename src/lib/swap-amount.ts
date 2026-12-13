@@ -1,6 +1,28 @@
 import { formatUnits, parseUnits } from "viem";
 import type { BasisPair, SwapSide } from "./types";
 
+/** Convert a USD notional into native ETH wei for o1 settlement buys. */
+export function usdToEthAmountInRaw(
+  usdAmount: number,
+  ethPriceUsd: number,
+): { amountInRaw: string; humanIn: string; humanUnit: string } {
+  if (!(usdAmount > 0)) {
+    throw new Error("Enter an amount greater than zero");
+  }
+  if (!(ethPriceUsd > 0)) {
+    throw new Error("ETH price unavailable");
+  }
+  const ethAmt = usdAmount / ethPriceUsd;
+  const fixed = ethAmt.toFixed(8);
+  return {
+    amountInRaw: parseUnits(fixed, 18).toString(),
+    humanIn: Number(fixed).toLocaleString(undefined, {
+      maximumFractionDigits: 6,
+    }),
+    humanUnit: "ETH",
+  };
+}
+
 /** Convert a USD notional into exact-input raw units for o1 swaps. */
 export function usdToAmountInRaw(
   pair: BasisPair,

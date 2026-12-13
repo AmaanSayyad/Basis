@@ -12,6 +12,7 @@ export async function POST(req: Request) {
       side?: SwapSide;
       amountInRaw?: string;
       slippageBps?: number;
+      settlementToken?: string;
     };
 
     if (
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
       side: body.side,
       amountInRaw: body.amountInRaw,
       slippageBps: Math.min(4999, Math.max(0, Math.round(body.slippageBps))),
+      settlementToken: body.settlementToken,
     });
 
     return NextResponse.json({ quote });

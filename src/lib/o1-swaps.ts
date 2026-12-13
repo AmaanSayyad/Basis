@@ -151,9 +151,11 @@ export async function quoteO1Swap(input: {
   side: SwapSide;
   amountInRaw: string;
   slippageBps: number;
+  /** Buy payment / sell receipt asset. Zero address = native ETH. */
+  settlementToken?: string;
   comment?: string;
 }): Promise<SwapQuote> {
-  return postO1WithRetry<SwapQuote>("/swaps/quote", {
+  const body: Record<string, unknown> = {
     chain_id: 8453,
     wallet: input.wallet,
     token_address: input.tokenAddress,
@@ -161,7 +163,11 @@ export async function quoteO1Swap(input: {
     amount_in_raw: input.amountInRaw,
     slippage_bps: input.slippageBps,
     comment: input.comment ?? "basis",
-  });
+  };
+  if (input.settlementToken) {
+    body.settlement_token = input.settlementToken;
+  }
+  return postO1WithRetry<SwapQuote>("/swaps/quote", body);
 }
 
 export async function prepareO1Swap(input: {

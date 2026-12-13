@@ -17,11 +17,13 @@ import {
 import { useBalance } from "wagmi";
 import { formatUnits, type Address } from "viem";
 import type { BasisPair } from "@/lib/types";
+import { NATIVE_ETH_ADDRESS } from "@/lib/constants";
 import { formatUsd, cn, shortAddr } from "@/lib/utils";
 import {
   formatRawAmount,
   pctOfBalanceToRaw,
   usdToAmountInRaw,
+  usdToEthAmountInRaw,
 } from "@/lib/swap-amount";
 import { useSwapTrade, type TradeStatus } from "@/hooks/useSwapTrade";
 import { BasisMeter } from "./basis-meter";
@@ -31,6 +33,8 @@ const USD_PRESETS = [25, 50, 100, 250, 500];
 const PCT_PRESETS = [25, 50, 75, 100];
 const SLIP_OPTS = [0.5, 1, 2, 3];
 const BASE_CHAIN_ID = 8453;
+
+type PayAsset = "eth" | "stock";
 
 function statusLabel(status: TradeStatus, side: "buy" | "sell", symbol: string) {
   switch (status) {
@@ -80,12 +84,14 @@ function flowStepIndex(status: TradeStatus): number {
 
 export function TradePanel({ pair }: { pair: BasisPair }) {
   const [side, setSide] = useState<"buy" | "sell">("buy");
+  const [payAsset, setPayAsset] = useState<PayAsset>("eth");
   const [inputMode, setInputMode] = useState<"usd" | "pct">("usd");
   const [usdAmount, setUsdAmount] = useState(50);
   const [pctAmount, setPctAmount] = useState(50);
   const [slippage, setSlippage] = useState(1);
   const [customSlip, setCustomSlip] = useState(false);
   const [slipDraft, setSlipDraft] = useState("1");
+  const [ethPriceUsd, setEthPriceUsd] = useState(0);
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
   const { chainId } = useAppKitNetwork();
@@ -95,6 +101,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
   const onBase = Number(chainId) === BASE_CHAIN_ID;
   const external =
     pair.source === "dexscreener" || pair.market === "external";
+  const payWithEth = !external && side === "buy" && payAsset === "eth";
   const confirmedOnChain =
     status === "success" &&
     (receipt.isSuccess || receipt.data?.status === "success");
@@ -106,21 +113,63 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
   const tokenInAddress = (
     side === "buy" ? pair.stockAddress : pair.address
   ) as Address | undefined;
-  const tokenInDecimals =
-    side === "buy" ? (pair.stockDecimals ?? 8) : (pair.decimals ?? 18);
-  const tokenInPrice =
-    side === "buy" ? pair.stockPriceUsd : pair.priceUsd;
-  const tokenInSymbol = side === "buy" ? pair.stockSymbol : pair.symbol;
+  const tokenInDecimals = payWithEth
+    ? 18
+    : side === "buy"
+      ? (pair.stockDecimals ?? 8)
+      : (pair.decimals ?? 18);
+  const tokenInPrice = payWithEth
+    ? ethPriceUsd
+    : side === "buy"
+      ? pair.stockPriceUsd
+      : pair.priceUsd;
+  const tokenInSymbol = payWithEth
+    ? "ETH"
+    : side === "buy"
+      ? pair.stockSymbol
+      : pair.symbol;
 
-  const { data: bal } = useBalance({
+  const { data: stockBal } = useBalance({
     address: address as Address | undefined,
     token: tokenInAddress,
     chainId: BASE_CHAIN_ID,
     query: {
-      enabled: Boolean(isConnected && address && tokenInAddress),
+      enabled: Boolean(
+        isConnected && address && tokenInAddress && !payWithEth,
+      ),
       refetchInterval: 12_000,
     },
   });
+
+  const { data: ethBal } = useBalance({
+    address: address as Address | undefined,
+    chainId: BASE_CHAIN_ID,
+    query: {
+      enabled: Boolean(isConnected && address && payWithEth),
+      refetchInterval: 12_000,
+    },
+  });
+
+  const bal = payWithEth ? ethBal : stockBal;
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/prices/eth");
+        if (!res.ok) return;
+        const json = (await res.json()) as { priceUsd?: number };
+        if (!cancelled && json.priceUsd && json.priceUsd > 0) {
+          setEthPriceUsd(json.priceUsd);
+        }
+      } catch {
+        /* keep last / zero */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const balanceUnits = useMemo(() => {
     if (!bal) return 0;
@@ -136,8 +185,13 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
   // Sell defaults to % of bag; buy stays in USD
   useEffect(() => {
     setInputMode(side === "sell" ? "pct" : "usd");
+    if (side === "sell") setPayAsset("stock");
     reset();
   }, [side]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    reset();
+  }, [payAsset]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pctRaw = useMemo(() => {
     if (inputMode !== "pct" || !bal?.value || !(pctAmount > 0)) return null;
@@ -189,11 +243,14 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
         };
       }
       if (!(amount > 0)) return null;
+      if (payWithEth) {
+        return usdToEthAmountInRaw(amount, ethPriceUsd);
+      }
       return usdToAmountInRaw(pair, side, amount);
     } catch {
       return null;
     }
-  }, [pctRaw, pair, side, amount]);
+  }, [pctRaw, pair, side, amount, payWithEth, ethPriceUsd]);
 
   const estOut = useMemo(() => {
     const raw = result?.expectedOutRaw || quote?.expected_out_raw;
@@ -220,9 +277,12 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
     amount > 0 &&
     amount > balanceUsd * 1.001;
 
+  const ethPriceReady = !payWithEth || ethPriceUsd > 0;
+
   const cta = (() => {
     if (!isConnected) return "Connect wallet";
     if (!onBase) return "Switch to Base";
+    if (payWithEth && !ethPriceReady) return "Loading ETH price…";
     if (needsMoreBalance) return `Need more ${tokenInSymbol}`;
     if (isBusy || status === "success") {
       return statusLabel(status, side, pair.symbol);
@@ -294,6 +354,41 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
             size="md"
             showScale
           />
+        )}
+
+        {!external && side === "buy" && (
+          <div>
+            <div className="mb-2 text-[11px] text-[var(--steel)]">Pay with</div>
+            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-black p-1">
+              {(
+                [
+                  { id: "eth" as const, label: "ETH" },
+                  { id: "stock" as const, label: pair.stockSymbol },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setPayAsset(opt.id)}
+                  className={cn(
+                    "rounded-xl py-2 text-sm font-semibold transition",
+                    payAsset === opt.id
+                      ? "bg-white/10 text-white"
+                      : "text-[var(--fog)] hover:text-white",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {payAsset === "eth" && (
+              <p className="mt-2 text-[10px] leading-relaxed text-[var(--fog)]">
+                MetaMask pays ETH on Base. o1 converts ETH → {pair.stockSymbol} →{" "}
+                {pair.symbol} in one swap.
+              </p>
+            )}
+          </div>
         )}
 
         {(isBusy || status === "success") && activeFlow >= 0 && (
@@ -504,7 +599,14 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
             }
           />
           <Meta label="Liquidity" value={formatUsd(pair.liquidityUsd)} />
-          <Meta label="Quoted in" value={pair.stockSymbol} />
+          <Meta
+            label="Quoted in"
+            value={
+              payWithEth
+                ? `ETH → ${pair.stockSymbol}`
+                : pair.stockSymbol
+            }
+          />
         </div>
 
         {/* Slippage + custom */}
@@ -658,7 +760,8 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
               disabled={
                 isBusy ||
                 (isConnected && amount <= 0) ||
-                needsMoreBalance
+                needsMoreBalance ||
+                (isConnected && !ethPriceReady)
               }
               onClick={() => {
                 if (!isConnected) {
@@ -666,8 +769,13 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
                   return;
                 }
                 if (needsMoreBalance) return;
+                const amountInRaw =
+                  pctRaw?.amountInRaw || inputPreview?.amountInRaw;
                 void execute(side, amount, slippage, {
-                  amountInRaw: pctRaw?.amountInRaw,
+                  ...(amountInRaw ? { amountInRaw } : {}),
+                  ...(payWithEth
+                    ? { settlementToken: NATIVE_ETH_ADDRESS }
+                    : {}),
                 });
               }}
               className={cn(
@@ -687,7 +795,9 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
 
             <p className="text-center text-[10px] leading-relaxed text-[var(--steel)]">
               {side === "buy"
-                ? `Pays ${pair.stockSymbol} from your wallet on Base`
+                ? payWithEth
+                  ? `Pays ETH on Base · routes ETH → ${pair.stockSymbol} → ${pair.symbol}`
+                  : `Pays ${pair.stockSymbol} from your wallet on Base`
                 : `Returns ${pair.stockSymbol} to your wallet on Base`}
             </p>
           </>

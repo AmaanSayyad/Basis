@@ -346,7 +346,7 @@ export function useSwapTrade(pair: BasisPair) {
       side: SwapSide,
       usdAmount: number,
       slippagePct: number,
-      opts?: { amountInRaw?: string },
+      opts?: { amountInRaw?: string; settlementToken?: string },
     ) => {
       if (!isConnected || !address) {
         throw new Error("Connect a wallet on Base to trade");
@@ -356,9 +356,20 @@ export function useSwapTrade(pair: BasisPair) {
         await switchChainAsync({ chainId: base.id });
       }
 
-      const amountInRaw =
-        opts?.amountInRaw ||
-        usdToAmountInRaw(pair, side, usdAmount).amountInRaw;
+      const payEth =
+        side === "buy" &&
+        Boolean(opts?.settlementToken) &&
+        /^0x0{40}$/i.test(opts!.settlementToken!);
+
+      const amountInRaw = opts?.amountInRaw
+        ? opts.amountInRaw
+        : payEth
+          ? (() => {
+              throw new Error(
+                "ETH amount missing. Refresh the page and enter a USD amount again.",
+              );
+            })()
+          : usdToAmountInRaw(pair, side, usdAmount).amountInRaw;
       const slippageBps = Math.round(slippagePct * 100);
 
       setStatus("quoting");
@@ -370,6 +381,9 @@ export function useSwapTrade(pair: BasisPair) {
           side,
           amountInRaw,
           slippageBps,
+          ...(opts?.settlementToken
+            ? { settlementToken: opts.settlementToken }
+            : {}),
         },
       );
       setQuote(q);
@@ -380,7 +394,9 @@ export function useSwapTrade(pair: BasisPair) {
         if (bal) {
           throw new Error(
             side === "buy"
-              ? `Insufficient ${pair.stockSymbol} balance. Fund your wallet with the stock token on Base, then retry.`
+              ? payEth
+                ? "Insufficient ETH on Base. Add ETH to your wallet for this buy (covers the swap + gas)."
+                : `Insufficient ${pair.stockSymbol} balance. Fund your wallet with the stock token on Base, or pay with ETH.`
               : `Insufficient ${pair.symbol} balance to sell.`,
           );
         }
@@ -516,7 +532,7 @@ export function useSwapTrade(pair: BasisPair) {
       side: SwapSide,
       usdAmount: number,
       slippagePct: number,
-      opts?: { amountInRaw?: string },
+      opts?: { amountInRaw?: string; settlementToken?: string },
     ) => {
       setError(null);
       setResult(null);
