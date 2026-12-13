@@ -33,14 +33,14 @@ export function SiteHeader({
           solid ? "bg-black/90 backdrop-blur-xl" : "bg-black/70 backdrop-blur-md",
         )}
       >
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-2 px-3 sm:gap-4 sm:px-6">
-          <div className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-5">
-            <Link href="/" className="group flex items-center gap-2">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-1.5 overflow-x-clip px-3 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 shrink items-center gap-2 sm:gap-5">
+            <Link href="/" className="group flex min-w-0 items-center gap-2">
               <BasisLogo
                 size={24}
-                className="h-6 w-6 shadow-[0_0_16px_rgba(0,82,255,0.35)] transition group-hover:shadow-[0_0_22px_rgba(0,82,255,0.55)]"
+                className="h-6 w-6 shrink-0 shadow-[0_0_16px_rgba(0,82,255,0.35)] transition group-hover:shadow-[0_0_22px_rgba(0,82,255,0.55)]"
               />
-              <span className="text-lg font-bold tracking-tight lowercase">
+              <span className="truncate text-lg font-bold tracking-tight lowercase">
                 basis
               </span>
             </Link>
@@ -77,10 +77,11 @@ export function SiteHeader({
             <NavSearch className="mx-1 hidden md:block lg:mx-4 lg:max-w-xl" />
           </Suspense>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
             <div
               data-guide="session"
-              className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/[0.03] px-2 py-1 text-xs text-[var(--fog)] sm:gap-2 sm:px-3"
+              title={marketOpen === false ? "After hours" : "US cash open"}
+              className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/[0.03] px-2 text-xs text-[var(--fog)] sm:gap-2 sm:px-3"
             >
               <span
                 className={cn(
@@ -91,16 +92,19 @@ export function SiteHeader({
                 )}
               />
               <Activity size={12} className="hidden text-[var(--steel)] sm:inline" />
-              <span className="mono whitespace-nowrap">
+              <span className="mono hidden whitespace-nowrap sm:inline">
                 {marketOpen === false ? "After hours" : "US cash open"}
               </span>
+              <span className="mono whitespace-nowrap sm:hidden">
+                {marketOpen === false ? "AH" : "Open"}
+              </span>
             </div>
-            <GuideButton className="inline-flex" />
+            <GuideButton className="inline-flex h-9 !px-2.5 text-xs sm:!px-3 sm:text-sm" />
             <button
               type="button"
               aria-label={mobileSearch ? "Close search" : "Search"}
               onClick={() => setMobileSearch((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] text-[var(--fog)] transition hover:text-white md:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--fog)] transition hover:text-white md:hidden"
             >
               {mobileSearch ? <X size={16} /> : <Search size={16} />}
             </button>
