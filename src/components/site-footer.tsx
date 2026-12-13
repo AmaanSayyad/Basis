@@ -25,13 +25,15 @@ const resources = [
   { label: "Litepaper (MD)", href: "/docs/litepaper.md", external: true },
   { label: "Architecture", href: "/docs/architecture.md", external: true },
   { label: "Pitch deck", href: "/docs/pitch-deck.html", external: true },
+];
+
+const community = [
   { label: "o1 Launchpad", href: BASIS_O1_URL, external: true },
   { label: "DexScreener", href: BASIS_DEXSCREENER_URL, external: true },
-  {
-    label: "GitHub",
-    href: GITHUB_REPO_URL,
-    external: true,
-  },
+  { label: "Basescan", href: BASIS_BASESCAN_URL, external: true },
+  { label: "X / Twitter", href: X_URL, external: true },
+  { label: "Telegram", href: TELEGRAM_URL, external: true },
+  { label: "GitHub", href: GITHUB_REPO_URL, external: true },
 ];
 
 function FooterLink({
@@ -142,120 +144,135 @@ const socials = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--line)] bg-black">
-      <div className="mx-auto max-w-[1600px] overflow-hidden px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-10 lg:px-8">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:gap-16 md:gap-28">
-            {/* Brand + status */}
-            <div className="max-w-[260px]">
-              <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/logos/basis.svg"
-                  alt=""
-                  width={22}
-                  height={22}
-                  className="h-[22px] w-[22px] rounded-[6px]"
-                />
-                <span className="text-lg font-semibold tracking-tight text-white">
-                  basis
-                </span>
-              </Link>
-              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-white">
-                <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
-                All Systems Operational
-              </div>
-              <p className="mb-4 text-sm leading-relaxed text-[var(--gray-60)]">
-                Trade the basis on Base. $BasisBrown / NVDAc live on o1.
-              </p>
-              <div className="mb-5">
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-                  Token CA · Base
-                </p>
-                <CopyCa address={BASIS_TOKEN_CA} compact className="max-w-full" />
-                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
-                  <a
-                    href={BASIS_O1_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[var(--base-blue-ui)] transition hover:underline"
-                  >
-                    o1
-                  </a>
-                  <a
-                    href={BASIS_DEXSCREENER_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[var(--base-blue-ui)] transition hover:underline"
-                  >
-                    DexScreener
-                  </a>
-                  <a
-                    href={BASIS_BASESCAN_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[var(--base-blue-ui)] transition hover:underline"
-                  >
-                    Basescan
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-center gap-1">
-                {socials.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={s.label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--gray-60)] transition hover:bg-white/[0.06] hover:text-white"
-                  >
-                    {s.icon}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Product */}
-            <div>
-              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-                Product
-              </h3>
-              <ul className="flex flex-col gap-3.5">
-                {solutions.map((l) => (
-                  <li key={l.label}>
-                    <FooterLink href={l.href}>{l.label}</FooterLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Resources */}
-            <div>
-              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-                Resources
-              </h3>
-              <ul className="flex flex-col gap-3.5">
-                {resources.map((l) => (
-                  <li key={l.label}>
-                    <FooterLink href={l.href} external={l.external}>
-                      {l.label}
-                    </FooterLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Wordmark — right of Product on large screens */}
-          <div className="max-w-full overflow-hidden lg:pb-1">
-            <div className="origin-left scale-[0.72] sm:scale-90 md:scale-100">
-              <BasisWordmark />
-            </div>
-            <p className="sr-only">basis</p>
+      <div className="relative mx-auto max-w-[1600px] overflow-hidden px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-10 lg:px-8">
+        <div
+          className="pointer-events-none absolute right-4 bottom-28 hidden opacity-[0.35] xl:block"
+          aria-hidden
+        >
+          <div className="origin-bottom-right scale-[0.85]">
+            <BasisWordmark />
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[var(--line)] pt-6 sm:mt-14 sm:pt-7">
+        <div className="relative grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 xl:gap-x-16">
+          {/* Brand + status */}
+          <div className="col-span-2 max-w-[280px] sm:col-span-3 lg:col-span-1">
+            <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/basis.svg"
+                alt=""
+                width={22}
+                height={22}
+                className="h-[22px] w-[22px] rounded-[6px]"
+              />
+              <span className="text-lg font-semibold tracking-tight text-white">
+                basis
+              </span>
+            </Link>
+            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-white">
+              <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
+              All Systems Operational
+            </div>
+            <p className="mb-4 text-sm leading-relaxed text-[var(--gray-60)]">
+              Trade the basis on Base. $BasisBrown / NVDAc live on o1.
+            </p>
+            <div className="mb-5">
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                Token CA · Base
+              </p>
+              <CopyCa address={BASIS_TOKEN_CA} compact className="max-w-full" />
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+                <a
+                  href={BASIS_O1_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--base-blue-ui)] transition hover:underline"
+                >
+                  o1
+                </a>
+                <a
+                  href={BASIS_DEXSCREENER_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--base-blue-ui)] transition hover:underline"
+                >
+                  DexScreener
+                </a>
+                <a
+                  href={BASIS_BASESCAN_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--base-blue-ui)] transition hover:underline"
+                >
+                  Basescan
+                </a>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={s.label}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--gray-60)] transition hover:bg-white/[0.06] hover:text-white"
+                >
+                  {s.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Product */}
+          <div>
+            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+              Product
+            </h3>
+            <ul className="flex flex-col gap-3.5">
+              {solutions.map((l) => (
+                <li key={l.label}>
+                  <FooterLink href={l.href}>{l.label}</FooterLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Resources */}
+          <div>
+            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+              Resources
+            </h3>
+            <ul className="flex flex-col gap-3.5">
+              {resources.map((l) => (
+                <li key={l.label}>
+                  <FooterLink href={l.href} external={l.external}>
+                    {l.label}
+                  </FooterLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Community — fills the right side */}
+          <div>
+            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+              Community
+            </h3>
+            <ul className="flex flex-col gap-3.5">
+              {community.map((l) => (
+                <li key={l.label}>
+                  <FooterLink href={l.href} external={l.external}>
+                    {l.label}
+                  </FooterLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="relative mt-10 border-t border-[var(--line)] pt-6 sm:mt-14 sm:pt-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
               <span>© {new Date().getFullYear()} basis</span>
@@ -296,7 +313,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <p className="mt-6 max-w-2xl text-[11px] leading-relaxed text-[var(--gray-40)]">
+        <p className="relative mt-6 max-w-2xl text-[11px] leading-relaxed text-[var(--gray-40)]">
           Coinbase tokenized stocks & stock-paired markets are for eligible
           non-U.S. users only. Not available to U.S. persons. Not financial
           advice.
