@@ -1,22 +1,19 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CopyCa } from "@/components/copy-ca";
 import {
-  BASIS_APP_TOKEN_PATH,
-  BASIS_BASESCAN_URL,
-  BASIS_DEXSCREENER_URL,
-  BASIS_O1_URL,
+  BASESCAN_URL,
+  DEXSCREENER_BASE_URL,
+  DISCORD_URL,
   GITHUB_REPO_URL,
+  O1_LAUNCHPAD_URL,
   TELEGRAM_URL,
   X_URL,
 } from "@/lib/links";
-import { BASIS_TOKEN_CA } from "@/lib/token";
 
 const solutions = [
   { label: "Discover", href: "/discover" },
   { label: "Live pairs", href: "/#live" },
   { label: "Profile", href: "/profile" },
-  { label: "Trade $BasisBrown", href: BASIS_APP_TOKEN_PATH },
 ];
 
 const resources = [
@@ -28,11 +25,12 @@ const resources = [
 ];
 
 const community = [
-  { label: "o1 Launchpad", href: BASIS_O1_URL, external: true },
-  { label: "DexScreener", href: BASIS_DEXSCREENER_URL, external: true },
-  { label: "Basescan", href: BASIS_BASESCAN_URL, external: true },
+  { label: "o1 Launchpad", href: O1_LAUNCHPAD_URL, external: true },
+  { label: "DexScreener", href: DEXSCREENER_BASE_URL, external: true },
+  { label: "Basescan", href: BASESCAN_URL, external: true },
   { label: "X / Twitter", href: X_URL, external: true },
   { label: "Telegram", href: TELEGRAM_URL, external: true },
+  { label: "Discord", href: DISCORD_URL, external: true },
   { label: "GitHub", href: GITHUB_REPO_URL, external: true },
 ];
 
@@ -93,27 +91,22 @@ function BasisWordmark() {
       className="basis-wordmark flex shrink-0 items-end gap-2 md:gap-2.5"
       aria-hidden
     >
-      {/* b */}
       <div className="flex h-[72px] w-[44px] shrink-0 flex-col justify-end md:h-[96px] md:w-[56px]">
         <div className={`h-[36%] w-[44%] rounded-[6px] ${block}`} />
         <div className={`mt-1.5 h-[58%] w-full rounded-[6px] ${block}`} />
       </div>
-      {/* a */}
       <div
         className={`h-[48px] w-[44px] shrink-0 rounded-[6px] md:h-[64px] md:w-[56px] ${block}`}
       />
-      {/* s */}
       <div className="flex h-[48px] w-[44px] shrink-0 flex-col justify-between md:h-[64px] md:w-[56px]">
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-[68%] self-end rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
       </div>
-      {/* i */}
       <div className="flex h-[48px] w-[28px] shrink-0 flex-col items-center gap-1.5 md:h-[64px] md:w-[36px]">
         <div className={`h-[10px] w-[10px] rounded-[3px] md:h-3 md:w-3 ${block}`} />
         <div className={`w-full flex-1 rounded-[6px] ${block}`} />
       </div>
-      {/* s */}
       <div className="flex h-[48px] w-[44px] shrink-0 flex-col justify-between md:h-[64px] md:w-[56px]">
         <div className={`h-[28%] w-full rounded-[5px] ${block}`} />
         <div className={`h-[28%] w-[68%] self-end rounded-[5px] ${block}`} />
@@ -155,7 +148,6 @@ export function SiteFooter() {
         </div>
 
         <div className="relative grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 xl:gap-x-16">
-          {/* Brand + status */}
           <div className="col-span-2 max-w-[280px] sm:col-span-3 lg:col-span-1">
             <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -174,41 +166,10 @@ export function SiteFooter() {
               <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
               All Systems Operational
             </div>
-            <p className="mb-4 text-sm leading-relaxed text-[var(--gray-60)]">
-              Trade the basis on Base. $BasisBrown / NVDAc live on o1.
+            <p className="mb-5 text-sm leading-relaxed text-[var(--gray-60)]">
+              Trade the basis on Base — stock-paired markets, meter, and
+              wallet-native swaps.
             </p>
-            <div className="mb-5">
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-                Token CA · Base
-              </p>
-              <CopyCa address={BASIS_TOKEN_CA} compact className="max-w-full" />
-              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
-                <a
-                  href={BASIS_O1_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--base-blue-ui)] transition hover:underline"
-                >
-                  o1
-                </a>
-                <a
-                  href={BASIS_DEXSCREENER_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--base-blue-ui)] transition hover:underline"
-                >
-                  DexScreener
-                </a>
-                <a
-                  href={BASIS_BASESCAN_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--base-blue-ui)] transition hover:underline"
-                >
-                  Basescan
-                </a>
-              </div>
-            </div>
             <div className="flex items-center gap-1">
               {socials.map((s) => (
                 <a
@@ -225,7 +186,6 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Product */}
           <div>
             <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
               Product
@@ -239,7 +199,6 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Resources */}
           <div>
             <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
               Resources
@@ -255,7 +214,6 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Community — fills the right side */}
           <div>
             <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
               Community
@@ -273,43 +231,44 @@ export function SiteFooter() {
         </div>
 
         <div className="relative mt-10 border-t border-[var(--line)] pt-6 sm:mt-14 sm:pt-7">
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
-              <span>© {new Date().getFullYear()} basis</span>
-              <span aria-hidden>·</span>
-              <a
-                href={X_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="transition hover:text-white"
-              >
-                X
-              </a>
-              <span aria-hidden>·</span>
-              <a
-                href={TELEGRAM_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="transition hover:text-white"
-              >
-                Telegram
-              </a>
-              <span aria-hidden>·</span>
-              <a
-                href={GITHUB_REPO_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="transition hover:text-white"
-              >
-                GitHub
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gray-40)]">
-                CA
-              </span>
-              <CopyCa address={BASIS_TOKEN_CA} compact />
-            </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
+            <span>© {new Date().getFullYear()} basis</span>
+            <span aria-hidden>·</span>
+            <a
+              href={X_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-white"
+            >
+              X
+            </a>
+            <span aria-hidden>·</span>
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-white"
+            >
+              Telegram
+            </a>
+            <span aria-hidden>·</span>
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-white"
+            >
+              Discord
+            </a>
+            <span aria-hidden>·</span>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition hover:text-white"
+            >
+              GitHub
+            </a>
           </div>
         </div>
 

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BASIS_TOKEN_CA, shortCa } from "@/lib/token";
+import { shortCa } from "@/lib/token";
 
 export function CopyCa({
-  address = BASIS_TOKEN_CA,
+  address,
   className,
   compact = false,
 }: {
-  address?: string;
+  address: string;
   className?: string;
   compact?: boolean;
 }) {

@@ -504,13 +504,8 @@ function QuickLinks({
   const links = [
     { href: "/discover", label: "Discover launches", external: false },
     {
-      href: "/token/0xA96D5C8654E87fDed770D472A719312298445801",
-      label: "Trade $BasisBrown",
-      external: false,
-    },
-    {
-      href: "https://launch.o1.exchange/token/0xa96d5c8654e87fded770d472a719312298445801?chain=8453",
-      label: "BasisBrown on o1",
+      href: "https://launch.o1.exchange",
+      label: "o1 Launchpad",
       external: true,
     },
     ...(address

@@ -1,5 +1,3 @@
-import { BASIS_TOKEN_CA } from "./token";
-
 /** Base mainnet chain id used across swaps and wallet guards. */
 export const BASE_CHAIN_ID = 8453 as const;
 
@@ -12,9 +10,6 @@ export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as const;
 /** Native ETH — o1 `settlement_token` zero address for ETH→stock→token buys. */
 export const NATIVE_ETH_ADDRESS =
   "0x0000000000000000000000000000000000000000" as const;
-
-/** Live BasisBrown project token CA on Base (re-export). */
-export const BASIS_TOKEN_ADDRESS = BASIS_TOKEN_CA;
 
 /**
  * Basis protocol fee on executed notional (basis points).
