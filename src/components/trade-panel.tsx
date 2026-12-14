@@ -17,7 +17,7 @@ import {
 import { useBalance } from "wagmi";
 import { formatUnits, type Address } from "viem";
 import type { BasisPair } from "@/lib/types";
-import { NATIVE_ETH_ADDRESS } from "@/lib/constants";
+import { isEthLikeSymbol, NATIVE_ETH_ADDRESS } from "@/lib/constants";
 import { formatUsd, cn, shortAddr } from "@/lib/utils";
 import {
   formatRawAmount,
@@ -101,7 +101,11 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
   const onBase = Number(chainId) === BASE_CHAIN_ID;
   const external =
     pair.source === "dexscreener" || pair.market === "external";
-  const payWithEth = !external && side === "buy" && payAsset === "eth";
+  /** External WETH/ETH pairs settle as native ETH in MetaMask (no wrap). */
+  const externalPayEth =
+    external && side === "buy" && isEthLikeSymbol(pair.stockSymbol);
+  const payWithEth =
+    (side === "buy" && payAsset === "eth" && !external) || externalPayEth;
   const confirmedOnChain =
     status === "success" &&
     (receipt.isSuccess || receipt.data?.status === "success");
@@ -344,7 +348,9 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
         {external ? (
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--signal-dim)]/40 px-3.5 py-2.5">
             <p className="text-[11px] leading-relaxed text-[var(--fog)]">
-              Routes on Base DEXes. Wallet prompts: approve once, then confirm.
+              {externalPayEth
+                ? "MetaMask pays ETH on Base. Confirm the swap in your wallet — nothing else to set up."
+                : "Routes on Base DEXes. Confirm approve + swap in MetaMask."}
             </p>
           </div>
         ) : (
@@ -796,7 +802,9 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
             <p className="text-center text-[10px] leading-relaxed text-[var(--steel)]">
               {side === "buy"
                 ? payWithEth
-                  ? `Pays ETH on Base · routes ETH → ${pair.stockSymbol} → ${pair.symbol}`
+                  ? externalPayEth
+                    ? `Pays ETH from MetaMask on Base → ${pair.symbol}`
+                    : `Pays ETH on Base · routes ETH → ${pair.stockSymbol} → ${pair.symbol}`
                   : `Pays ${pair.stockSymbol} from your wallet on Base`
                 : `Returns ${pair.stockSymbol} to your wallet on Base`}
             </p>

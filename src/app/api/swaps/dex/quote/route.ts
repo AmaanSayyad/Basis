@@ -4,6 +4,7 @@ import { quoteKyberSwap } from "@/lib/kyber-swap";
 export const dynamic = "force-dynamic";
 
 const ADDR_RE = /^0x[a-fA-F0-9]{40}$/i;
+/** Kyber native ETH sentinel is a valid 40-hex address form. */
 
 export async function POST(req: NextRequest) {
   try {

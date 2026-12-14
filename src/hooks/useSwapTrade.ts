@@ -13,6 +13,11 @@ import {
 import { base } from "viem/chains";
 import { erc20Abi, maxUint256, type Address } from "viem";
 import type { BasisPair, SwapQuote, SwapSide, SwapStep } from "@/lib/types";
+import {
+  isEthLikeSymbol,
+  isNativeEthAddress,
+  KYBER_NATIVE_ETH,
+} from "@/lib/constants";
 import { usdToAmountInRaw } from "@/lib/swap-amount";
 import { recordTrade } from "@/lib/trade-history";
 import { trackEvent } from "@/lib/track";
@@ -231,7 +236,7 @@ export function useSwapTrade(pair: BasisPair) {
       side: SwapSide,
       usdAmount: number,
       slippagePct: number,
-      opts?: { amountInRaw?: string },
+      opts?: { amountInRaw?: string; settlementToken?: string },
     ) => {
       if (!isConnected || !address) {
         throw new Error("Connect a wallet on Base to trade");
@@ -245,8 +250,21 @@ export function useSwapTrade(pair: BasisPair) {
         usdToAmountInRaw(pair, side, usdAmount).amountInRaw;
       const slippageBps = Math.round(slippagePct * 100);
 
-      const tokenIn = (side === "buy" ? pair.stockAddress : pair.address) as Address;
-      const tokenOut = (side === "buy" ? pair.address : pair.stockAddress) as Address;
+      const payNativeEth =
+        side === "buy" &&
+        (Boolean(opts?.settlementToken && isNativeEthAddress(opts.settlementToken)) ||
+          isEthLikeSymbol(pair.stockSymbol));
+
+      const tokenIn = (
+        side === "buy"
+          ? payNativeEth
+            ? KYBER_NATIVE_ETH
+            : pair.stockAddress
+          : pair.address
+      ) as Address;
+      const tokenOut = (
+        side === "buy" ? pair.address : pair.stockAddress
+      ) as Address;
 
       setStatus("quoting");
       const { quote: dex } = await postJson<{ quote: DexSwapQuote }>(
@@ -284,30 +302,36 @@ export function useSwapTrade(pair: BasisPair) {
         throw new Error("RPC client unavailable");
       }
 
-      const allowance = await publicClient.readContract({
-        address: tokenIn,
-        abi: erc20Abi,
-        functionName: "allowance",
-        args: [address as Address, dex.router],
-      });
-
-      if (allowance < BigInt(dex.amountIn)) {
-        setStatus("approving");
-        const approveHash = await writeContractAsync({
+      // Native ETH — MetaMask pays `value`; no ERC-20 approve.
+      if (!isNativeEthAddress(tokenIn)) {
+        const allowance = await publicClient.readContract({
           address: tokenIn,
           abi: erc20Abi,
-          functionName: "approve",
-          args: [dex.router, maxUint256],
-          chainId: base.id,
+          functionName: "allowance",
+          args: [address as Address, dex.router],
         });
-        await publicClient.waitForTransactionReceipt({ hash: approveHash });
+
+        if (allowance < BigInt(dex.amountIn)) {
+          setStatus("approving");
+          const approveHash = await writeContractAsync({
+            address: tokenIn,
+            abi: erc20Abi,
+            functionName: "approve",
+            args: [dex.router, maxUint256],
+            chainId: base.id,
+          });
+          await publicClient.waitForTransactionReceipt({ hash: approveHash });
+        }
       }
 
       setStatus("swapping");
+      const nativeValue = isNativeEthAddress(tokenIn)
+        ? BigInt(dex.value || dex.amountIn || "0")
+        : BigInt(dex.value || "0");
       const hash = await sendTransactionAsync({
         to: dex.router,
         data: dex.data,
-        value: BigInt(dex.value || "0"),
+        value: nativeValue,
         chainId: base.id,
       });
 

@@ -56,15 +56,24 @@ export default function TokenPage({
 
           {error && (
             <div className="panel rounded-3xl p-8 text-center text-[var(--ask)]">
-              Couldn’t load this token on Base. Check the contract address.
+              Couldn’t load this token on Base — no Base liquidity found for that
+              contract.
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <a
-                  href={`https://dexscreener.com/base/${address}`}
+                  href={`https://dexscreener.com/search?q=${encodeURIComponent(address)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[var(--base-cerulean)] underline"
                 >
-                  Open on DexScreener
+                  Search on DexScreener
+                </a>
+                <a
+                  href={`https://dexscreener.com/base/${address}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--steel)] underline"
+                >
+                  Base page
                 </a>
                 <Link href="/discover" className="text-[var(--steel)] underline">
                   Back to discover

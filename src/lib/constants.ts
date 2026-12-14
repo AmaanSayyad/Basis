@@ -11,6 +11,27 @@ export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as const;
 export const NATIVE_ETH_ADDRESS =
   "0x0000000000000000000000000000000000000000" as const;
 
+/** Kyber / aggregator sentinel for native ETH on Base. */
+export const KYBER_NATIVE_ETH =
+  "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" as const;
+
+/** Wrapped ETH on Base. */
+export const BASE_WETH =
+  "0x4200000000000000000000000000000000000006" as const;
+
+/** Quote symbols that settle as native ETH in MetaMask (no wrap step). */
+export function isEthLikeSymbol(symbol: string): boolean {
+  return /^(ETH|WETH)$/i.test(symbol.trim());
+}
+
+export function isNativeEthAddress(address: string): boolean {
+  const a = address.toLowerCase();
+  return (
+    a === NATIVE_ETH_ADDRESS.toLowerCase() ||
+    a === KYBER_NATIVE_ETH.toLowerCase()
+  );
+}
+
 /**
  * Basis protocol fee on executed notional (basis points).
  * 100 bps = 1% — routes to the Basis Treasury on Base.
