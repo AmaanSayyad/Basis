@@ -24,7 +24,7 @@ This litepaper describes the problem, product, architecture, go-to-market, and r
 Three forces collide:
 
 1. **Tokenized equities on Base** (Coinbase and peers) create a durable quote asset for RWA-flavored launches.
-2. **Launchpads** (notably o1) list stock-paired markets, but UX remains launchpad-centric, not terminal-centric.
+2. **Launchpads** list stock-paired markets, but UX remains launchpad-centric, not terminal-centric.
 3. **Trader muscle memory** from FOMO / Axiom / Padre expects speed, tape, filters, and confirm-in-wallet — not a generic swap modal.
 
 Basis fuses those into one surface: Discover → chart → trade → profile book.
@@ -49,10 +49,10 @@ Traders who care about **relative value** to a stock are forced to stitch three 
 
 **One Base terminal that:**
 
-1. **Lists** live o1 stock-paired launches (trending / new / watchlist) with stock filters and volume gates  
+1. **Lists** live stock-paired launches (trending / new / watchlist) with stock filters and volume gates  
 2. **Scores** each row with a **basis meter** and after-hours awareness  
 3. **Opens** a token desk (mark, mcap, liq, vol, chart, sticky trade rail)  
-4. **Swaps** via o1 for stock-paired launches, or via **Kyber** (approve → confirm) for external Base tokens resolved through DexScreener  
+4. **Swaps** via the stock-pair rail for stock-paired launches, or via **Kyber** (approve → confirm) for external Base tokens resolved through DexScreener  
 5. **Tracks** portfolio value, realized/unrealized PnL, equity curve, and activity (local journal + Basescan sync)
 
 ### Product loop
@@ -60,7 +60,7 @@ Traders who care about **relative value** to a stock are forced to stitch three 
 ```text
 Discover / search
        │
-       ├─ o1 RWA API ──────────► stock-paired rows + basis inputs
+       ├─ stock-pair RWA API ──────────► stock-paired rows + basis inputs
        └─ DexScreener fallback ► any Base CA → deepest pool
                 │
                 ▼
@@ -68,7 +68,7 @@ Discover / search
                 │
        ┌────────┴────────┐
        │                 │
-  o1 quote/prepare   Kyber route/build
+  stock-pair quote/prepare   Kyber route/build
   → wallet txs       → approve + swap
        │                 │
        └────────┬────────┘
@@ -98,7 +98,7 @@ US cash equities close. Stock-paired markets on Base do not. Basis shows session
 
 | Path | When | How |
 |------|------|-----|
-| **o1** | Stock-paired launch indexed by o1 | Quote → prepare → wallet steps |
+| **Stock-pair rail** | Stock-paired launch indexed by stock-pair | Quote → prepare → wallet steps |
 | **Kyber** | External / DexScreener-resolved Base token | Aggregator route → approve → swap calldata |
 
 One desk; two rails; same confirm-in-wallet habit.
@@ -114,7 +114,7 @@ One desk; two rails; same confirm-in-wallet habit.
 | **Token desk** | Chart + mark stats + sticky trade panel |
 | **Profile** | Book, PnL, equity curve, Basescan sync |
 
-Supporting UX: partner strip (o1, Coinbase Stocks, Base, Uniswap, GMGN, …), mobile bottom nav, readable price formatting for tiny marks.
+Supporting UX: partner strip ( Coinbase Stocks, Base, Uniswap, GMGN, …), mobile bottom nav, readable price formatting for tiny marks.
 
 ---
 
@@ -127,8 +127,8 @@ Full diagrams (system context, sequences, dual rails, basis meter, deploy): **[A
 | App | Next.js 16 (App Router), React 19, TypeScript |
 | Style | Tailwind CSS v4, Framer Motion |
 | Wallet | Reown AppKit, wagmi 2, viem · Base `8453` |
-| Data | o1 Launchpad API, DexScreener, Basescan |
-| Swaps | o1 `/swaps/*`, Kyber aggregator |
+| Data | Stock-pair launch API, DexScreener, Basescan |
+| Swaps | stock-pair `/swaps/*`, Kyber aggregator |
 | Charts | TradingView (equities), GMGN / DexScreener embeds, lightweight-charts |
 | Deploy | Vercel |
 
@@ -136,24 +136,24 @@ Full diagrams (system context, sequences, dual rails, basis meter, deploy): **[A
 
 | Route | Purpose |
 |-------|---------|
-| `GET /api/pairs` | o1 RWA list (+ cache / fallback) |
+| `GET /api/pairs` | stock-pair RWA list (+ cache / fallback) |
 | `GET /api/pairs/search` | Search + DexScreener fallback |
 | `GET /api/pairs/[address]` | Single token resolve |
-| `POST /api/swaps/quote` · `/prepare` | o1 path |
+| `POST /api/swaps/quote` · `/prepare` | stock-pair path |
 | `POST /api/swaps/dex/quote` | Kyber executable quote |
 | `GET /api/wallets/[address]/history` | Transfer / fill sync |
 
-Degraded mode: when o1 rate-limits, short-lived cache + DexScreener keep Discover usable.
+Degraded mode: when the pairs API rate-limits, short-lived cache + DexScreener keep Discover usable.
 
 ```mermaid
 flowchart TD
   A[Discover / search] --> B{Source}
-  B -->|o1 RWA| C[Stock-paired rows + basis]
+  B -->|stock-pair RWA| C[Stock-paired rows + basis]
   B -->|DexScreener| D[Any Base CA]
   C --> E[Token desk]
   D --> E
   E --> F{Rail}
-  F -->|o1| G[quote → prepare → wallet]
+  F -->|stock-pair| G[quote → prepare → wallet]
   F -->|Kyber| H[route → approve → swap]
   G --> I[Profile journal]
   H --> I
@@ -167,7 +167,7 @@ flowchart TD
 
 1. Stock-pair / basis traders scanning NVDA- and TSLA-quoted launches  
 2. Base power users who paste arbitrary CAs into one terminal  
-3. Eligible non-U.S. traders already in Coinbase tokenized equities / o1  
+3. Eligible non-U.S. traders already in Coinbase tokenized equities / stock-pair markets  
 4. Terminal maximalists (watchlist, quick buy, profile book)
 
 **Positioning**
@@ -189,9 +189,9 @@ flowchart TD
 
 ## 8. Go-to-market
 
-1. **Ship the desk** — live product on Base with real o1 + Kyber paths  
+1. **Ship the desk** — live product on Base with real stock-pair + Kyber paths  
 2. **Own the narrative** — “stock pairs on Base” / Stocks Maxxing adjacent brand  
-3. **Distribution** — [@Basisbrown](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown) · Base / o1 communities · partner case cards
+3. **Distribution** — [@Basisbrown](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown) · Base communities · partner case cards
 4. **Retention** — watchlist, profile PnL, sync trades, mobile-ready nav  
 5. **Expand** — alerts, API, deeper equity marks, optional pro tier
 
@@ -206,7 +206,7 @@ Every executed trade through Basis takes a **1% protocol fee** (100 bps) on noti
 ```text
 Trader notional (100%)
         │
-        ├─ 99% ──► swap / liquidity path (o1 or Kyber)
+        ├─ 99% ──► swap / liquidity path (stock-pair or Kyber)
         │
         └─  1% ──► Basis Treasury (Base)
                      │
@@ -219,7 +219,7 @@ Trader notional (100%)
 |-----------|--------|
 | Fee | **1%** (100 bps) of trade notional |
 | Recipient | **Basis Treasury** on Base (`NEXT_PUBLIC_TREASURY_ADDRESS`) |
-| Applies to | o1 stock-paired swaps + Kyber external Base swaps routed via Basis |
+| Applies to | stock-paired swaps + Kyber external Base swaps routed via Basis |
 | Disclosure | Shown in trade UI before wallet confirm |
 | Custody | None — fee is an onchain transfer / routed leg to treasury; keys stay in the trader wallet |
 
@@ -230,7 +230,7 @@ Treasury policy (v1 intent): fund hosting, API quotas, market-data, and product;
 | Stream | Status | Notes |
 |--------|--------|--------|
 | **1% protocol fee → Treasury** | Model / enabling | Primary revenue; config in `BASIS_PROTOCOL_FEE_BPS` |
-| Referral / partner links (o1, terminals) | Planned | Additive, not a substitute for the protocol take |
+| Referral / partner links (stock-pair, terminals) | Planned | Additive, not a substitute for the protocol take |
 | Terminal SaaS (alerts, API, pro book) | Planned | Fee discounts or credit against the 1% for pro tiers |
 | Token / flywheel | Later | Utility can rebate or discount the protocol fee |
 
@@ -242,7 +242,7 @@ Treasury policy (v1 intent): fund hosting, API quotas, market-data, and product;
 
 - **Eligibility** — tokenized equities / stock-paired markets may be restricted (non-U.S. only)  
 - **Oracle / mark quality** — basis depends on available prices; stale cash refs in after hours  
-- **Dependency** — o1 / DexScreener / Kyber availability; mitigated with cache + dual rails  
+- **Dependency** — stock-pair index / DexScreener / Kyber availability; mitigated with cache + dual rails  
 - **Regulatory** — product is a frontend/terminal; not a custodian; not advice  
 - **Liquidity** — stock-paired launches can be thin; UI must not oversell depth  
 
@@ -252,8 +252,8 @@ Treasury policy (v1 intent): fund hosting, API quotas, market-data, and product;
 
 | Phase | Focus |
 |-------|--------|
-| **Now** | Discover, basis meter, after-hours, o1 + Kyber swaps, profile journal + sync |
-| **Next** | Enable 1% fee routing to Treasury on o1 + Kyber, richer marks, alerts |
+| **Now** | Discover, basis meter, after-hours, stock-pair + Kyber swaps, profile journal + sync |
+| **Next** | Enable 1% fee routing to Treasury on stock-pair + Kyber, richer marks, alerts |
 | **Later** | Pro SaaS, public API, optional incentive layer once retention is proven |
 
 ---

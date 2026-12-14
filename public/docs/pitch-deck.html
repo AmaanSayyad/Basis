@@ -754,7 +754,7 @@
         <div class="card reveal">
           <div class="num">02</div>
           <h3>Stock-paired launches</h3>
-          <p>o1 lists markets quoted in equities — data exists; terminal UX doesn’t.</p>
+          <p>Launchpads list markets quoted in equities — data exists; terminal UX doesn’t.</p>
         </div>
         <div class="card reveal">
           <div class="num">03</div>
@@ -821,7 +821,7 @@
     <section class="slide" data-title="Solution">
       <p class="eyebrow">Solution</p>
       <h2 class="reveal">One desk for token / stock.</h2>
-      <p class="lead reveal">Base-native terminal for stock-paired markets — o1 launches quoted in Coinbase tokenized equities, plus any Base CA via Kyber.</p>
+      <p class="lead reveal">Base-native terminal for stock-paired markets — stock-paired launches quoted in Coinbase tokenized equities, plus any Base CA via Kyber.</p>
       <div class="flow reveal" style="margin-top:1.35rem;">
         <span class="node">Discover</span><span class="arrow">→</span>
         <span class="node">Basis meter</span><span class="arrow">→</span>
@@ -832,7 +832,7 @@
       <div class="row cols-3">
         <div class="card reveal"><div class="num">01 · SCAN</div><h3>Discover</h3><p>Trending / new / watchlist. Stock chips. Min volume. Paste any <span class="mono">0x</span>.</p></div>
         <div class="card reveal"><div class="num">02 · READ</div><h3>Basis + session</h3><p>Meter + after-hours risk before you size the bag.</p></div>
-        <div class="card reveal"><div class="num">03 · TRADE</div><h3>Confirm in wallet</h3><p>o1 for launches (ETH or stock). Kyber for external. Journal after.</p></div>
+        <div class="card reveal"><div class="num">03 · TRADE</div><h3>Confirm in wallet</h3><p>Native rail for launches (ETH or stock). Kyber for external. Journal after.</p></div>
       </div>
       <div class="footer-bar"><span>basis</span><span class="slide-name">Solution</span><span>04 / <span class="total"></span></span></div>
     </section>
@@ -843,7 +843,7 @@
       <h2 class="reveal">$CRYPTO / NVDAc — fair launch, shipping now.</h2>
       <div class="row split">
         <div>
-          <p class="lead reveal">Flagship stock-paired token on o1. Trade from the Basis desk with MetaMask — pay ETH on Base; o1 routes ETH → NVDA → token in one confirm.</p>
+          <p class="lead reveal">Flagship stock-paired token. Trade from the Basis desk with MetaMask — pay ETH on Base; route converts ETH → NVDA → token in one confirm.</p>
           <div class="route reveal">
             <span class="eth">ETH</span><span class="sep">→</span>
             <span class="stock">NVDA</span><span class="sep">→</span>
@@ -856,7 +856,7 @@
           <div class="mock">
             <div class="mock-bar">
               <span>CRYPTO / NVDA</span>
-              <span class="tag">o1 · Base</span>
+              <span class="tag">Base</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.85rem;">
               <div>
@@ -946,7 +946,7 @@
         <div>ETH → stock → token</div>
         <div class="no">No</div>
         <div class="partial">Varies</div>
-        <div class="yes col-basis">o1 settle</div>
+        <div class="yes col-basis">stock settle</div>
         <div>Any Base CA</div>
         <div class="partial">Often</div>
         <div class="no">No</div>
@@ -961,7 +961,7 @@
       <h2 class="reveal">Dual execution. One habit.</h2>
       <div class="row cols-2">
         <div class="card reveal">
-          <span class="tag">o1 path</span>
+          <span class="tag">stock-pair path</span>
           <h3 style="margin-top:0.75rem;">Stock-paired launches</h3>
           <p class="mono" style="font-size:0.88rem;">quote → prepare → wallet · ETH or stock settlement</p>
         </div>
@@ -976,14 +976,14 @@
 flowchart LR
   U[Trader] --> UI[Basis UI]
   UI --> API[Next.js APIs]
-  API --> O1[o1 Launchpad]
+  API --> Launch[stock-pair launch venue]
   API --> DS[DexScreener]
   API --> K[Kyber]
   UI --> W[Reown / wagmi]
   W --> B[Base 8453]
         </div>
       </div>
-      <p class="reveal" style="margin-top:0.75rem;font-size:0.88rem;">Stack: Next.js 16 · Reown/wagmi · Base · o1 · DexScreener · Kyber · GMGN · Vercel</p>
+      <p class="reveal" style="margin-top:0.75rem;font-size:0.88rem;">Stack: Next.js 16 · Reown/wagmi · Base · DexScreener · Kyber · GMGN · Vercel</p>
       <div class="footer-bar"><span>basis</span><span class="slide-name">Architecture</span><span>08 / <span class="total"></span></span></div>
     </section>
 
@@ -999,14 +999,14 @@ flowchart LR
           <h3 style="margin-top:0.85rem;">Base power user</h3>
           <p>One place for launches <em>and</em> random CA pastes.</p>
           <h3 style="margin-top:0.85rem;">Eligible non-U.S. trader</h3>
-          <p>Already in Coinbase tokenized equities / o1 markets.</p>
+          <p>Already in Coinbase tokenized equities / stock-pair markets.</p>
         </div>
         <div class="card reveal">
           <div class="num">HOW</div>
           <div style="display:grid;gap:0.85rem;">
             <div>
               <p class="big-stat" style="font-size:1.35rem;color:var(--cerulean);">01 Live</p>
-              <p style="margin:0.2rem 0 0;">Production on Base with real o1 + Kyber paths.</p>
+              <p style="margin:0.2rem 0 0;">Production on Base with real stock-pair + Kyber paths.</p>
             </div>
             <div>
               <p class="big-stat" style="font-size:1.35rem;color:var(--cerulean);">02 Narrative</p>
@@ -1028,7 +1028,7 @@ flowchart LR
       <h2 class="reveal">1% to the Treasury.</h2>
       <p class="lead reveal">Every Basis-routed trade takes <strong style="color:#fff">1%</strong> of notional into the <strong style="color:#fff">Basis Treasury</strong> on Base. Traders keep 99%. Venue / LP fees stay separate.</p>
       <div class="fee-split reveal" aria-hidden>
-        <div class="net">99% → o1 / Kyber swap</div>
+        <div class="net">99% → stock-pair / Kyber swap</div>
         <div class="fee">1%</div>
       </div>
       <p class="reveal" style="margin-top:0.45rem;font-size:0.85rem;color:var(--steel);">1% → Basis Treasury (Safe) · ops · data · incentives · runway</p>
@@ -1065,7 +1065,7 @@ flowchart LR
         <div class="card reveal">
           <p class="big-stat">2</p>
           <h3>Swap rails</h3>
-          <p>o1 + Kyber · ETH settle</p>
+          <p>stock-pair + Kyber · ETH settle</p>
         </div>
         <div class="card reveal">
           <p class="big-stat">$BB</p>
@@ -1120,7 +1120,7 @@ flowchart LR
       <h2 class="wide reveal">Build the default desk for stock pairs on Base.</h2>
       <p class="lead reveal">Design partners, distribution into Stocks Maxxing / Base RWA traders, and capital that values shipped product over narrative theater.</p>
       <div class="row cols-3" style="margin-top:1.15rem;">
-        <div class="card reveal"><div class="num">01</div><h3>Partners</h3><p>o1 · Coinbase stocks · Base ecosystem intros.</p></div>
+        <div class="card reveal"><div class="num">01</div><h3>Partners</h3><p> Coinbase stocks · Base ecosystem intros.</p></div>
         <div class="card reveal"><div class="num">02</div><h3>Distribution</h3><p>Put the live terminal next to the Stocks Maxxing narrative.</p></div>
         <div class="card reveal"><div class="num">03</div><h3>Build</h3><p>Help enable clean 1% fee → Treasury on both rails.</p></div>
       </div>

@@ -134,12 +134,12 @@ export function BaseBrandSections() {
               href: "https://www.coinbase.com/tokenize",
             },
             {
-              label: "o1 Exchange",
-              title: "Stock-paired launches we index",
-              logo: "/logos/o1-exchange-icon.svg",
+              label: "Base",
+              title: "Chain for stock-pair rails",
+              logo: "/logos/base-square.svg",
               logoClass: "h-9 w-9",
               bg: "/brand/stocks-maxxing.jpg",
-              href: "https://o1.exchange",
+              href: "https://www.base.org",
             },
             {
               label: "Uniswap v4",

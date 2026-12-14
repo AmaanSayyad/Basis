@@ -454,8 +454,8 @@ function EmptyPortfolio() {
               Your equity curve starts with a trade.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--fog)]">
-              Fills sync from Basescan (and o1 when an API key is set). Trade on
-              Discover or hit Sync trades after a buy/sell elsewhere.
+              Fills sync from Basescan. Trade on Discover or hit Sync trades
+              after a buy/sell elsewhere.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/discover" className="btn-signal text-sm">
@@ -504,8 +504,8 @@ function QuickLinks({
   const links = [
     { href: "/discover", label: "Discover launches", external: false },
     {
-      href: "https://launch.o1.exchange",
-      label: "o1 Launchpad",
+      href: "https://dexscreener.com/base",
+      label: "DexScreener",
       external: true,
     },
     ...(address

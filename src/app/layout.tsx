@@ -34,7 +34,7 @@ const doto = Doto({
 export const metadata: Metadata = {
   title: "basis — stock-pair trading terminal on Base",
   description:
-    "Trade o1 stock-paired launches on Base. Basis meter, after-hours risk, and wallet-native swaps.",
+    "Trade stock-paired launches on Base. Basis meter, after-hours risk, and wallet-native swaps.",
   metadataBase: new URL("https://basis-brown.vercel.app"),
   icons: {
     icon: [{ url: "/logos/basis.svg", type: "image/svg+xml" }],

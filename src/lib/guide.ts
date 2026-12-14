@@ -62,7 +62,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "search",
     title: "Search or paste a CA",
-    body: "Search by symbol or paste any 0x contract. o1 launches stay on the stock-pair rail; unknown Base tokens resolve through DexScreener.",
+    body: "Search by symbol or paste any 0x contract. Stock-paired launches stay on the stock-pair rail; unknown Base tokens resolve through DexScreener.",
     target: "search",
     route: "/discover",
     placement: "bottom",
@@ -78,7 +78,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "trade",
     title: "Trade from your wallet",
-    body: "On the token desk, set side and size, then confirm. o1 launches use quote → prepare → wallet steps. External Base tokens use Kyber (approve → swap).",
+    body: "On the token desk, set side and size, then confirm. Stock-paired launches use quote → prepare → wallet steps. External Base tokens use Kyber (approve → swap).",
     hint: "Review spender / router before signing.",
     target: "trade",
     route: "/",

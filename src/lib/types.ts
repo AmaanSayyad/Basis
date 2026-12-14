@@ -64,7 +64,7 @@ export type BasisPair = {
   tax: boolean;
   lastTradeAt?: string;
   change24hProxy: number;
-  /** o1 launch vs DexScreener / other Base token */
+  /** Stock-paired launch vs DexScreener / other Base token */
   source?: "o1" | "dexscreener";
   externalUrl?: string;
 };

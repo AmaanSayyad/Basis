@@ -5,7 +5,6 @@ import {
   DEXSCREENER_BASE_URL,
   DISCORD_URL,
   GITHUB_REPO_URL,
-  O1_LAUNCHPAD_URL,
   TELEGRAM_URL,
   X_URL,
 } from "@/lib/links";
@@ -25,13 +24,9 @@ const resources = [
 ];
 
 const community = [
-  { label: "o1 Launchpad", href: O1_LAUNCHPAD_URL, external: true },
   { label: "DexScreener", href: DEXSCREENER_BASE_URL, external: true },
   { label: "Basescan", href: BASESCAN_URL, external: true },
-  { label: "X / Twitter", href: X_URL, external: true },
-  { label: "Telegram", href: TELEGRAM_URL, external: true },
   { label: "Discord", href: DISCORD_URL, external: true },
-  { label: "GitHub", href: GITHUB_REPO_URL, external: true },
 ];
 
 function FooterLink({

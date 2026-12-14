@@ -46,7 +46,7 @@ const LOCAL_STOCK_LOGO: Record<string, string> = {
   ORCL: "/logos/stocks/ORCL.png",
 };
 
-/** Google/web-sourced token marks when o1 image is missing or wrong. */
+/** Google/web-sourced token marks when feed image is missing or wrong. */
 const TOKEN_LOGO: Record<string, string> = {
   FLOW: "/logos/tokens/flow.jpg",
   OWNFLOW: "/logos/tokens/flow.jpg",

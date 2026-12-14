@@ -19,7 +19,7 @@ export async function GET(
     return NextResponse.json({
       trades,
       fetchedAt: new Date().toISOString(),
-      source: process.env.O1_API_KEY ? "o1+basescan" : "basescan",
+      source: process.env.O1_API_KEY ? "launch+basescan" : "basescan",
     });
   } catch (e) {
     console.error(e);

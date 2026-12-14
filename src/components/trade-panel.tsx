@@ -384,7 +384,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
             </div>
             {payAsset === "eth" && (
               <p className="mt-2 text-[10px] leading-relaxed text-[var(--fog)]">
-                MetaMask pays ETH on Base. o1 converts ETH → {pair.stockSymbol} →{" "}
+                MetaMask pays ETH on Base. Route converts ETH → {pair.stockSymbol} →{" "}
                 {pair.symbol} in one swap.
               </p>
             )}

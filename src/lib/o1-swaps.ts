@@ -33,8 +33,8 @@ export class O1ApiError extends Error {
   ) {
     const friendly =
       status === 429
-        ? "o1 rate limit — wait ~30s and retry, or add O1_API_KEY in .env.local (launch.o1.exchange/developers)."
-        : body.detail || body.title || `o1 API ${status}`;
+        ? "Swap rate limit — wait ~30s and retry."
+        : body.detail || body.title || `Swap API ${status}`;
     super(friendly);
     this.name = "O1ApiError";
     this.status = status;
@@ -69,7 +69,7 @@ async function fetchWithTimeout(
   } catch (e) {
     if ((e as Error)?.name === "AbortError") {
       throw new O1ApiError(504, {
-        detail: "o1 quote timed out. Try again in a few seconds.",
+        detail: "Quote timed out. Try again in a few seconds.",
         code: "upstream_timeout",
       });
     }
@@ -91,7 +91,7 @@ async function parseO1<T>(res: Response): Promise<T> {
     throw new O1ApiError(res.status, json, parseRetryAfter(res));
   }
   if (!json.data) {
-    throw new O1ApiError(502, { detail: "Empty o1 response" });
+    throw new O1ApiError(502, { detail: "Empty swap response" });
   }
   return json.data;
 }

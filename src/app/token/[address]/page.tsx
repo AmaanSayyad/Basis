@@ -211,7 +211,7 @@ export default function TokenPage({
                 </div>
               </div>
 
-              {/* Full-width basis strip (o1 stock launches) or market facts (external) */}
+              {/* Full-width basis strip (stock launches) or market facts (external) */}
               {pair.source === "dexscreener" || pair.market === "external" ? (
                 <div className="panel rounded-3xl p-5">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -226,7 +226,7 @@ export default function TokenPage({
                     <Fact
                       label="Source"
                       value="DEX"
-                      hint="Not an o1 launch"
+                      hint="External Base pair"
                     />
                   </div>
                   {pair.externalUrl && (

@@ -1,7 +1,7 @@
 import { formatUnits, parseUnits } from "viem";
 import type { BasisPair, SwapSide } from "./types";
 
-/** Convert a USD notional into native ETH wei for o1 settlement buys. */
+/** Convert a USD notional into native ETH wei for settlement buys. */
 export function usdToEthAmountInRaw(
   usdAmount: number,
   ethPriceUsd: number,
@@ -23,7 +23,7 @@ export function usdToEthAmountInRaw(
   };
 }
 
-/** Convert a USD notional into exact-input raw units for o1 swaps. */
+/** Convert a USD notional into exact-input raw units for stock-pair swaps. */
 export function usdToAmountInRaw(
   pair: BasisPair,
   side: SwapSide,

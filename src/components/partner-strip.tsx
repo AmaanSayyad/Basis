@@ -9,11 +9,6 @@ const PARTNERS = [
     href: "/",
   },
   {
-    name: "o1 Exchange",
-    src: "/logos/o1-exchange-icon.svg",
-    href: "https://o1.exchange",
-  },
-  {
     name: "Coinbase Stocks",
     src: "/logos/coinbase.png",
     href: "https://www.coinbase.com/tokenize",

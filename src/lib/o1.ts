@@ -181,7 +181,7 @@ export async function fetchO1StockPairs(opts?: {
     return { pairs: FALLBACK_PAIRS };
   }
 
-  throw new Error(`o1 API ${lastStatus || 429}`);
+  throw new Error(`Pairs API ${lastStatus || 429}`);
 }
 
 export type TokenSearchResult = {
@@ -231,10 +231,10 @@ export async function searchO1TokensDetailed(
     } else if (res.status === 429 || res.status >= 500) {
       degraded = true;
     } else {
-      throw new Error(`o1 search ${res.status}`);
+      throw new Error(`Search API ${res.status}`);
     }
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("o1 search")) {
+    if (error instanceof Error && error.message.startsWith("Search API")) {
       throw error;
     }
     degraded = true;
@@ -325,5 +325,3 @@ export async function fetchO1Token(
   }
   return null;
 }
-
-export { o1TradeUrl } from "./links";

@@ -303,7 +303,7 @@
         This litepaper describes the problem, product, architecture, go-to-market, and roadmap. It is not a securities offering, investment memo, or financial advice. Coinbase tokenized stocks and stock-paired markets are for <strong>eligible non-U.S. users</strong> only.
       </p>
       <p class="keywords">
-        <strong>Keywords:</strong> Base · tokenized equities · stock pairs · basis · Uniswap v4 · o1 Launchpad · Kyber · trading terminal · RWA
+        <strong>Keywords:</strong> Base · tokenized equities · stock pairs · basis · Uniswap v4 · Kyber · trading terminal · RWA
       </p>
     </section>
 
@@ -334,7 +334,7 @@
     <p>Three forces collide:</p>
     <ol>
       <li><strong>Tokenized equities on Base</strong> (Coinbase and peers) create a durable quote asset for RWA-flavored launches.</li>
-      <li><strong>Launchpads</strong> (notably o1) list stock-paired markets, but UX remains launchpad-centric, not terminal-centric.</li>
+      <li><strong>Launchpads</strong> list stock-paired markets, but UX remains launchpad-centric, not terminal-centric.</li>
       <li><strong>Trader muscle memory</strong> from FOMO / Axiom / Padre expects speed, tape, filters, and confirm-in-wallet — not a generic swap modal.</li>
     </ol>
     <p>Basis fuses those into one surface: Discover → chart → trade → profile book.</p>
@@ -357,10 +357,10 @@
     <h2 id="s3">3. Solution</h2>
     <p><strong>One Base terminal that:</strong></p>
     <ol>
-      <li><strong>Lists</strong> live o1 stock-paired launches (trending / new / watchlist) with stock filters and volume gates</li>
+      <li><strong>Lists</strong> live stock-paired launches (trending / new / watchlist) with stock filters and volume gates</li>
       <li><strong>Scores</strong> each row with a <strong>basis meter</strong> and after-hours awareness</li>
       <li><strong>Opens</strong> a token desk (mark, mcap, liq, vol, chart, sticky trade rail)</li>
-      <li><strong>Swaps</strong> via o1 for stock-paired launches, or via <strong>Kyber</strong> (approve → confirm) for external Base tokens resolved through DexScreener</li>
+      <li><strong>Swaps</strong> via the stock-pair rail for stock-paired launches, or via <strong>Kyber</strong> (approve → confirm) for external Base tokens resolved through DexScreener</li>
       <li><strong>Tracks</strong> portfolio value, realized/unrealized PnL, equity curve, and activity (local journal + Basescan sync)</li>
     </ol>
 
@@ -368,7 +368,7 @@
     <div class="figure">
       <pre>Discover / search
        │
-       ├─ o1 RWA API ──────────► stock-paired rows + basis inputs
+       ├─ stock-pair RWA API ──────────► stock-paired rows + basis inputs
        └─ DexScreener fallback ► any Base CA → deepest pool
                 │
                 ▼
@@ -376,7 +376,7 @@
                 │
        ┌────────┴────────┐
        │                 │
-  o1 quote/prepare   Kyber route/build
+  stock-pair quote/prepare   Kyber route/build
   → wallet txs       → approve + swap
        │                 │
        └────────┬────────┘
@@ -403,7 +403,7 @@
         <tr><th>Path</th><th>When</th><th>How</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>o1</strong></td><td>Stock-paired launch indexed by o1</td><td>Quote → prepare → wallet steps</td></tr>
+        <tr><td><strong>stock-pair</strong></td><td>Stock-paired launch indexed on the stock-pair rail</td><td>Quote → prepare → wallet steps</td></tr>
         <tr><td><strong>Kyber</strong></td><td>External / DexScreener-resolved Base token</td><td>Aggregator route → approve → swap calldata</td></tr>
       </tbody>
     </table>
@@ -421,7 +421,7 @@
         <tr><td><strong>Profile</strong></td><td>Book, PnL, equity curve, Basescan sync</td></tr>
       </tbody>
     </table>
-    <p>Supporting UX: partner strip (o1, Coinbase Stocks, Base, Uniswap, GMGN, …), mobile bottom nav, readable price formatting for tiny marks.</p>
+    <p>Supporting UX: partner strip ( Coinbase Stocks, Base, Uniswap, GMGN, …), mobile bottom nav, readable price formatting for tiny marks.</p>
 
     <h2 id="s6">6. Architecture</h2>
     <p>Full diagrams (system context, sequences, dual rails, basis meter, deploy) live in the companion Architecture note.</p>
@@ -433,8 +433,8 @@
         <tr><td>App</td><td>Next.js 16 (App Router), React 19, TypeScript</td></tr>
         <tr><td>Style</td><td>Tailwind CSS v4, Framer Motion</td></tr>
         <tr><td>Wallet</td><td>Reown AppKit, wagmi 2, viem · Base <code>8453</code></td></tr>
-        <tr><td>Data</td><td>o1 Launchpad API, DexScreener, Basescan</td></tr>
-        <tr><td>Swaps</td><td>o1 <code>/swaps/*</code>, Kyber aggregator</td></tr>
+        <tr><td>Data</td><td>Stock-pair launch API, DexScreener, Basescan</td></tr>
+        <tr><td>Swaps</td><td>stock-pair <code>/swaps/*</code>, Kyber aggregator</td></tr>
         <tr><td>Charts</td><td>TradingView (equities), GMGN / DexScreener embeds</td></tr>
         <tr><td>Deploy</td><td>Vercel</td></tr>
       </tbody>
@@ -446,19 +446,19 @@
         <tr><th>Route</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>GET /api/pairs</code></td><td>o1 RWA list (+ cache / fallback)</td></tr>
+        <tr><td><code>GET /api/pairs</code></td><td>stock-pair RWA list (+ cache / fallback)</td></tr>
         <tr><td><code>GET /api/pairs/search</code></td><td>Search + DexScreener fallback</td></tr>
         <tr><td><code>GET /api/pairs/[address]</code></td><td>Single token resolve</td></tr>
-        <tr><td><code>POST /api/swaps/quote</code> · <code>/prepare</code></td><td>o1 path</td></tr>
+        <tr><td><code>POST /api/swaps/quote</code> · <code>/prepare</code></td><td>stock-pair path</td></tr>
         <tr><td><code>POST /api/swaps/dex/quote</code></td><td>Kyber executable quote</td></tr>
         <tr><td><code>GET /api/wallets/[address]/history</code></td><td>Transfer / fill sync</td></tr>
       </tbody>
     </table>
-    <p>Degraded mode: when o1 rate-limits, short-lived cache + DexScreener keep Discover usable.</p>
+    <p>Degraded mode: when the pairs API rate-limits, short-lived cache + DexScreener keep Discover usable.</p>
 
     <div class="figure">
-      <pre>Discover / search → { o1 RWA | DexScreener }
-        → Token desk → { o1 quote→prepare→wallet | Kyber route→approve→swap }
+      <pre>Discover / search → { stock-pair RWA | DexScreener }
+        → Token desk → { stock-pair quote→prepare→wallet | Kyber route→approve→swap }
         → Profile journal</pre>
       <div class="figure-caption">Figure 2. Dual-rail execution architecture.</div>
     </div>
@@ -468,7 +468,7 @@
     <ol>
       <li>Stock-pair / basis traders scanning NVDA- and TSLA-quoted launches</li>
       <li>Base power users who paste arbitrary CAs into one terminal</li>
-      <li>Eligible non-U.S. traders already in Coinbase tokenized equities / o1</li>
+      <li>Eligible non-U.S. traders already in Coinbase tokenized equities / stock-pair markets</li>
       <li>Terminal maximalists (watchlist, quick buy, profile book)</li>
     </ol>
     <p><strong>Positioning.</strong> Not a general DEX aggregator homepage. Not a launchpad marketing site. A <strong>specialist desk</strong> for stock-paired flow on Base.</p>
@@ -486,9 +486,9 @@
 
     <h2 id="s8">8. Go-to-market</h2>
     <ol>
-      <li><strong>Ship the desk</strong> — live product on Base with real o1 + Kyber paths</li>
+      <li><strong>Ship the desk</strong> — live product on Base with real stock-pair + Kyber paths</li>
       <li><strong>Own the narrative</strong> — “stock pairs on Base” / Stocks Maxxing adjacent brand</li>
-      <li><strong>Distribution</strong> — @Basisbrown · Telegram · Base / o1 communities · partner case cards</li>
+      <li><strong>Distribution</strong> — @Basisbrown · Telegram · Base communities · partner case cards</li>
       <li><strong>Retention</strong> — watchlist, profile PnL, sync trades, mobile-ready nav</li>
       <li><strong>Expand</strong> — alerts, API, deeper equity marks, optional pro tier</li>
     </ol>
@@ -499,7 +499,7 @@
     <div class="figure">
       <pre>Trader notional (100%)
         │
-        ├─ 99% ──► swap / liquidity path (o1 or Kyber)
+        ├─ 99% ──► swap / liquidity path (stock-pair or Kyber)
         │
         └─  1% ──► Basis Treasury (Base)
                      │
@@ -515,7 +515,7 @@
       <tbody>
         <tr><td>Fee</td><td><strong>1%</strong> (100 bps) of trade notional</td></tr>
         <tr><td>Recipient</td><td>Basis Treasury on Base (<code>NEXT_PUBLIC_TREASURY_ADDRESS</code>)</td></tr>
-        <tr><td>Applies to</td><td>o1 stock-paired swaps + Kyber external Base swaps routed via Basis</td></tr>
+        <tr><td>Applies to</td><td>stock-paired swaps + Kyber external Base swaps routed via Basis</td></tr>
         <tr><td>Disclosure</td><td>Shown in trade UI before wallet confirm</td></tr>
         <tr><td>Custody</td><td>None — fee is an onchain transfer / routed leg; keys stay in the trader wallet</td></tr>
       </tbody>
@@ -540,7 +540,7 @@
     <ul>
       <li><strong>Eligibility</strong> — tokenized equities / stock-paired markets may be restricted (non-U.S. only)</li>
       <li><strong>Oracle / mark quality</strong> — basis depends on available prices; stale cash refs in after hours</li>
-      <li><strong>Dependency</strong> — o1 / DexScreener / Kyber availability; mitigated with cache + dual rails</li>
+      <li><strong>Dependency</strong> — stock-pair index / DexScreener / Kyber availability; mitigated with cache + dual rails</li>
       <li><strong>Regulatory</strong> — product is a frontend/terminal; not a custodian; not advice</li>
       <li><strong>Liquidity</strong> — stock-paired launches can be thin; UI must not oversell depth</li>
     </ul>
@@ -551,8 +551,8 @@
         <tr><th>Phase</th><th>Focus</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Now</strong></td><td>Discover, basis meter, after-hours, o1 + Kyber swaps, profile journal + sync</td></tr>
-        <tr><td><strong>Next</strong></td><td>Enable 1% fee routing to Treasury on o1 + Kyber, richer marks, alerts</td></tr>
+        <tr><td><strong>Now</strong></td><td>Discover, basis meter, after-hours, stock-pair + Kyber swaps, profile journal + sync</td></tr>
+        <tr><td><strong>Next</strong></td><td>Enable 1% fee routing to Treasury on stock-pair + Kyber, richer marks, alerts</td></tr>
         <tr><td><strong>Later</strong></td><td>Pro SaaS, public API, optional incentive layer once retention is proven</td></tr>
       </tbody>
     </table>
@@ -568,7 +568,7 @@
       </thead>
       <tbody>
         <tr><td>Pool</td><td><code>0x17ef1249c8ad9f6b5fac6033432f85ebc86f3c77ef527593c6fb65d5155cc25a</code></td></tr>
-        <tr><td>o1</td><td>launch.o1.exchange (Base 8453)</td></tr>
+        <tr><td>stock-pair</td><td>Base 8453</td></tr>
         <tr><td>Chain</td><td>Base (<code>8453</code>)</td></tr>
       </tbody>
     </table>

@@ -108,7 +108,7 @@ function friendlyTradeError(e: unknown): string {
     (e as { code?: string })?.code === "quota_exceeded" ||
     (e as { code?: string })?.code === "rate_limit_exceeded"
   ) {
-    return "o1 rate limit hit. Wait ~30s and retry, or add O1_API_KEY in .env.local (launch.o1.exchange/developers).";
+    return "Swap rate limit hit. Wait ~30s and retry.";
   }
 
   const firstLine = raw.split(/\n|Details:/i)[0]?.trim() ?? raw;

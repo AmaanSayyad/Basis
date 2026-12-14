@@ -21,7 +21,7 @@ const SIZES = {
 
 /**
  * Real logos only — no letter monograms.
- * Primary: token image (Google / CDN / o1). Fallback: quote mark.
+ * Primary: token image (Google / CDN / feed). Fallback: quote mark.
  * Badge: quote asset (ETH/USDC) or equity stock mark.
  */
 export function PairAvatar({

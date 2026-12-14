@@ -2,7 +2,7 @@
 
 **Stock-pair trading terminal on Base.**
 
-Discover, chart, and trade o1 stock-paired launches (and any Base token) from one desk — FOMO-style flow with a basis meter, after-hours awareness, and wallet-native swaps.
+Discover, chart, and trade stock-paired launches (and any Base token) from one desk — FOMO-style flow with a basis meter, after-hours awareness, and wallet-native swaps.
 
 > Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis) · X: [@Basisbrown](https://x.com/Basisbrown) · TG: [t.me/basisbrown](https://t.me/basisbrown)
 
@@ -12,7 +12,7 @@ Discover, chart, and trade o1 stock-paired launches (and any Base token) from on
 
 ## 1. What this is and who it's for
 
-**Basis** is a Base-native trading terminal for **stock-paired markets** — meme/launch tokens quoted against Coinbase tokenized equities (NVDA, TSLA, AAPL, …) via [o1 Launchpad](https://launch.o1.exchange/?market=rwa), plus a path to trade **any Base contract** through DEX aggregation when it isn’t an o1 launch.
+**Basis** is a Base-native trading terminal for **stock-paired markets** — meme/launch tokens quoted against Coinbase tokenized equities (NVDA, TSLA, AAPL, …), plus a path to trade **any Base contract** through DEX aggregation when it isn’t a stock-paired launch.
 
 It’s built for:
 
@@ -32,7 +32,7 @@ Inspiration:
 
 - **FOMO / Axiom / Padre** — speed, tape, discover density
 - **Base brand & Stocks Maxxing** — always-on equities culture on Base
-- **o1 RWA market** — launches quoted in tokenized stocks
+- **Stock-pair RWA market** — launches quoted in tokenized stocks
 - Classic **basis trading** — trade rich vs cheap relative to the reference asset
 
 Basis is that desk: stock chips, basis meter, after-hours risk, profile PnL, and confirm-in-wallet execution.
@@ -43,7 +43,7 @@ Basis is that desk: stock chips, basis meter, after-hours risk, profile PnL, and
 
 | Pain | Reality today |
 |------|----------------|
-| Stock-paired launches are hard to scan | Data lives on o1; UX is launchpad-centric, not terminal-centric |
+| Stock-paired launches are hard to scan | Data lives on launchpads; UX is launchpad-centric, not terminal-centric |
 | “Basis” is invisible | Traders can’t see premium/discount vs the quote stock at a glance |
 | After-hours risk is ignored | Tokenized stocks trade 24/7; cash markets don’t |
 | Custom Base tokens need a different app | Leave the product for DexScreener / another aggregator |
@@ -55,10 +55,10 @@ Basis is that desk: stock chips, basis meter, after-hours risk, profile PnL, and
 
 One Base terminal that:
 
-1. **Lists** live o1 stock-paired launches (trending / new / watchlist)
+1. **Lists** live stock-paired launches (trending / new / watchlist)
 2. **Scores** each pair with a **basis meter** and after-hours context
 3. **Opens** a token desk (chart + trade rail)
-4. **Swaps** via o1 for stock-paired launches, or via **Kyber** (wallet confirm) for external Base tokens resolved through DexScreener
+4. **Swaps** via the stock-pair rail for launches, or via **Kyber** (wallet confirm) for external Base tokens resolved through DexScreener
 5. **Tracks** portfolio PnL, open positions, and activity (local journal + Basescan sync)
 
 ---
@@ -68,7 +68,7 @@ One Base terminal that:
 ```text
 Discover / search
        │
-       ├─ o1 RWA / search API  ──► stock-paired BasisPair rows
+       ├─ stock-pair RWA / search API  ──► stock-paired BasisPair rows
        │
        └─ DexScreener fallback ──► any Base CA → deepest pool
                 │
@@ -77,7 +77,7 @@ Discover / search
                 │
        ┌────────┴────────┐
        │                 │
-  o1 launch          external token
+  stock-paired launch          external token
   quote → prepare    Kyber quote → approve → send
   → wallet txs       → wallet txs
        │                 │
@@ -88,7 +88,7 @@ Discover / search
 
 - **Wallet:** Reown AppKit + wagmi/viem on Base (`8453`)
 - **Charts:** TradingView for equities where available; GMGN/DexScreener embeds for launches
-- **Degraded mode:** when o1 is rate-limited, cached pairs + DexScreener keep Discover usable
+- **Degraded mode:** when the pairs API is rate-limited, cached pairs + DexScreener keep Discover usable
 
 ### Sequence: Discover & search
 
@@ -98,17 +98,17 @@ sequenceDiagram
   actor Trader
   participant UI as Basis UI<br/>/discover
   participant API as Next.js API<br/>/api/pairs*
-  participant O1 as o1 Launchpad API
+  participant Launch as Stock-pair launch API
   participant DS as DexScreener
 
   Trader->>UI: Open Discover / paste CA / search
   UI->>API: GET /api/pairs or /api/pairs/search
-  API->>O1: List / search RWA launches
+  API->>Launch: List / search RWA launches
 
-  alt o1 OK
-    O1-->>API: Stock-paired launches
+  alt stock-pair OK
+    Launch-->>API: Stock-paired launches
     API-->>UI: BasisPair[] (+ basis meter inputs)
-  else o1 429 / unavailable
+  else stock-pair 429 / unavailable
     API->>API: Serve short-lived cache
     opt No local hit / external CA
       API->>DS: Resolve Base token / deepest pool
@@ -120,7 +120,7 @@ sequenceDiagram
   UI-->>Trader: Feed, filters, watchlist, open token desk
 ```
 
-### Sequence: Trade o1 stock-paired launch
+### Sequence: Trade stock-paired launch
 
 ```mermaid
 sequenceDiagram
@@ -128,19 +128,19 @@ sequenceDiagram
   actor Trader
   participant UI as Trade panel
   participant API as Next.js API
-  participant O1 as o1 swaps
+  participant Launch as stock-pair swaps
   participant Wallet as Wallet<br/>wagmi / Reown
   participant Base as Base chain
 
   Trader->>UI: Set side + size → Confirm
   UI->>API: POST /api/swaps/quote
-  API->>O1: Quote
-  O1-->>API: Quote (steps / amounts)
+  API->>Launch: Quote
+  Launch-->>API: Quote (steps / amounts)
   API-->>UI: SwapQuote
 
   UI->>API: POST /api/swaps/prepare
-  API->>O1: Prepare txs
-  O1-->>API: Unsigned steps
+  API->>Launch: Prepare txs
+  Launch-->>API: Unsigned steps
   API-->>UI: Prepared calls
 
   loop Each step (approve / swap / permit)
@@ -218,7 +218,7 @@ sequenceDiagram
 
 1. **Stock-pair degen / basis trader** — scans NVDA/TSLA-quoted launches all day  
 2. **Base power user** — wants one place for launch + random CA pastes  
-3. **Non-U.S. eligible trader** — already in Coinbase tokenized equities / o1  
+3. **Non-U.S. eligible trader** — already in Coinbase tokenized equities / stock-pair markets  
 4. **Terminal maximalist** — watchlist, tape, quick buy, profile book  
 
 ---
@@ -229,9 +229,9 @@ sequenceDiagram
 - **Basis meter** — rich vs cheap vs quote stock context  
 - **After-hours awareness** — session risk callouts when US cash market is closed  
 - **Token desk** — mark, mcap, liq, vol, chart, sticky trade panel  
-- **Wallet swaps** — o1 path for launches; Kyber + approve/confirm for external Base tokens  
+- **Wallet swaps** — stock-pair path for launches; Kyber + approve/confirm for external Base tokens  
 - **Profile** — portfolio value, realized/unrealized PnL, equity curve, open/closed/activity  
-- **Sync trades** — Basescan-assisted history when o1 wallet APIs aren’t keyed  
+- **Sync trades** — Basescan-assisted history when launch wallet APIs aren’t keyed  
 - **Brand chrome** — Basis **B** mark, Base blues, partner strip  
 
 ---
@@ -244,7 +244,7 @@ sequenceDiagram
 |--------------|---------|--------|
 | Base chain id | `8453` | C-chain EVM |
 | USDC (common DEX quote) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Used for many external pairs |
-| o1 launches / quote stocks | Per-token from o1 API | Stock quote CAs are Coinbase tokenized equities (e.g. NVDA-style `0xb200…`) |
+| stock-paired launches / quote stocks | Per-token from pairs API | Stock quote CAs are Coinbase tokenized equities (e.g. NVDA-style `0xb200…`) |
 | Kyber MetaAggregationRouterV2 | `0x6131B5fae19EA4f9D964eAc0408E4408b66337b5` | DEX swap executor on Base |
 
 Token contract addresses for individual launches are dynamic — paste any `0x` CA into Discover.
@@ -254,7 +254,7 @@ Token contract addresses for individual launches are dynamic — paste any `0x` 
 | Stream | Status | Notes |
 |--------|--------|--------|
 | **1% protocol fee → Basis Treasury** | Model / enabling | 100 bps on notional; `NEXT_PUBLIC_TREASURY_ADDRESS` |
-| Referral / partner links | Planned | o1 / terminal partners |
+| Referral / partner links | Planned | launch / terminal partners |
 | Terminal SaaS (pro alerts, API) | Planned | May discount the 1% for pro tiers |
 | Token / flywheel | Post-launch | See §§25–26 — fee rebates / utility |
 
@@ -265,7 +265,7 @@ Token contract addresses for individual launches are dynamic — paste any `0x` 
 | Partner | Role |
 |---------|------|
 | **Base** | Settlement network |
-| **o1 Exchange / Launchpad** | Stock-paired launch index + swap quote/prepare |
+| **Stock-pair launch venue** | Stock-paired launch index + swap quote/prepare |
 | **Coinbase** | Tokenized equity quote assets |
 | **Uniswap v4** | Underlying pool venue for many launches |
 | **DexScreener** | Fallback token discovery + charts |
@@ -283,8 +283,8 @@ Token contract addresses for individual launches are dynamic — paste any `0x` 
 | App | Next.js 16 (App Router), React 19, TypeScript |
 | Style | Tailwind CSS v4, Framer Motion |
 | Wallet | Reown AppKit, wagmi 2, viem |
-| Data | o1 Launchpad API, DexScreener API, Basescan API |
-| Swaps | o1 `/swaps/*`, Kyber aggregator `/routes` + `/route/build` |
+| Data | Stock-pair launch API, DexScreener API, Basescan API |
+| Swaps | stock-pair `/swaps/*`, Kyber aggregator `/routes` + `/route/build` |
 | Charts | lightweight-charts, TradingView embed, GMGN/DexScreener embed |
 | Deploy | Vercel |
 
@@ -299,7 +299,7 @@ src/
   app/                 # Routes: /, /discover, /token/[address], /profile + API
   components/          # Terminal UI, charts, trade panel, brand
   hooks/               # usePairs, useSwapTrade, useTradeHistory, useWatchlist
-  lib/                 # o1, DexScreener, Kyber, journal, logos, types
+  lib/                 # pairs, DexScreener, Kyber, journal, logos, types
   config/              # wagmi / AppKit adapter
 public/
   logos/               # Basis mark, stocks, partners
@@ -310,11 +310,11 @@ public/
 
 | Route | Purpose |
 |-------|---------|
-| `GET /api/pairs` | o1 RWA list (+ cache / fallback) |
-| `GET /api/pairs/search` | o1 search + local/DexScreener fallback |
+| `GET /api/pairs` | stock-pair RWA list (+ cache / fallback) |
+| `GET /api/pairs/search` | stock-pair search + local/DexScreener fallback |
 | `GET /api/pairs/[address]` | Single pair / token resolve |
-| `POST /api/swaps/quote` | o1 quote |
-| `POST /api/swaps/prepare` | o1 prepare |
+| `POST /api/swaps/quote` | stock-pair quote |
+| `POST /api/swaps/prepare` | stock-pair prepare |
 | `POST /api/swaps/dex/quote` | Kyber executable quote |
 | `GET /api/wallets/[address]/history` | Wallet fills sync |
 
@@ -326,7 +326,7 @@ sequenceDiagram
   actor Trader
   participant Edge as Vercel / Next.js
   participant Hooks as Client hooks<br/>usePairs / useSwapTrade
-  participant Lib as lib/*<br/>o1 · dexscreener · kyber
+  participant Lib as lib/*<br/>pairs · dexscreener · kyber
   participant Ext as External APIs
   participant Chain as Base 8453
 
@@ -334,7 +334,7 @@ sequenceDiagram
   Edge->>Hooks: Hydrate client UI
   Hooks->>Edge: Call App Router APIs
   Edge->>Lib: Server-side fetch / build
-  Lib->>Ext: o1 · DexScreener · Kyber · Basescan
+  Lib->>Ext: DexScreener · Kyber · Basescan
   Ext-->>Lib: JSON quotes / pairs / history
   Lib-->>Edge: Normalized DTOs
   Edge-->>Hooks: API responses
@@ -349,9 +349,9 @@ sequenceDiagram
 
 | Product | Overlap | Gap Basis fills |
 |---------|---------|-----------------|
-| o1 Launchpad UI | Source of stock-paired markets | Terminal UX, basis meter, after-hours, profile book |
+| Launchpad UI | Source of stock-paired markets | Terminal UX, basis meter, after-hours, profile book |
 | FOMO / Axiom / Padre | Terminal density | Stock-pair / basis-native framing on Base |
-| DexScreener | Any-token discovery | In-app wallet trade + o1 stock-pair context |
+| DexScreener | Any-token discovery | In-app wallet trade + stock-pair context |
 | GMGN | Charts / flow | Full Discover → trade → PnL loop |
 | Generic aggregators | Swaps | Stock chips, basis, launch meta |
 
@@ -359,22 +359,22 @@ sequenceDiagram
 
 ## 13. Go to market
 
-1. **Base + o1-native distribution** — traders already on stock-paired launches  
+1. **Base-native distribution** — traders already on stock-paired launches  
 2. **Terminal crowd** — FOMO/Axiom users who want a Base equity-pair desk  
 3. **Content** — basis trades, after-hours gaps, NVDA/TSLA pair tapes  
-4. **Partner surface** — logo strip + deep links (DexScreener, GMGN, o1)  
+4. **Partner surface** — logo strip + deep links (DexScreener, GMGN)  
 5. **Ship on Vercel** — fast iteration, preview URLs for community  
 
 ---
 
 ## 14. Business model
 
-**Primary take: 1% → Basis Treasury.** Every swap routed through Basis carries a **100 bps (1%)** protocol fee on notional. That 1% is sent on Base to the **Basis Treasury** (Safe / multisig via `NEXT_PUBLIC_TREASURY_ADDRESS`). The remaining **99%** hits the o1 or Kyber execution path. Venue / LP fees are unchanged and separate.
+**Primary take: 1% → Basis Treasury.** Every swap routed through Basis carries a **100 bps (1%)** protocol fee on notional. That 1% is sent on Base to the **Basis Treasury** (Safe / multisig via `NEXT_PUBLIC_TREASURY_ADDRESS`). The remaining **99%** hits the stock-pair or Kyber execution path. Venue / LP fees are unchanged and separate.
 
 ```mermaid
 flowchart LR
   N[Trade notional 100%] --> Split{Protocol split}
-  Split -->|99%| Exec[o1 / Kyber swap]
+  Split -->|99%| Exec[stock-pair / Kyber swap]
   Split -->|1%| Treas[Basis Treasury Base]
   Treas --> Ops[Ops · APIs · data]
   Treas --> Grow[Incentives · runway]
@@ -394,7 +394,7 @@ flowchart LR
 
 | Phase | Focus |
 |-------|--------|
-| **Now** | Discover, token desk, o1 + Kyber swaps, profile PnL, Vercel deploy |
+| **Now** | Discover, token desk, stock-pair + Kyber swaps, profile PnL, Vercel deploy |
 | **Next** | Wire 1% fee → Treasury on both rails, alerts, after-hours models, referrals |
 | **Later** | Pro tier, mobile polish, public API, indexed analytics |
 | **Post token** | Flywheel + token details (§§25–26) |
@@ -429,7 +429,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `NEXT_PUBLIC_PROJECT_ID` | Yes (wallet UI) | Reown AppKit project id |
-| `O1_API_KEY` | Recommended | Higher o1 rate limits for lists/quotes |
+| `O1_API_KEY` | Recommended | Higher pairs API rate limits for lists/quotes |
 | `BASESCAN_API_KEY` | Optional | Higher wallet history limits |
 | `NEXT_PUBLIC_TREASURY_ADDRESS` | For 1% fee | Basis Treasury (Safe) on Base |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Analytics | PostHog project API key |
@@ -450,9 +450,9 @@ npm run build
 
 Manual smoke:
 
-1. `/discover` loads pairs (or cache/fallback under o1 429)  
+1. `/discover` loads pairs (or cache/fallback under pairs API 429)  
 2. Paste a known Base CA (e.g. a DexScreener token) → results or token page  
-3. Connect wallet on Base → trade panel quotes (o1 or Kyber)  
+3. Connect wallet on Base → trade panel quotes (stock-pair or Kyber)  
 4. `/profile` shows journal / sync after a fill  
 
 Automated test suite is not the focus of v1; PRs that add Vitest/Playwright coverage are welcome.
@@ -468,7 +468,7 @@ Automated test suite is not the focus of v1; PRs that add Vitest/Playwright cove
 │   ├── app/                # pages + API routes
 │   ├── components/         # UI
 │   ├── hooks/              # client data / trade hooks
-│   ├── lib/                # o1, dex, kyber, journal, types
+│   ├── lib/                # pairs, dex, kyber, journal, types
 │   └── config/             # AppKit / wagmi
 ├── .env.example
 ├── LICENSE                 # MIT
@@ -482,7 +482,7 @@ Automated test suite is not the focus of v1; PRs that add Vitest/Playwright cove
 
 - **Never commit** `.env.local` or API keys  
 - Swaps require **explicit wallet confirmation** (approve + send)  
-- o1 keyless quotas are easy to exhaust — use `O1_API_KEY` in production  
+- pairs API keyless quotas are easy to exhaust — configure a pairs API key in production  
 - DEX routes go through Kyber calldata; review spender/router in wallet  
 - This software is provided as-is; you are responsible for eligibility, compliance, and risk  
 - Not an offer of securities; not financial advice  

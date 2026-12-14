@@ -17,7 +17,7 @@ flowchart LR
     UI[Pages + hooks]
     API[App Router APIs]
   end
-  O1[o1 Launchpad]
+  Launch[stock-pair launch venue]
   DS[DexScreener]
   Kyber[KyberSwap]
   Wallet[Reown / wagmi]
@@ -27,13 +27,13 @@ flowchart LR
 
   Trader --> UI
   UI --> API
-  API --> O1
+  API --> Launch
   API --> DS
   API --> Kyber
   API --> Scan
   UI --> Wallet
   Wallet --> Chain
-  O1 -.-> Stocks
+  Launch -.-> Stocks
   Chain -.-> Stocks
 ```
 
@@ -44,18 +44,18 @@ flowchart LR
 ```mermaid
 flowchart TD
   A[Home / Discover] --> B{Query type}
-  B -->|Stock-paired / search| C[o1 RWA API]
+  B -->|Stock-paired / search| C[stock-pair RWA API]
   B -->|Paste unknown CA| D[DexScreener deepest pool]
   C --> E[BasisPair row + basis meter]
   D --> E
   E --> F[Token desk /token/address]
   F --> G{Execution path}
-  G -->|source = o1| H[o1 quote → prepare → wallet steps]
+  G -->|source = stock-pair| H[stock-pair quote → prepare → wallet steps]
   G -->|source = dexscreener| I[Kyber route → approve → swap]
   H --> J[Local trade journal]
   I --> J
   J --> K[Profile book + equity curve]
-  K -->|Sync trades| L[Basescan / o1 activity merge]
+  K -->|Sync trades| L[Basescan / stock-pair activity merge]
   L --> K
 ```
 
@@ -77,12 +77,12 @@ flowchart TB
     PairsAPI["/api/pairs*"]
     SwapsAPI["/api/swaps/*"]
     HistAPI["/api/wallets/.../history"]
-    Lib["lib/<br/>o1 · dexscreener · kyber · wallet-history"]
-    Disk[".cache/o1-pairs.json"]
+    Lib["lib/<br/>stock-pair · dexscreener · kyber · wallet-history"]
+    Disk[".cache/stock-pair-pairs.json"]
   end
 
   subgraph External["External"]
-    O1[o1 API]
+    Launch[pairs API]
     DS[DexScreener]
     Kyber[Kyber]
     Scan[Basescan]
@@ -100,7 +100,7 @@ flowchart TB
   PairsAPI --> Lib
   SwapsAPI --> Lib
   HistAPI --> Lib
-  Lib --> O1
+  Lib --> Launch
   Lib --> DS
   Lib --> Kyber
   Lib --> Scan
@@ -114,7 +114,7 @@ src/
   app/           # Routes + API
   components/    # Terminal UI, brand, charts
   hooks/         # Client data / trade / watchlist
-  lib/           # o1, DexScreener, Kyber, journal, types
+  lib/           # stock-pair, DexScreener, Kyber, journal, types
   config/        # wagmi / AppKit
 public/
   logos/ · brand/ · docs/
@@ -139,25 +139,25 @@ flowchart LR
     F["POST /api/swaps/prepare"]
     G["POST /api/swaps/dex/quote"]
   end
-  A --> O1[(o1)]
-  B --> O1
+  A --> Launch[(stock-pair)]
+  B --> Launch
   B --> DS[(DexScreener)]
-  C --> O1
+  C --> Launch
   C --> DS
-  D --> O1
+  D --> Launch
   D --> Scan[(Basescan)]
-  E --> O1
-  F --> O1
+  E --> Launch
+  F --> Launch
   G --> Kyber[(Kyber)]
 ```
 
 | Route | Purpose |
 |-------|---------|
-| `GET /api/pairs` | o1 RWA list (+ cache / fallback) |
+| `GET /api/pairs` | stock-pair RWA list (+ cache / fallback) |
 | `GET /api/pairs/search` | Search + DexScreener fallback |
 | `GET /api/pairs/[address]` | Single token resolve |
-| `POST /api/swaps/quote` | o1 quote |
-| `POST /api/swaps/prepare` | o1 prepare unsigned steps |
+| `POST /api/swaps/quote` | stock-pair quote |
+| `POST /api/swaps/prepare` | stock-pair prepare unsigned steps |
 | `POST /api/swaps/dex/quote` | Kyber executable quote |
 | `GET /api/wallets/[address]/history` | Transfer / fill sync |
 
@@ -171,19 +171,19 @@ sequenceDiagram
   actor Trader
   participant UI as Basis UI /discover
   participant API as Next.js /api/pairs*
-  participant O1 as o1 Launchpad API
+  participant Launch as Stock-pair launch API
   participant Cache as Disk cache
   participant DS as DexScreener
 
   Trader->>UI: Open Discover / paste CA / search
   UI->>API: GET /api/pairs or /search
-  API->>O1: List / search RWA launches
+  API->>Launch: List / search RWA launches
 
-  alt o1 OK
-    O1-->>API: Stock-paired launches
+  alt stock-pair OK
+    Launch-->>API: Stock-paired launches
     API->>Cache: Refresh short-lived snapshot
     API-->>UI: BasisPair[] + basis inputs
-  else o1 429 / unavailable
+  else stock-pair 429 / unavailable
     API->>Cache: Read last good pairs
     opt No hit / external CA
       API->>DS: Resolve Base token / deepest pool
@@ -197,7 +197,7 @@ sequenceDiagram
 
 ---
 
-## 6. Sequence: Trade o1 stock-paired launch
+## 6. Sequence: Trade stock-paired launch
 
 ```mermaid
 sequenceDiagram
@@ -205,19 +205,19 @@ sequenceDiagram
   actor Trader
   participant UI as Trade panel
   participant API as Next.js API
-  participant O1 as o1 swaps
+  participant Launch as stock-pair swaps
   participant Wallet as Wallet wagmi/Reown
   participant Base as Base chain
 
   Trader->>UI: Side + size → Confirm
   UI->>API: POST /api/swaps/quote
-  API->>O1: Quote
-  O1-->>API: Quote steps / amounts
+  API->>Launch: Quote
+  Launch-->>API: Quote steps / amounts
   API-->>UI: SwapQuote
 
   UI->>API: POST /api/swaps/prepare
-  API->>O1: Prepare txs
-  O1-->>API: Unsigned steps
+  API->>Launch: Prepare txs
+  Launch-->>API: Unsigned steps
   API-->>UI: Prepared calls
 
   loop Each step (approve / swap / permit)
@@ -303,7 +303,7 @@ sequenceDiagram
   actor Trader
   participant Edge as Vercel / Next.js
   participant Hooks as Client hooks
-  participant Lib as lib o1 · dex · kyber
+  participant Lib as lib  dex · kyber
   participant Ext as External APIs
   participant Chain as Base 8453
 
@@ -311,7 +311,7 @@ sequenceDiagram
   Edge->>Hooks: Hydrate client UI
   Hooks->>Edge: Call App Router APIs
   Edge->>Lib: Server fetch / build
-  Lib->>Ext: o1 · DexScreener · Kyber · Basescan
+  Lib->>Ext: DexScreener · Kyber · Basescan
   Ext-->>Lib: JSON quotes / pairs / history
   Lib-->>Edge: Normalized DTOs
   Edge-->>Hooks: API responses
@@ -327,7 +327,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   Start[Token desk open] --> Src{pair.source}
-  Src -->|o1| O1Q[POST /api/swaps/quote]
+  Src -->|stock-pair| O1Q[POST /api/swaps/quote]
   O1Q --> O1P[POST /api/swaps/prepare]
   O1P --> W1[Wallet confirms each step]
   Src -->|dexscreener / external| KQ[POST /api/swaps/dex/quote]
@@ -376,7 +376,7 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-  Req[GET /api/pairs] --> Call[Fetch o1 RWA list]
+  Req[GET /api/pairs] --> Call[Fetch stock-pair RWA list]
   Call -->|200| Ok[Normalize BasisPair[]]
   Ok --> Write[Write disk cache]
   Write --> Res[Return live rows]
@@ -438,7 +438,7 @@ flowchart LR
   GH -->|Vercel deploy| Edge[Vercel Edge / Node]
   Edge --> App[Next.js App Router]
   User[Trader] -->|HTTPS| App
-  App -->|server fetch| Ext[o1 · DexScreener · Kyber · Basescan]
+  App -->|server fetch| Ext[DexScreener · Kyber · Basescan]
   User -->|wallet RPC| Base[Base 8453]
 ```
 
@@ -447,8 +447,8 @@ flowchart LR
 | App | Next.js 16, React 19, TypeScript |
 | Style | Tailwind CSS v4, Framer Motion |
 | Wallet | Reown AppKit, wagmi 2, viem · Base `8453` |
-| Data | o1, DexScreener, Basescan |
-| Swaps | o1 `/swaps/*`, Kyber aggregator |
+| Data | stock-pair, DexScreener, Basescan |
+| Swaps | stock-pair `/swaps/*`, Kyber aggregator |
 | Charts | TradingView, GMGN / DexScreener, lightweight-charts |
 | Host | Vercel |
 
@@ -461,11 +461,11 @@ flowchart TD
   Trade[Trader confirms swap] --> Notional[Notional 100%]
   Notional --> Split{BASIS_PROTOCOL_FEE_BPS = 100}
   Split -->|99%| Rail{Execution rail}
-  Rail -->|o1| O1[o1 quote / prepare steps]
+  Rail -->|stock-pair| Launch[stock-pair quote / prepare steps]
   Rail -->|Kyber| K[Kyber route + build]
   Split -->|1%| Treas[Basis Treasury Base]
   Treas --> Policy[Ops · API · data · incentives]
-  O1 --> Done[Fill + journal]
+  Launch --> Done[Fill + journal]
   K --> Done
 ```
 
@@ -488,13 +488,13 @@ flowchart TB
     Confirm[Explicit approve / send]
   end
   subgraph App["Basis frontend + BFF"]
-    Env[Server env: O1_API_KEY · BASESCAN_API_KEY]
+    Env[Server env: pairs API key · BASESCAN_API_KEY]
     Pub[NEXT_PUBLIC_PROJECT_ID]
     NoCustody[No custody · no server-side signing]
   end
   subgraph Chain["Base"]
     ERC20[Token contracts]
-    Routers[o1 steps / Kyber router]
+    Routers[stock-pair steps / Kyber router]
   end
 
   Keys --> Confirm

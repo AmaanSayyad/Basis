@@ -40,7 +40,7 @@ function rawToAmount(raw: string, decimals: number): number {
   }
 }
 
-/** Pull o1 launchpad trades for a wallet (needs O1_API_KEY). */
+/** Pull launch-venue trades for a wallet (needs O1_API_KEY). */
 export async function fetchO1WalletTrades(
   wallet: string,
 ): Promise<TradeRecord[]> {
@@ -98,7 +98,7 @@ export async function fetchO1WalletTrades(
   return rows;
 }
 
-/** Server-side: o1 activity only (Basescan is fetched in the browser). */
+/** Server-side: launch-venue activity only (Basescan is fetched in the browser). */
 export async function fetchWalletTradeHistory(
   wallet: string,
 ): Promise<TradeRecord[]> {
