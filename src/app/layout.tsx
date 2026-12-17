@@ -31,22 +31,54 @@ const doto = Doto({
   weight: ["400", "500", "700"],
 });
 
+const SITE_URL = "https://basisbrown.xyz";
+/** Canonical share / link-preview image (Discord, X, Telegram, iMessage, …). */
+const SHARE_IMAGE = {
+  url: "/logos/basis-icon-512.png",
+  width: 512,
+  height: 512,
+  alt: "Basis",
+  type: "image/png",
+} as const;
+
 export const metadata: Metadata = {
-  title: "Basis",
+  title: {
+    default: "Basis",
+    template: "%s · Basis",
+  },
   description:
     "Trade stock-paired launches on Base and Solana mainnet via Jupiter. Basis meter, after-hours risk, and wallet-native swaps.",
-  metadataBase: new URL("https://basisbrown.xyz"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Basis",
+  authors: [{ name: "Basis", url: SITE_URL }],
+  creator: "Basis",
+  publisher: "Basis",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
-    icon: [{ url: "/logos/basis.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/logos/basis-logo.png" }],
+    icon: [
+      { url: "/logos/basis.svg", type: "image/svg+xml" },
+      { url: "/logos/basis-icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/logos/basis-icon-512.png", sizes: "512x512" }],
   },
   openGraph: {
     title: "Basis",
     description:
-      "Where stock pairs get a trading desk on Base. Discover, chart, and trade from your wallet.",
+      "Where stock pairs get a trading desk. Discover, chart, and trade from your wallet on Base and Solana.",
     type: "website",
-    url: "https://basisbrown.xyz",
-    images: [{ url: "/logos/basis-logo.png" }],
+    url: SITE_URL,
+    siteName: "Basis",
+    locale: "en_US",
+    images: [SHARE_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    title: "Basis",
+    description:
+      "Where stock pairs get a trading desk. Discover, chart, and trade from your wallet on Base and Solana.",
+    images: [SHARE_IMAGE.url],
   },
   other: {
     "github:repo": "https://github.com/AmaanSayyad/Basis",

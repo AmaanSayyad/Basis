@@ -13,7 +13,7 @@ const metadata = {
   name: "basis",
   description: "Stock-pair terminal on Base · Solana Jupiter desk",
   url: "https://basisbrown.xyz",
-  icons: ["https://basisbrown.xyz/logos/basis.svg"],
+  icons: ["https://basisbrown.xyz/logos/basis-icon-512.png"],
 };
 
 createAppKit({
