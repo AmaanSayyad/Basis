@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -826,6 +827,25 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--base-blue-ui)] py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
               >
+                {solanaPair ? (
+                  <Image
+                    src="/logos/solscan.png"
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="h-4 w-4 rounded-sm object-contain"
+                    unoptimized
+                  />
+                ) : (
+                  <Image
+                    src="/logos/base-square.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="h-4 w-4 rounded-sm object-contain"
+                    unoptimized
+                  />
+                )}
                 {solanaPair ? "Solscan" : "Basescan"}
                 <ArrowUpRight size={13} />
               </a>

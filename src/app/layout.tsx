@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   title: "Basis",
   description:
     "Trade stock-paired launches on Base and Solana mainnet via Jupiter. Basis meter, after-hours risk, and wallet-native swaps.",
-  metadataBase: new URL("https://basis-brown.vercel.app"),
+  metadataBase: new URL("https://basisbrown.xyz"),
   icons: {
     icon: [{ url: "/logos/basis.svg", type: "image/svg+xml" }],
     apple: [{ url: "/logos/basis-logo.png" }],
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     description:
       "Where stock pairs get a trading desk on Base. Discover, chart, and trade from your wallet.",
     type: "website",
-    url: "https://basis-brown.vercel.app",
+    url: "https://basisbrown.xyz",
     images: [{ url: "/logos/basis-logo.png" }],
   },
   other: {

@@ -12,8 +12,8 @@ import { GuideProvider } from "@/components/guide-tour";
 const metadata = {
   name: "basis",
   description: "Stock-pair terminal on Base · Solana Jupiter desk",
-  url: "https://basis-brown.vercel.app",
-  icons: ["https://basis-brown.vercel.app/logos/basis.svg"],
+  url: "https://basisbrown.xyz",
+  icons: ["https://basisbrown.xyz/logos/basis.svg"],
 };
 
 createAppKit({

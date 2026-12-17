@@ -2,7 +2,7 @@
 
 Stock-pair trading terminal on Base — system context, component map, data & trade flows.
 
-**Live:** [basis-brown.vercel.app](https://basis-brown.vercel.app) · **Repo:** [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)
+**Live:** [basisbrown.xyz](https://basisbrown.xyz) · **Repo:** [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)
 
 Related: [Litepaper](./litepaper.md) · [Pitch deck](./pitch-deck.html) · [README](../README.md) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)
 

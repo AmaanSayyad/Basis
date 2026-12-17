@@ -11,7 +11,7 @@ export const TELEGRAM_URL = "https://t.me/basisbrown" as const;
 export const DISCORD_URL = "https://discord.gg/wSquD4PXVR" as const;
 
 /** Live app. */
-export const APP_URL = "https://basis-brown.vercel.app" as const;
+export const APP_URL = "https://basisbrown.xyz" as const;
 
 /** DexScreener Base. */
 export const DEXSCREENER_BASE_URL = "https://dexscreener.com/base" as const;

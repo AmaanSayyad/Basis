@@ -4,7 +4,7 @@
 
 Discover, chart, and trade stock-paired launches (and any Base token) from one desk — FOMO-style flow with a basis meter, after-hours awareness, and wallet-native swaps.
 
-> Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis) · X: [@Basisbrown](https://x.com/Basisbrown) · TG: [t.me/basisbrown](https://t.me/basisbrown)
+> Live: [basisbrown.xyz](https://basisbrown.xyz) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis) · X: [@Basisbrown](https://x.com/Basisbrown) · TG: [t.me/basisbrown](https://t.me/basisbrown)
 
 **Docs:** [Litepaper](./docs/litepaper.md) · [Architecture](./docs/architecture.md) (Mermaid diagrams) · [Pitch deck](./docs/pitch-deck.html) (open HTML in a browser; ←/→ to present)
 
@@ -437,7 +437,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `NEXT_PUBLIC_DUNE_DASHBOARD_URL` | Analytics | Public Dune dashboard → `/analytics` embed |
 | `DUNE_API_KEY` | Optional | Server-side Dune SQL API |
 
-**Analytics:** Vercel Web Analytics + Speed Insights ship in the root layout (`@vercel/analytics`, `@vercel/speed-insights`). Enable **Analytics** and **Speed Insights** on the Vercel project. PostHog pageviews + `trade_success` / `trade_fail` events. Dune embed at [`/analytics`](https://basis-brown.vercel.app/analytics).
+**Analytics:** Vercel Web Analytics + Speed Insights ship in the root layout (`@vercel/analytics`, `@vercel/speed-insights`). Enable **Analytics** and **Speed Insights** on the Vercel project. PostHog pageviews + `trade_success` / `trade_fail` events. Dune embed at [`/analytics`](https://basisbrown.xyz/analytics).
 
 ---
 

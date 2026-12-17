@@ -277,12 +277,12 @@ Building in public. Nothing hidden.
 
 ## Read everything
 
-**Product** → https://basis-brown.vercel.app  
-**Discover** → https://basis-brown.vercel.app/discover  
-**Litepaper PDF** → https://basis-brown.vercel.app/docs/litepaper.pdf  
-**Litepaper MD** → https://basis-brown.vercel.app/docs/litepaper.md  
-**Architecture** → https://basis-brown.vercel.app/docs/architecture.md  
-**Pitch deck** → https://basis-brown.vercel.app/docs/pitch-deck.html  
+**Product** → https://basisbrown.xyz  
+**Discover** → https://basisbrown.xyz/discover  
+**Litepaper PDF** → https://basisbrown.xyz/docs/litepaper.pdf  
+**Litepaper MD** → https://basisbrown.xyz/docs/litepaper.md  
+**Architecture** → https://basisbrown.xyz/docs/architecture.md  
+**Pitch deck** → https://basisbrown.xyz/docs/pitch-deck.html  
 **GitHub** → https://github.com/AmaanSayyad/Basis  
 
 **X** → https://x.com/Basisbrown  

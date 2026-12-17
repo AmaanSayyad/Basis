@@ -4,7 +4,7 @@
 
 Version 0.1 · December 2026  
 **PDF (research paper):** [litepaper.pdf](./litepaper.pdf) · [HTML print layout](./litepaper-paper.html)  
-Live: [basis-brown.vercel.app](https://basis-brown.vercel.app) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)
+Live: [basisbrown.xyz](https://basisbrown.xyz) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)
 
 ---
 
@@ -272,7 +272,7 @@ This document is for informational purposes only. Nothing herein is an offer to 
 
 ### Contact
 
-Product: [basis-brown.vercel.app](https://basis-brown.vercel.app)  
+Product: [basisbrown.xyz](https://basisbrown.xyz)  
 X: [@Basisbrown](https://x.com/Basisbrown)  
 Telegram: [t.me/basisbrown](https://t.me/basisbrown)  
 Source: [github.com/AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)

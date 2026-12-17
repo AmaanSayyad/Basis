@@ -110,15 +110,18 @@ export default function HomePage() {
               <ArrowUpRight size={18} />
             </Link>
           </motion.div>
+        </div>
 
+        {/* Logo strip stays in the first viewport; PH review sits above it, bottom-right */}
+        <div className="relative z-10 mt-auto w-full">
           <motion.a
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.28 }}
             href="https://www.producthunt.com/products/basis-7/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-basis-7"
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-flex justify-center sm:mt-6"
+            className="absolute right-3 bottom-full z-20 mb-3 inline-flex sm:right-5 sm:mb-4"
             aria-label="Leave a review for Basis on Product Hunt"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -127,13 +130,9 @@ export default function HomePage() {
               alt="Basis - Stock-pair trading terminal on Base | Product Hunt"
               width={250}
               height={54}
-              className="h-[54px] w-[250px]"
+              className="h-[54px] w-[250px] max-w-[min(250px,calc(100vw-1.5rem))] shadow-lg"
             />
           </motion.a>
-        </div>
-
-        {/* Logo strip stays in the first viewport */}
-        <div className="relative z-10 mt-auto w-full">
           <PartnerStrip />
         </div>
       </section>
