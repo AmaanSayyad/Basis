@@ -5,9 +5,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Human-readable USD — never scientific notation. */
+/** Human-readable USD - never scientific notation. */
 export function formatUsd(value: number, digits = 2): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "-";
   if (value === 0) return "$0.00";
 
   const sign = value < 0 ? "-" : "";
@@ -33,7 +33,7 @@ export function formatUsd(value: number, digits = 2): string {
     return `${sign}$${trimTrailingZeros(abs.toFixed(6))}`;
   }
 
-  // Tiny marks e.g. $0.0000389 — enough decimals for ~4 significant digits
+  // Tiny marks e.g. $0.0000389 - enough decimals for ~4 significant digits
   const leadingZeros = Math.floor(-Math.log10(abs));
   const decimals = Math.min(12, leadingZeros + 3);
   return `${sign}$${trimTrailingZeros(abs.toFixed(decimals))}`;
@@ -44,9 +44,9 @@ function trimTrailingZeros(s: string): string {
   return s.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
 }
 
-/** Token / share amounts — readable, no scientific notation. */
+/** Token / share amounts - readable, no scientific notation. */
 export function formatAmount(value: number, maxFrac = 6): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "-";
   if (value === 0) return "0";
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
@@ -64,14 +64,14 @@ export function formatAmount(value: number, maxFrac = 6): string {
 }
 
 export function formatCompact(value: number): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "-";
   if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
   if (Math.abs(value) >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
   return value.toFixed(0);
 }
 
 export function formatPct(value: number, digits = 1): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "-";
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(digits)}%`;
 }

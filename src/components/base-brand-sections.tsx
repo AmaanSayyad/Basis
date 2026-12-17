@@ -12,7 +12,7 @@ import {
   VisualWalletSettle,
 } from "@/components/home-visuals";
 
-/** Brand blocks — product visuals (not Base.org marketing screenshots). */
+/** Brand blocks - product visuals (not Base.org marketing screenshots). */
 export function BaseBrandSections() {
   return (
     <div className="space-y-5 px-4 pb-6 sm:space-y-6 sm:px-6">
@@ -27,7 +27,7 @@ export function BaseBrandSections() {
               How stock pairs trade around the clock.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--fog)]">
-              Cash markets sleep. Stock-paired launches on Base don&apos;t —
+              Cash markets sleep. Stock-paired launches on Base don&apos;t -
               Basis surfaces after-hours risk so overnight prints don&apos;t
               fake you out.
             </p>
@@ -55,7 +55,7 @@ export function BaseBrandSections() {
             {
               n: "01",
               title: "Discover stock pairs",
-              body: "RWA launches quoted in tokenized equities — not the full meme firehose.",
+              body: "RWA launches quoted in tokenized equities - not the full meme firehose.",
               href: "/discover",
               media: "quote" as const,
             },
@@ -118,7 +118,7 @@ export function BaseBrandSections() {
         </div>
       </section>
 
-      {/* Case-study style partner cards — logos first */}
+      {/* Case-study style partner cards - logos first */}
       <section className="mx-auto max-w-6xl">
         <h2 className="mb-4 text-2xl font-bold tracking-tight">
           Stack we trade against.
@@ -224,7 +224,7 @@ export function BaseBlueCta() {
           Start building on Base.
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
-          Fast, liquid, always on — stock-pair markets for traders who live in
+          Fast, liquid, always on - stock-pair markets for traders who live in
           the basis.
         </p>
         <Link href="/discover" className="btn-white mt-6 inline-flex text-sm">

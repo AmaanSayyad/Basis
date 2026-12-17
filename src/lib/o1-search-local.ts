@@ -25,7 +25,7 @@ export function normalizeContractQuery(raw: string): {
     return { exact: a, candidates: [a], invalidLength: false };
   }
 
-  // Overlong paste (extra zero in Coinbase-style padding) — try dropping zeros.
+  // Overlong paste (extra zero in Coinbase-style padding) - try dropping zeros.
   if (hex.length > 40 && hex.length <= 44) {
     const excess = hex.length - 40;
     const out = new Set<string>();

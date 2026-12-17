@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** Canonical Basis “B” mark — use for brand chrome (not network/partner logos). */
+/** Canonical Basis “B” mark - use for brand chrome (not network/partner logos). */
 export function BasisLogo({
   size = 24,
   className,

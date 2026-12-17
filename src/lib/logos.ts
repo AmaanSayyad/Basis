@@ -1,5 +1,5 @@
 /**
- * Real brand logos — curated local marks + Google favicon fallback.
+ * Real brand logos - curated local marks + Google favicon fallback.
  * Stocks: local SVG/PNG when present, else Google.
  * Tokens: curated marks, else feed imageUrl.
  */
@@ -57,7 +57,7 @@ export function googleLogoUrl(domain: string, size = 128): string {
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=${size}`;
 }
 
-/** Quote assets (ETH/USDC/…) — not equities; used as pair avatar badge. */
+/** Quote assets (ETH/USDC/…) - not equities; used as pair avatar badge. */
 const QUOTE_LOGO: Record<string, string> = {
   ETH: "/logos/quotes/ETH.png",
   WETH: "/logos/quotes/WETH.png",

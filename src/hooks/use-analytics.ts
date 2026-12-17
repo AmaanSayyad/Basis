@@ -13,7 +13,7 @@ export function useAnalytics() {
     try {
       track(event, properties);
     } catch {
-      /* ignore — Analytics may be off locally */
+      /* ignore - Analytics may be off locally */
     }
     try {
       if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {

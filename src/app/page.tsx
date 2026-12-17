@@ -83,7 +83,7 @@ export default function HomePage() {
             className="mt-4 max-w-2xl px-1 text-sm leading-relaxed text-[var(--fog)] sm:mt-5 sm:text-base"
           >
             Scan stock-paired launches quoted in Coinbase tokenized equities. See
-            premium vs equity, after-hours risk, and flow — then trade from your
+            premium vs equity, after-hours risk, and flow - then trade from your
             wallet.
           </motion.p>
 
@@ -224,7 +224,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Feature cards — photo-backed product previews */}
+      {/* Feature cards - photo-backed product previews */}
       <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-8 sm:px-6 sm:pb-10 md:grid-cols-3">
         {[
           {
@@ -238,7 +238,7 @@ export default function HomePage() {
             guide: "flow",
             icon: <Radio className="text-[var(--bid)]" />,
             title: "Live stock flow",
-            body: "Discover only RWA / stock-paired markets — not the entire meme firehose.",
+            body: "Discover only RWA / stock-paired markets - not the entire meme firehose.",
             visual: <VisualLiveFlow pairs={preview} />,
           },
           {
@@ -285,7 +285,7 @@ export default function HomePage() {
                 Financial infrastructure for stock-pair traders.
               </h2>
               <p className="mt-3 text-sm text-[var(--fog)]">
-                Basis runs on Base — connect a wallet, scan stock-paired markets,
+                Basis runs on Base - connect a wallet, scan stock-paired markets,
                 and trade against tokenized equities.
               </p>
             </div>

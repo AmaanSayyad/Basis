@@ -32,7 +32,7 @@ export function usePairs(opts?: { stock?: string; sort?: string }) {
         fetchedAt: json.fetchedAt ?? new Date().toISOString(),
       };
     },
-    // Keep o1 keyless quota for swaps — lists are cheap but add up
+    // Keep o1 keyless quota for swaps - lists are cheap but add up
     staleTime: 90_000,
     refetchInterval: 120_000,
     refetchOnWindowFocus: false,

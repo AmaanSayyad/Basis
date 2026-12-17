@@ -6,7 +6,7 @@ import { stockLogoUrl } from "@/lib/logos";
 import { cn, formatUsd } from "@/lib/utils";
 import { PairAvatar } from "./pair-avatar";
 
-/** Arc gauge + stock chip — richer than a flat bar. */
+/** Arc gauge + stock chip - richer than a flat bar. */
 export function VisualBasisMeter() {
   return (
     <div className="relative flex h-full items-end justify-center overflow-hidden bg-black p-3">
@@ -249,7 +249,7 @@ export function VisualAfterHours() {
   );
 }
 
-/** Quote-asset filter mosaic — Build card 01 (not hero/lines). */
+/** Quote-asset filter mosaic - Build card 01 (not hero/lines). */
 export function VisualQuoteFilter() {
   const chips = [
     { t: "NVDA", pairs: 42, hot: true },
@@ -336,7 +336,7 @@ export function VisualQuoteFilter() {
   );
 }
 
-/** Wallet swap pipeline — Build card 02 (not live flow rows). */
+/** Wallet swap pipeline - Build card 02 (not live flow rows). */
 export function VisualWalletSettle() {
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-[#07070c] p-2.5">
@@ -440,7 +440,7 @@ export function VisualWalletSettle() {
   );
 }
 
-/** Profile book / day PnL — Build card 03 (not discover list). */
+/** Profile book / day PnL - Build card 03 (not discover list). */
 export function VisualProfileBook() {
   const spark = [18, 26, 22, 34, 30, 42, 36, 48, 40, 58, 52, 64, 56, 70];
   return (

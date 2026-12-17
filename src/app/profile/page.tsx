@@ -221,7 +221,7 @@ export default function ProfilePage() {
                           label: "Win rate",
                           value:
                             stats.winRate == null
-                              ? "—"
+                              ? "-"
                               : `${stats.winRate.toFixed(0)}%`,
                         },
                         {
@@ -400,7 +400,7 @@ export default function ProfilePage() {
                           value={
                             stats.tradeCount
                               ? formatUsd(stats.volume / stats.tradeCount)
-                              : "—"
+                              : "-"
                           }
                         />
                         <Row
@@ -720,7 +720,7 @@ function WinRing({ value }: { value: number | null }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="mono text-lg font-bold text-white">
-          {value == null ? "—" : `${pct.toFixed(0)}%`}
+          {value == null ? "-" : `${pct.toFixed(0)}%`}
         </span>
       </div>
     </div>

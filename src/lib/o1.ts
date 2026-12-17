@@ -176,7 +176,7 @@ export async function fetchO1StockPairs(opts?: {
     return { pairs: disk.pairs, nextCursor: disk.nextCursor };
   }
 
-  // Last resort — keep Discover usable while o1 quota recovers
+  // Last resort - keep Discover usable while o1 quota recovers
   if (FALLBACK_PAIRS.length) {
     return { pairs: FALLBACK_PAIRS };
   }
@@ -244,7 +244,7 @@ export async function searchO1TokensDetailed(
     return { pairs: remote.slice(0, limit), degraded };
   }
 
-  // Rate-limit / empty remote — search disk cache + fallback only (no more o1 calls)
+  // Rate-limit / empty remote - search disk cache + fallback only (no more o1 calls)
   const localPool = await loadSearchablePairs();
   // Also include in-memory pairs TTL cache if present
   for (const entry of pairsCache.values()) {
@@ -268,7 +268,7 @@ export async function searchO1TokensDetailed(
     };
   }
 
-  // Any Base token (DexScreener) when o1 + cache miss — unlocks custom CAs
+  // Any Base token (DexScreener) when o1 + cache miss - unlocks custom CAs
   const dsQuery = exact ?? candidates[0] ?? query;
   const external = await searchDexScreener(dsQuery, limit);
   return {

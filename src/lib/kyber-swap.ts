@@ -1,4 +1,4 @@
-/** KyberSwap aggregator on Base — quote + build calldata for wallet swaps. */
+/** KyberSwap aggregator on Base - quote + build calldata for wallet swaps. */
 
 const KYBER = "https://aggregator-api.kyberswap.com/base/api/v1";
 const CLIENT = "basis-app";

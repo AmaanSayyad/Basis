@@ -4,10 +4,10 @@ export const BASE_CHAIN_ID = 8453 as const;
 /** Default Discover pair page size (upstream max is 25). */
 export const DEFAULT_PAIRS_LIMIT = 25 as const;
 
-/** USDC on Base — common quote for external DexScreener pairs. */
+/** USDC on Base - common quote for external DexScreener pairs. */
 export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as const;
 
-/** Native ETH — settlement zero address for ETH→stock→token buys. */
+/** Native ETH - settlement zero address for ETH→stock→token buys. */
 export const NATIVE_ETH_ADDRESS =
   "0x0000000000000000000000000000000000000000" as const;
 
@@ -34,7 +34,7 @@ export function isNativeEthAddress(address: string): boolean {
 
 /**
  * Basis protocol fee on executed notional (basis points).
- * 100 bps = 1% — routes to the Basis Treasury on Base.
+ * 100 bps = 1% - routes to the Basis Treasury on Base.
  */
 export const BASIS_PROTOCOL_FEE_BPS = 100 as const;
 

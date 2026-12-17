@@ -80,7 +80,7 @@ svg {
   height: auto;
 }
 
-/* Don't force height:auto on video — breaks object-cover heroes */
+/* Don't force height:auto on video - breaks object-cover heroes */
 video {
   max-width: 100%;
 }
@@ -307,7 +307,7 @@ input {
   transform: skewX(12deg);
 }
 
-/* Brand mark — Basis “B” (replaces old Base blue square + white dot) */
+/* Brand mark - Basis “B” (replaces old Base blue square + white dot) */
 .base-square {
   display: inline-block;
   width: 1.15em;
@@ -329,7 +329,7 @@ input {
   align-items: center;
 }
 
-/* Table mini charts — hard-clip TV iframe (transforms ignore overflow alone) */
+/* Table mini charts - hard-clip TV iframe (transforms ignore overflow alone) */
 .tv-mini {
   isolation: isolate;
   transform: translateZ(0);

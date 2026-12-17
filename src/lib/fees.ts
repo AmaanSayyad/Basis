@@ -3,7 +3,7 @@ import { BASIS_PROTOCOL_FEE_BPS, BASIS_TREASURY_ADDRESS } from "./constants";
 /** Protocol take on notional (basis points). 100 = 1%. */
 export const PROTOCOL_FEE_BPS = BASIS_PROTOCOL_FEE_BPS;
 
-/** Basis treasury on Base — receives protocol fees. */
+/** Basis treasury on Base - receives protocol fees. */
 export function getTreasuryAddress(): `0x${string}` | null {
   const fromEnv = process.env.NEXT_PUBLIC_TREASURY_ADDRESS?.trim();
   if (fromEnv && /^0x[a-fA-F0-9]{40}$/.test(fromEnv)) {

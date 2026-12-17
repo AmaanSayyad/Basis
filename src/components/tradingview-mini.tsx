@@ -60,7 +60,7 @@ function miniEmbedSrc(symbol: string) {
   return `${TV_ORIGIN}/embed-widget/mini-symbol-overview/?locale=en#${encodeURIComponent(JSON.stringify(config))}`;
 }
 
-/** Compact TradingView spark — lazy iframe + sparkline until ready. */
+/** Compact TradingView spark - lazy iframe + sparkline until ready. */
 export function TradingViewMini({
   stockSymbol,
   seed = 1,

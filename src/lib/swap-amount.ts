@@ -101,12 +101,12 @@ export function formatRawAmount(
   decimals: number,
   maxFrac = 4,
 ): string {
-  if (!raw) return "—";
+  if (!raw) return "-";
   try {
     const n = Number(raw) / 10 ** decimals;
-    if (!Number.isFinite(n)) return "—";
+    if (!Number.isFinite(n)) return "-";
     return n.toLocaleString(undefined, { maximumFractionDigits: maxFrac });
   } catch {
-    return "—";
+    return "-";
   }
 }

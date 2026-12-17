@@ -4,7 +4,7 @@ import { BrandVideo } from "@/components/brand-video";
 import { cn } from "@/lib/utils";
 
 /**
- * Brand stocksmaxxing / CTA media — played as-is (no canvas rewrite).
+ * Brand stocksmaxxing / CTA media - played as-is (no canvas rewrite).
  * - dark: stocksmaxxing-halftone.mp4 (source for VideoShader on Base)
  * - blue: cta-illustration.webm (homepage “Start building” banner source)
  * - lines: lines-small_16x9.webm

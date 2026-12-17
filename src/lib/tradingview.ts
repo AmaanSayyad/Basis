@@ -18,7 +18,7 @@ const TV_SYMBOL: Record<string, string> = {
   ORCL: "NYSE:ORCL",
   CRM: "NYSE:CRM",
   IBM: "NYSE:IBM",
-  // Coinbase ANTc = Anthropic (private) — no public TV equity; use AI peer
+  // Coinbase ANTc = Anthropic (private) - no public TV equity; use AI peer
   ANT: "NASDAQ:MSFT",
 };
 

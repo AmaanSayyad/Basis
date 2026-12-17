@@ -2,7 +2,7 @@
 
 import { GmgnMini } from "./gmgn-mini";
 
-/** Always the token’s own chart (GMGN) — not the quote equity. */
+/** Always the token’s own chart (GMGN) - not the quote equity. */
 export function PairChartMini({
   tokenAddress,
   symbol,

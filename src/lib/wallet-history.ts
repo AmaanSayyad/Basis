@@ -86,7 +86,7 @@ export async function fetchO1WalletTrades(
       symbol: item.token?.symbol || "TOKEN",
       name: item.token?.name || item.token?.symbol || "Token",
       imageUrl: item.token?.image_url,
-      stockSymbol: "—",
+      stockSymbol: "-",
       usdNotional: 0,
       tokenAmount,
       priceUsd: 0,

@@ -11,7 +11,7 @@ export type GuideStep = {
 };
 
 /**
- * OpenGap-style spotlight tour — each step navigates, waits for the route,
+ * OpenGap-style spotlight tour - each step navigates, waits for the route,
  * then scrolls to & highlights a real UI target.
  */
 export const GUIDE_STEPS: GuideStep[] = [
@@ -19,7 +19,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "hero",
     title: "What Basis is",
     body: "Basis is a trading terminal for stock-paired markets on Base. Discover launches quoted in Coinbase tokenized equities, read the premium or discount versus the quote stock, then confirm swaps in your wallet.",
-    hint: "FOMO-style tape — for token / stock.",
+    hint: "FOMO-style tape - for token / stock.",
     target: "hero",
     route: "/",
     placement: "bottom",
@@ -36,7 +36,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "meter",
     title: "Basis meter",
-    body: "The basis is how rich or cheap the onchain market looks versus its equity reference. Cheap ↔ fair ↔ rich — trade relative value, not just the absolute print.",
+    body: "The basis is how rich or cheap the onchain market looks versus its equity reference. Cheap ↔ fair ↔ rich - trade relative value, not just the absolute print.",
     target: "meter",
     route: "/",
     placement: "top",
@@ -70,7 +70,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "tape",
     title: "The tape",
-    body: "This is the live Discover board — trending, new, watchlist, and volume gates. Open a row to chart and trade from the token desk.",
+    body: "This is the live Discover board - trending, new, watchlist, and volume gates. Open a row to chart and trade from the token desk.",
     target: "tape",
     route: "/discover",
     placement: "top",

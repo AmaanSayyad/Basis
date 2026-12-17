@@ -440,7 +440,7 @@ function GuideSpotlight() {
         />
       )}
 
-      {/* Tooltip — compact bottom sheet on mobile */}
+      {/* Tooltip - compact bottom sheet on mobile */}
       <div
         data-guide-card="true"
         className={cn(

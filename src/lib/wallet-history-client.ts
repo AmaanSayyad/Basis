@@ -78,7 +78,7 @@ export async function fetchBasescanTradesClient(
       tokenAddress: tx.contractAddress.toLowerCase(),
       symbol: tx.tokenSymbol || "TOKEN",
       name: tx.tokenName || tx.tokenSymbol || "Token",
-      stockSymbol: "—",
+      stockSymbol: "-",
       usdNotional: 0,
       tokenAmount,
       priceUsd: 0,

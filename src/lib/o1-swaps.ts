@@ -33,7 +33,7 @@ export class O1ApiError extends Error {
   ) {
     const friendly =
       status === 429
-        ? "Swap rate limit — wait ~30s and retry."
+        ? "Swap rate limit - wait ~30s and retry."
         : body.detail || body.title || `Swap API ${status}`;
     super(friendly);
     this.name = "O1ApiError";
@@ -96,7 +96,7 @@ async function parseO1<T>(res: Response): Promise<T> {
   return json.data;
 }
 
-/** One quick retry on 429/5xx — never hang the trade button for minutes. */
+/** One quick retry on 429/5xx - never hang the trade button for minutes. */
 async function postO1WithRetry<T>(
   path: string,
   body: unknown,

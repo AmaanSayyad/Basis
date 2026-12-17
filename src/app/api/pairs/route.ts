@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     console.error(error);
     const message =
       error instanceof Error && /429/.test(error.message)
-        ? "Pairs rate limited — retry in a moment"
+        ? "Pairs rate limited - retry in a moment"
         : "Failed to load pairs";
     return NextResponse.json(
       { error: message, pairs: [] },

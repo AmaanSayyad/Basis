@@ -20,7 +20,7 @@ export default function GuidePage() {
           How to use Basis
         </h1>
         <p className="mb-6 max-w-2xl text-[var(--gray-60)]">
-          Stock-pair terminal on Base — discover launches quoted in Coinbase
+          Stock-pair terminal on Base - discover launches quoted in Coinbase
           tokenized equities, read the basis, respect the session, confirm in
           wallet.
         </p>

@@ -56,7 +56,7 @@ export default function TokenPage({
 
           {error && (
             <div className="panel rounded-3xl p-8 text-center text-[var(--ask)]">
-              Couldn’t load this token on Base — no Base liquidity found for that
+              Couldn’t load this token on Base - no Base liquidity found for that
               contract.
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <a
@@ -141,7 +141,7 @@ export default function TokenPage({
                     value={
                       pair.stockPriceUsd > 0
                         ? formatUsd(pair.stockPriceUsd)
-                        : "—"
+                        : "-"
                     }
                   />
                   <PriceBlock label="Mcap" value={formatUsd(pair.mcapUsd)} />
@@ -162,7 +162,7 @@ export default function TokenPage({
                 </div>
               </motion.div>
 
-              {/* Chart + trade — matched height composition */}
+              {/* Chart + trade - matched height composition */}
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start xl:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="flex min-h-0 flex-col gap-3">
                   <div className="panel flex min-h-0 flex-col overflow-hidden rounded-3xl">
@@ -291,7 +291,7 @@ export default function TokenPage({
                         <div className="flex items-start gap-2 rounded-xl border border-[rgba(255,186,73,0.25)] bg-[rgba(255,186,73,0.08)] px-3 py-2.5">
                           <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--amber)]" />
                           <p className="text-[11px] leading-relaxed text-[var(--amber)]">
-                            Cash market closed — overnight gaps can move the basis
+                            Cash market closed - overnight gaps can move the basis
                             fast.
                           </p>
                         </div>

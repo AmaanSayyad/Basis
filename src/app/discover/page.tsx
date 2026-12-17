@@ -130,7 +130,7 @@ export default function DiscoverPage() {
                 Discover stock pairs
               </motion.h1>
               <p className="mt-1.5 text-sm text-[var(--fog)]">
-                Live stock-paired launches quoted against Base tokenized stocks — scan basis,
+                Live stock-paired launches quoted against Base tokenized stocks - scan basis,
                 volume, and flow.
                 {isFetching && (
                   <span className="ml-2 mono text-[10px] text-[var(--base-cerulean)]">
@@ -191,7 +191,7 @@ export default function DiscoverPage() {
                     q ? `/discover?q=${encodeURIComponent(q)}` : "/discover",
                   );
                 }}
-                placeholder="Search any token — symbol, name, or 0x contract"
+                placeholder="Search any token - symbol, name, or 0x contract"
                 className="w-full rounded-full border border-[var(--line)] bg-[var(--gray-0)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[var(--base-blue-ui)]"
               />
             </div>
@@ -307,7 +307,7 @@ export default function DiscoverPage() {
                     {searching && searchPayload?.invalidAddress
                       ? "Paste a full 0x address with 40 hex characters (check for an extra 0)."
                       : searching
-                        ? "Try a symbol (NOCK, ENERGY…) or paste any Base 0x contract — we resolve via stock-pair index and DexScreener."
+                        ? "Try a symbol (NOCK, ENERGY…) or paste any Base 0x contract - we resolve via stock-pair index and DexScreener."
                         : "Clear search, switch stock filter to ALL, or lower min volume."}
                   </p>
                   <button

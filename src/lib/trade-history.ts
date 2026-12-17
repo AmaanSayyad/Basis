@@ -1,4 +1,4 @@
-/** Local trade journal per wallet — powers profile PnL / history until indexed. */
+/** Local trade journal per wallet - powers profile PnL / history until indexed. */
 
 export type TradeRecord = {
   id: string;
@@ -99,7 +99,7 @@ export function recordTrade(
       priceUsd: row.priceUsd || dup.priceUsd,
       imageUrl: row.imageUrl || dup.imageUrl,
       stockSymbol:
-        row.stockSymbol !== "—" ? row.stockSymbol : dup.stockSymbol,
+        row.stockSymbol !== "-" ? row.stockSymbol : dup.stockSymbol,
       name: row.name || dup.name,
       symbol: row.symbol || dup.symbol,
     };

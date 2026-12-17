@@ -172,7 +172,7 @@ export function SiteFooter() {
               All Systems Operational
             </div>
             <p className="mb-5 text-sm leading-relaxed text-[var(--gray-60)]">
-              Trade the basis on Base — stock-paired markets, meter, and
+              Trade the basis on Base - stock-paired markets, meter, and
               wallet-native swaps.
             </p>
             <div className="flex items-center gap-1">

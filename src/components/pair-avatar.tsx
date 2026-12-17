@@ -20,7 +20,7 @@ const SIZES = {
 } as const;
 
 /**
- * Real logos only — no letter monograms.
+ * Real logos only - no letter monograms.
  * Primary: token image (Google / CDN / feed). Fallback: quote mark.
  * Badge: quote asset (ETH/USDC) or equity stock mark.
  */
