@@ -24,19 +24,26 @@ import {
   pctOfBalanceToRaw,
   usdToAmountInRaw,
   usdToEthAmountInRaw,
+  usdToSolAmountInRaw,
 } from "@/lib/swap-amount";
 import { useSwapTrade, type TradeStatus } from "@/hooks/useSwapTrade";
+import { explorerTxUrl, isSolanaAddress } from "@/lib/chain-mode";
 import { BasisMeter } from "./basis-meter";
 import { PairAvatar } from "./pair-avatar";
 
-const USD_PRESETS = [25, 50, 100, 250, 500];
+const USD_PRESETS = [5, 25, 50, 100, 250];
 const PCT_PRESETS = [25, 50, 75, 100];
 const SLIP_OPTS = [0.5, 1, 2, 3];
 const BASE_CHAIN_ID = 8453;
 
 type PayAsset = "eth" | "stock";
 
-function statusLabel(status: TradeStatus, side: "buy" | "sell", symbol: string) {
+function statusLabel(
+  status: TradeStatus,
+  side: "buy" | "sell",
+  symbol: string,
+  chainLabel: string,
+) {
   switch (status) {
     case "quoting":
       return "Getting quote…";
@@ -49,9 +56,9 @@ function statusLabel(status: TradeStatus, side: "buy" | "sell", symbol: string) 
     case "swapping":
       return side === "buy" ? `Confirm buy…` : `Confirm sell…`;
     case "confirming":
-      return "Waiting for Base…";
+      return `Waiting for ${chainLabel}…`;
     case "success":
-      return "Done on Base";
+      return `Done on ${chainLabel}`;
     default:
       return side === "buy" ? `Buy ${symbol}` : `Sell ${symbol}`;
   }
@@ -83,10 +90,13 @@ function flowStepIndex(status: TradeStatus): number {
 }
 
 export function TradePanel({ pair }: { pair: BasisPair }) {
+  const solanaPair =
+    pair.chain === "solana" || isSolanaAddress(pair.address);
+  const chainLabel = solanaPair ? "Solana" : "Base";
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [payAsset, setPayAsset] = useState<PayAsset>("eth");
   const [inputMode, setInputMode] = useState<"usd" | "pct">("usd");
-  const [usdAmount, setUsdAmount] = useState(50);
+  const [usdAmount, setUsdAmount] = useState(solanaPair ? 5 : 50);
   const [pctAmount, setPctAmount] = useState(50);
   const [slippage, setSlippage] = useState(1);
   const [customSlip, setCustomSlip] = useState(false);
@@ -99,29 +109,40 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
     useSwapTrade(pair);
 
   const onBase = Number(chainId) === BASE_CHAIN_ID;
+  const onRightNetwork = solanaPair ? true : onBase;
   const external =
-    pair.source === "dexscreener" || pair.market === "external";
+    !solanaPair &&
+    (pair.source === "dexscreener" || pair.market === "external");
   /** External WETH/ETH pairs settle as native ETH in MetaMask (no wrap). */
   const externalPayEth =
     external && side === "buy" && isEthLikeSymbol(pair.stockSymbol);
   const payWithEth =
-    (side === "buy" && payAsset === "eth" && !external) || externalPayEth;
-  const confirmedOnChain =
-    status === "success" &&
-    (receipt.isSuccess || receipt.data?.status === "success");
+    !solanaPair &&
+    ((side === "buy" && payAsset === "eth" && !external) || externalPayEth);
+  const payWithSol = solanaPair && side === "buy";
+  const confirmedOnChain = solanaPair
+    ? status === "success"
+    : status === "success" &&
+      (receipt.isSuccess || receipt.data?.status === "success");
   const receiptFailed =
+    !solanaPair &&
     status === "success" &&
     (receipt.isError || receipt.data?.status === "reverted");
   const activeFlow = flowStepIndex(status);
+  const txExplorer = txHash
+    ? explorerTxUrl(txHash, solanaPair ? "solana" : "base")
+    : "";
 
   const tokenInAddress = (
     side === "buy" ? pair.stockAddress : pair.address
   ) as Address | undefined;
   const tokenInDecimals = payWithEth
     ? 18
-    : side === "buy"
-      ? (pair.stockDecimals ?? 8)
-      : (pair.decimals ?? 18);
+    : payWithSol
+      ? 9
+      : side === "buy"
+        ? (pair.stockDecimals ?? (solanaPair ? 9 : 8))
+        : (pair.decimals ?? (solanaPair ? 9 : 18));
   const tokenInPrice = payWithEth
     ? ethPriceUsd
     : side === "buy"
@@ -129,9 +150,11 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
       : pair.priceUsd;
   const tokenInSymbol = payWithEth
     ? "ETH"
-    : side === "buy"
-      ? pair.stockSymbol
-      : pair.symbol;
+    : payWithSol
+      ? "SOL"
+      : side === "buy"
+        ? pair.stockSymbol
+        : pair.symbol;
 
   const { data: stockBal } = useBalance({
     address: address as Address | undefined,
@@ -139,7 +162,11 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
     chainId: BASE_CHAIN_ID,
     query: {
       enabled: Boolean(
-        isConnected && address && tokenInAddress && !payWithEth,
+        !solanaPair &&
+          isConnected &&
+          address &&
+          tokenInAddress &&
+          !payWithEth,
       ),
       refetchInterval: 12_000,
     },
@@ -149,7 +176,9 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
     address: address as Address | undefined,
     chainId: BASE_CHAIN_ID,
     query: {
-      enabled: Boolean(isConnected && address && payWithEth),
+      enabled: Boolean(
+        !solanaPair && isConnected && address && payWithEth,
+      ),
       refetchInterval: 12_000,
     },
   });
@@ -271,19 +300,26 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
       if (payWithEth) {
         return usdToEthAmountInRaw(amount, ethPriceUsd);
       }
+      if (payWithSol) {
+        return usdToSolAmountInRaw(amount, pair.stockPriceUsd || 0);
+      }
       return usdToAmountInRaw(pair, side, amount);
     } catch {
       return null;
     }
-  }, [pctRaw, pair, side, amount, payWithEth, ethPriceUsd]);
+  }, [pctRaw, pair, side, amount, payWithEth, payWithSol, ethPriceUsd]);
 
   const estOut = useMemo(() => {
     const raw = result?.expectedOutRaw || quote?.expected_out_raw;
     if (raw) {
       if (side === "buy") {
-        return formatRawAmount(raw, pair.decimals ?? 18, 2);
+        return formatRawAmount(raw, pair.decimals ?? (solanaPair ? 9 : 18), 2);
       }
-      return formatRawAmount(raw, pair.stockDecimals ?? 8, 6);
+      return formatRawAmount(
+        raw,
+        pair.stockDecimals ?? (solanaPair ? 9 : 8),
+        6,
+      );
     }
     if (!(amount > 0)) return "0";
     if (side === "buy") {
@@ -294,25 +330,28 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
     return (amount / (pair.stockPriceUsd || 1)).toLocaleString(undefined, {
       maximumFractionDigits: 6,
     });
-  }, [result, quote, side, pair, amount]);
+  }, [result, quote, side, pair, amount, solanaPair]);
 
   const needsMoreBalance =
+    !solanaPair &&
     isConnected &&
     inputMode === "usd" &&
     amount > 0 &&
     amount > balanceUsd * 1.001;
 
   const ethPriceReady = !payWithEth || ethPriceUsd > 0;
+  const solPriceReady = !payWithSol || pair.stockPriceUsd > 0;
 
   const cta = (() => {
     if (!isConnected) return "Connect wallet";
-    if (!onBase) return "Switch to Base";
+    if (!solanaPair && !onBase) return "Switch to Base";
     if (payWithEth && !ethPriceReady) return "Loading ETH price…";
+    if (payWithSol && !solPriceReady) return "Loading SOL price…";
     if (needsMoreBalance) return `Need more ${tokenInSymbol}`;
     if (isBusy || status === "success") {
-      return statusLabel(status, side, pair.symbol);
+      return statusLabel(status, side, pair.symbol, chainLabel);
     }
-    return statusLabel("idle", side, pair.symbol);
+    return statusLabel("idle", side, pair.symbol, chainLabel);
   })();
 
   return (
@@ -332,9 +371,11 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
             </div>
             <div className="text-[10px] text-[var(--steel)]">
               {isConnected
-                ? onBase
-                  ? "Ready to trade on Base"
-                  : "Switch to Base in the navbar"
+                ? solanaPair
+                  ? "Ready to trade on Solana · Jupiter"
+                  : onRightNetwork
+                    ? "Ready to trade on Base"
+                    : "Switch to Base in the navbar"
                 : "Connect wallet in the navbar"}
             </div>
           </div>
@@ -366,7 +407,14 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
           ))}
         </div>
 
-        {external ? (
+        {solanaPair ? (
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--signal-dim)]/40 px-3.5 py-2.5">
+            <p className="text-[11px] leading-relaxed text-[var(--fog)]">
+              Jupiter swap on Solana mainnet. Buys spend SOL; sells return SOL.
+              Use Phantom or Solflare (MetaMask does not support Solana).
+            </p>
+          </div>
+        ) : external ? (
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--signal-dim)]/40 px-3.5 py-2.5">
             <p className="text-[11px] leading-relaxed text-[var(--fog)]">
               {externalPayEth
@@ -383,7 +431,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
           />
         )}
 
-        {!external && side === "buy" && (
+        {!solanaPair && !external && side === "buy" && (
           <div>
             <div className="mb-2 text-[11px] text-[var(--steel)]">Pay with</div>
             <div className="grid grid-cols-2 gap-1 rounded-2xl bg-black p-1">
@@ -612,7 +660,11 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
               {estOut}
             </span>
             <span className="text-sm font-medium text-[var(--fog)]">
-              {side === "buy" ? pair.symbol : pair.stockSymbol}
+              {side === "buy"
+                ? pair.symbol
+                : solanaPair
+                  ? "SOL"
+                  : pair.stockSymbol}
             </span>
           </div>
         </div>
@@ -620,7 +672,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
           <Meta label="Mark" value={formatUsd(pair.priceUsd)} />
           <Meta
-            label={`${pair.stockSymbol} spot`}
+            label={solanaPair ? "SOL spot" : `${pair.stockSymbol} spot`}
             value={
               pair.stockPriceUsd > 0 ? formatUsd(pair.stockPriceUsd) : "-"
             }
@@ -629,9 +681,11 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
           <Meta
             label="Quoted in"
             value={
-              payWithEth
-                ? `ETH → ${pair.stockSymbol}`
-                : pair.stockSymbol
+              solanaPair
+                ? "SOL · Jupiter"
+                : payWithEth
+                  ? `ETH → ${pair.stockSymbol}`
+                  : pair.stockSymbol
             }
           />
         </div>
@@ -732,13 +786,19 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
                       ? side === "buy"
                         ? `Bought ${pair.symbol}`
                         : `Sold ${pair.symbol}`
-                      : "Submitted on Base"}
+                      : `Submitted on ${chainLabel}`}
                 </div>
                 <p className="mt-0.5 text-[11px] text-[var(--fog)]">
                   {receiptFailed
-                    ? "Check Basescan for the revert reason."
+                    ? `Check ${solanaPair ? "Solscan" : "Basescan"} for the revert reason.`
                     : confirmedOnChain
-                      ? `Est. ${estOut} ${side === "buy" ? pair.symbol : pair.stockSymbol}`
+                      ? `Est. ${estOut} ${
+                          side === "buy"
+                            ? pair.symbol
+                            : solanaPair
+                              ? "SOL"
+                              : pair.stockSymbol
+                        }`
                       : "Waiting for the block to confirm…"}
                 </p>
               </div>
@@ -749,7 +809,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
                 Tx
               </span>
               <a
-                href={`https://basescan.org/tx/${txHash}`}
+                href={txExplorer}
                 target="_blank"
                 rel="noreferrer"
                 className="mono inline-flex items-center gap-1.5 text-[11px] text-[var(--base-cerulean)] hover:text-white"
@@ -761,12 +821,12 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
 
             <div className="grid grid-cols-2 gap-2 border-t border-[var(--line)] p-3">
               <a
-                href={`https://basescan.org/tx/${txHash}`}
+                href={txExplorer}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--base-blue-ui)] py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
               >
-                Basescan
+                {solanaPair ? "Solscan" : "Basescan"}
                 <ArrowUpRight size={13} />
               </a>
               <button
@@ -788,7 +848,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
                 isBusy ||
                 (isConnected && amount <= 0) ||
                 needsMoreBalance ||
-                (isConnected && !ethPriceReady)
+                (isConnected && (!ethPriceReady || !solPriceReady))
               }
               onClick={() => {
                 if (!isConnected) {
@@ -802,6 +862,9 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
                   ...(amountInRaw ? { amountInRaw } : {}),
                   ...(payWithEth
                     ? { settlementToken: NATIVE_ETH_ADDRESS }
+                    : {}),
+                  ...(payWithSol && pair.stockPriceUsd > 0
+                    ? { solPriceUsd: pair.stockPriceUsd }
                     : {}),
                 });
               }}
@@ -821,13 +884,17 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
             </motion.button>
 
             <p className="text-center text-[10px] leading-relaxed text-[var(--steel)]">
-              {side === "buy"
-                ? payWithEth
-                  ? externalPayEth
-                    ? `Pays ETH from MetaMask on Base → ${pair.symbol}`
-                    : `Pays ETH on Base · routes ETH → ${pair.stockSymbol} → ${pair.symbol}`
-                  : `Pays ${pair.stockSymbol} from your wallet on Base`
-                : `Returns ${pair.stockSymbol} to your wallet on Base`}
+              {solanaPair
+                ? side === "buy"
+                  ? `Pays SOL via Jupiter → ${pair.symbol}`
+                  : `Returns SOL to your Solana wallet`
+                : side === "buy"
+                  ? payWithEth
+                    ? externalPayEth
+                      ? `Pays ETH from MetaMask on Base → ${pair.symbol}`
+                      : `Pays ETH on Base · routes ETH → ${pair.stockSymbol} → ${pair.symbol}`
+                    : `Pays ${pair.stockSymbol} from your wallet on Base`
+                  : `Returns ${pair.stockSymbol} to your wallet on Base`}
             </p>
           </>
         )}

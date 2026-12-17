@@ -18,6 +18,7 @@ import {
   hasTradingViewEquity,
   tradingViewSymbol,
 } from "@/lib/tradingview";
+import { isSolanaAddress } from "@/lib/chain-mode";
 import { cn, formatAge, formatUsd, isUsMarketOpen, shortAddr } from "@/lib/utils";
 
 export default function TokenPage({
@@ -26,11 +27,18 @@ export default function TokenPage({
   params: Promise<{ address: string }>;
 }) {
   const { address } = use(params);
-  const { data: pair, isLoading, error } = usePair(address);
+  const solHint = isSolanaAddress(address);
+  const { data: pair, isLoading, error } = usePair(
+    address,
+    solHint ? "solana" : undefined,
+  );
   const { has, toggle } = useWatchlist();
   const marketOpen = isUsMarketOpen();
-  /** Equity TV is reference-only; the main chart is always the token on GMGN. */
-  const showEquityRef = pair ? hasTradingViewEquity(pair.stockSymbol) : false;
+  const solanaPair =
+    pair?.chain === "solana" || solHint || isSolanaAddress(pair?.address ?? "");
+  /** Equity TV is reference-only; hide on Solana desk. */
+  const showEquityRef =
+    pair && !solanaPair ? hasTradingViewEquity(pair.stockSymbol) : false;
 
   return (
     <div className="relative min-h-screen bg-black">
@@ -56,8 +64,9 @@ export default function TokenPage({
 
           {error && (
             <div className="panel rounded-3xl p-8 text-center text-[var(--ask)]">
-              Couldn’t load this token on Base - no Base liquidity found for that
-              contract.
+              {solHint
+                ? "Couldn’t load this mint on Solana - no Solana liquidity found."
+                : "Couldn’t load this token on Base - no Base liquidity found for that contract."}
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={`https://dexscreener.com/search?q=${encodeURIComponent(address)}`}
@@ -68,12 +77,12 @@ export default function TokenPage({
                   Search on DexScreener
                 </a>
                 <a
-                  href={`https://dexscreener.com/base/${address}`}
+                  href={`https://dexscreener.com/${solHint ? "solana" : "base"}/${address}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[var(--steel)] underline"
                 >
-                  Base page
+                  {solHint ? "Solana page" : "Base page"}
                 </a>
                 <Link href="/discover" className="text-[var(--steel)] underline">
                   Back to discover
@@ -171,7 +180,10 @@ export default function TokenPage({
                         {pair.symbol} · GMGN
                       </span>
                       <a
-                        href={gmgnTokenUrl(pair.address)}
+                        href={gmgnTokenUrl(
+                          pair.address,
+                          solanaPair ? "solana" : "base",
+                        )}
                         target="_blank"
                         rel="noreferrer"
                         className="mono text-[10px] text-[var(--base-cerulean)] hover:underline"
@@ -185,6 +197,7 @@ export default function TokenPage({
                         symbol={pair.symbol}
                         height={520}
                         className="!rounded-2xl"
+                        chain={solanaPair ? "solana" : "base"}
                       />
                     </div>
                   </div>
@@ -225,7 +238,11 @@ export default function TokenPage({
                 <div className="panel rounded-3xl p-5">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <Fact label="Quote" value={pair.stockSymbol} hint="Pool quote" />
-                    <Fact label="Chain" value="Base" hint="Mainnet 8453" />
+                    <Fact
+                      label="Chain"
+                      value={solanaPair ? "Solana" : "Base"}
+                      hint={solanaPair ? "Mainnet" : "Mainnet 8453"}
+                    />
                     <Fact
                       label="24h Δ"
                       value={`${pair.change24hProxy >= 0 ? "+" : ""}${pair.change24hProxy.toFixed(1)}%`}
@@ -234,8 +251,12 @@ export default function TokenPage({
                     />
                     <Fact
                       label="Source"
-                      value="DEX"
-                      hint="External Base pair"
+                      value={solanaPair ? "Jupiter" : "DEX"}
+                      hint={
+                        solanaPair
+                          ? "Solana DexScreener pair"
+                          : "External Base pair"
+                      }
                     />
                   </div>
                   {pair.externalUrl && (

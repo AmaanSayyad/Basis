@@ -67,6 +67,8 @@ export type BasisPair = {
   /** Stock-paired launch vs DexScreener / other Base token */
   source?: "o1" | "dexscreener";
   externalUrl?: string;
+  /** Chain desk this pair belongs to */
+  chain?: "base" | "solana";
 };
 
 export type SwapSide = "buy" | "sell";

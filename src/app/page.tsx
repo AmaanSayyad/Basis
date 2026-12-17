@@ -82,9 +82,9 @@ export default function HomePage() {
             transition={{ delay: 0.16 }}
             className="mt-4 max-w-2xl px-1 text-sm leading-relaxed text-[var(--fog)] sm:mt-5 sm:text-base"
           >
-            Scan stock-paired launches quoted in Coinbase tokenized equities. See
-            premium vs equity, after-hours risk, and flow - then trade from your
-            wallet.
+            Scan stock-paired launches on Base, or switch to Solana mainnet for
+            Jupiter swaps on community tape. See premium vs equity, after-hours
+            risk, and flow - then trade from your wallet.
           </motion.p>
 
           <motion.div
@@ -110,6 +110,26 @@ export default function HomePage() {
               <ArrowUpRight size={18} />
             </Link>
           </motion.div>
+
+          <motion.a
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.28 }}
+            href="https://www.producthunt.com/products/basis-7/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-basis-7"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex justify-center sm:mt-6"
+            aria-label="Leave a review for Basis on Product Hunt"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1421455&theme=light"
+              alt="Basis - Stock-pair trading terminal on Base | Product Hunt"
+              width={250}
+              height={54}
+              className="h-[54px] w-[250px]"
+            />
+          </motion.a>
         </div>
 
         {/* Logo strip stays in the first viewport */}

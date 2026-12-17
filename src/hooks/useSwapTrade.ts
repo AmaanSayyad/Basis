@@ -12,16 +12,30 @@ import {
 } from "wagmi";
 import { base } from "viem/chains";
 import { erc20Abi, maxUint256, type Address } from "viem";
+import {
+  useAppKitAccount,
+  useAppKitProvider,
+} from "@reown/appkit/react";
+import { useAppKitConnection } from "@reown/appkit-adapter-solana/react";
+import type { Provider as SolanaProvider } from "@reown/appkit-adapter-solana/react";
+import { VersionedTransaction } from "@solana/web3.js";
 import type { BasisPair, SwapQuote, SwapSide, SwapStep } from "@/lib/types";
 import {
   isEthLikeSymbol,
   isNativeEthAddress,
   KYBER_NATIVE_ETH,
 } from "@/lib/constants";
-import { usdToAmountInRaw } from "@/lib/swap-amount";
+import { usdToAmountInRaw, usdToSolAmountInRaw } from "@/lib/swap-amount";
 import { recordTrade } from "@/lib/trade-history";
 import { trackEvent } from "@/lib/track";
 import type { DexSwapQuote } from "@/lib/kyber-swap";
+import type { JupiterQuote } from "@/lib/jupiter";
+import {
+  jupiterBuyMints,
+  jupiterSellMints,
+} from "@/lib/jupiter";
+import { useChainMode } from "@/hooks/useChainMode";
+import { isSolanaAddress } from "@/lib/chain-mode";
 
 export type TradeStatus =
   | "idle"
@@ -35,7 +49,7 @@ export type TradeStatus =
   | "error";
 
 type TradeResult = {
-  hash?: `0x${string}`;
+  hash?: string;
   expectedOutRaw?: string;
   minimumOutRaw?: string;
 };
@@ -79,6 +93,20 @@ function wait(ms: number) {
 
 function isExternalPair(pair: BasisPair) {
   return pair.source === "dexscreener" || pair.market === "external";
+}
+
+function isSolanaPair(pair: BasisPair) {
+  return (
+    pair.chain === "solana" ||
+    isSolanaAddress(pair.address)
+  );
+}
+
+function b64ToUint8Array(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
 function isQuoteProtectionError(msg: string): boolean {
@@ -141,7 +169,7 @@ function recordSuccess(opts: {
   side: SwapSide;
   usdAmount: number;
   expectedOut?: string;
-  hash: `0x${string}`;
+  hash: string;
 }) {
   const { address, pair, side, usdAmount, expectedOut, hash } = opts;
   const outDecimals = side === "buy" ? pair.decimals : pair.stockDecimals;
@@ -157,6 +185,7 @@ function recordSuccess(opts: {
   }
 
   try {
+    const chain = isSolanaPair(pair) ? "solana" : "base";
     recordTrade({
       wallet: address,
       side,
@@ -169,11 +198,13 @@ function recordSuccess(opts: {
       tokenAmount,
       priceUsd: pair.priceUsd,
       txHash: hash,
+      chain,
     });
     trackEvent("trade_success", {
       side,
       symbol: pair.symbol,
       source: pair.source ?? "o1",
+      chain,
       usd: Math.round(usdAmount * 100) / 100,
     });
     if (typeof window !== "undefined") {
@@ -185,22 +216,37 @@ function recordSuccess(opts: {
 }
 
 export function useSwapTrade(pair: BasisPair) {
-  const { address, isConnected, chainId } = useAccount();
+  const { address: evmAddress, isConnected: evmConnected, chainId } =
+    useAccount();
+  const { address: appKitAddress, isConnected: appKitConnected } =
+    useAppKitAccount();
+  const { chainMode, isSolana } = useChainMode();
+  const { connection } = useAppKitConnection();
+  const { walletProvider: solanaWallet } =
+    useAppKitProvider<SolanaProvider>("solana");
   const { switchChainAsync } = useSwitchChain();
   const { sendTransactionAsync } = useSendTransaction();
   const { signTypedDataAsync } = useSignTypedData();
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient({ chainId: base.id });
 
+  const solanaMode = isSolana || isSolanaPair(pair);
+  const address = solanaMode
+    ? appKitAddress || undefined
+    : evmAddress;
+  const isConnected = solanaMode ? appKitConnected : evmConnected;
+
   const [status, setStatus] = useState<TradeStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [quote, setQuote] = useState<SwapQuote | null>(null);
-  const [txHash, setTxHash] = useState<`0x${string}` | undefined>();
+  const [txHash, setTxHash] = useState<string | undefined>();
   const [result, setResult] = useState<TradeResult | null>(null);
 
   const receipt = useWaitForTransactionReceipt({
-    hash: txHash,
-    query: { enabled: !!txHash },
+    hash: txHash?.startsWith("0x")
+      ? (txHash as `0x${string}`)
+      : undefined,
+    query: { enabled: Boolean(txHash?.startsWith("0x")) },
   });
 
   const reset = useCallback(() => {
@@ -594,19 +640,127 @@ export function useSwapTrade(pair: BasisPair) {
     ],
   );
 
+  const executeJupiter = useCallback(
+    async (
+      side: SwapSide,
+      usdAmount: number,
+      slippagePct: number,
+      opts?: { amountInRaw?: string; solPriceUsd?: number },
+    ) => {
+      if (!isConnected || !address) {
+        throw new Error("Connect a Solana wallet (Phantom / Solflare) to trade");
+      }
+      if (!connection || !solanaWallet) {
+        throw new Error("Solana wallet provider unavailable - switch to Solana");
+      }
+
+      const slippageBps = Math.round(slippagePct * 100);
+      const mints =
+        side === "buy"
+          ? jupiterBuyMints(pair.address)
+          : jupiterSellMints(pair.address);
+
+      let amountInRaw = opts?.amountInRaw;
+      if (!amountInRaw) {
+        if (side === "buy") {
+          const solUsd =
+            opts?.solPriceUsd ||
+            pair.stockPriceUsd ||
+            0;
+          amountInRaw = usdToSolAmountInRaw(usdAmount, solUsd).amountInRaw;
+        } else {
+          amountInRaw = usdToAmountInRaw(pair, side, usdAmount).amountInRaw;
+        }
+      }
+
+      setStatus("quoting");
+      const { quote: jup } = await postJson<{ quote: JupiterQuote }>(
+        "/api/swaps/jupiter/quote",
+        {
+          inputMint: mints.inputMint,
+          outputMint: mints.outputMint,
+          amount: amountInRaw,
+          slippageBps,
+        },
+      );
+
+      setQuote({
+        quote_id: `jup:${jup.inputMint.slice(0, 8)}`,
+        prepared_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 60_000).toISOString(),
+        chain_id: 101,
+        input_currency: jup.inputMint,
+        output_currency: jup.outputMint,
+        amount_in_raw: jup.inAmount,
+        expected_out_raw: jup.outAmount,
+        minimum_out_raw: jup.otherAmountThreshold,
+        review: {
+          side,
+          token_address: pair.address,
+          slippage_bps: slippageBps,
+        },
+        issues: [],
+        steps: [],
+      });
+
+      setStatus("preparing");
+      const { swap } = await postJson<{
+        swap: { swapTransaction: string; lastValidBlockHeight?: number };
+      }>("/api/swaps/jupiter/swap", {
+        quote: jup,
+        userPublicKey: address,
+      });
+
+      setStatus("swapping");
+      const tx = VersionedTransaction.deserialize(
+        b64ToUint8Array(swap.swapTransaction),
+      );
+      const signature = await solanaWallet.sendTransaction(tx, connection);
+
+      setTxHash(signature);
+      setStatus("confirming");
+      setResult({
+        hash: signature,
+        expectedOutRaw: jup.outAmount,
+        minimumOutRaw: jup.otherAmountThreshold,
+      });
+      recordSuccess({
+        address,
+        pair,
+        side,
+        usdAmount,
+        expectedOut: jup.outAmount,
+        hash: signature,
+      });
+      try {
+        await connection.confirmTransaction(signature, "confirmed");
+      } catch {
+        /* signature may still land; UI already has success */
+      }
+      setStatus("success");
+    },
+    [address, connection, isConnected, pair, solanaWallet],
+  );
+
   const execute = useCallback(
     async (
       side: SwapSide,
       usdAmount: number,
       slippagePct: number,
-      opts?: { amountInRaw?: string; settlementToken?: string },
+      opts?: {
+        amountInRaw?: string;
+        settlementToken?: string;
+        solPriceUsd?: number;
+      },
     ) => {
       setError(null);
       setResult(null);
       setTxHash(undefined);
 
       try {
-        if (isExternalPair(pair)) {
+        if (solanaMode || chainMode === "solana" || isSolanaPair(pair)) {
+          await executeJupiter(side, usdAmount, slippagePct, opts);
+        } else if (isExternalPair(pair)) {
           await executeDex(side, usdAmount, slippagePct, opts);
         } else {
           await executeO1(side, usdAmount, slippagePct, opts);
@@ -617,11 +771,11 @@ export function useSwapTrade(pair: BasisPair) {
         setStatus("error");
         trackEvent("trade_fail", {
           symbol: pair.symbol,
-          source: pair.source ?? "o1",
+          source: isSolanaPair(pair) ? "jupiter" : pair.source ?? "o1",
         });
       }
     },
-    [executeDex, executeO1, pair],
+    [chainMode, executeDex, executeJupiter, executeO1, pair, solanaMode],
   );
 
   return {

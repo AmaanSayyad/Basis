@@ -4,13 +4,16 @@ import { FormEvent, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isSolanaAddress } from "@/lib/chain-mode";
+import { useChainMode } from "@/hooks/useChainMode";
 
-const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
+const EVM_ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
 
 export function NavSearch({ className }: { className?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { isSolana } = useChainMode();
   const [value, setValue] = useState("");
 
   useEffect(() => {
@@ -26,7 +29,7 @@ export function NavSearch({ className }: { className?: string }) {
       router.push("/discover");
       return;
     }
-    if (ADDR_RE.test(q)) {
+    if (EVM_ADDR_RE.test(q) || isSolanaAddress(q)) {
       router.push(`/token/${q}`);
       return;
     }
@@ -48,7 +51,11 @@ export function NavSearch({ className }: { className?: string }) {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search any token or 0x contract"
+        placeholder={
+          isSolana
+            ? "Search mint or symbol on Solana"
+            : "Search any token or 0x contract"
+        }
         aria-label="Search pairs"
         className="w-full rounded-full border border-[var(--line)] bg-[var(--gray-0)] py-2 pr-3 pl-9 text-sm text-white outline-none placeholder:text-[var(--steel)] transition focus:border-[var(--base-blue-ui)] focus:bg-black"
       />

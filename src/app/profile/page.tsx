@@ -26,6 +26,12 @@ import {
   type ChartRange,
 } from "@/components/portfolio-chart";
 import { useTradeHistory } from "@/hooks/useTradeHistory";
+import { useChainMode } from "@/hooks/useChainMode";
+import {
+  explorerAddressUrl,
+  explorerTxUrl,
+} from "@/lib/chain-mode";
+import { gmgnAddressUrl } from "@/lib/tradingview";
 import { cn, formatAge, formatAmount, formatUsd, shortAddr } from "@/lib/utils";
 
 const RANGES: ChartRange[] = ["24h", "7d", "30d", "all"];
@@ -35,6 +41,7 @@ type Tab = "positions" | "history" | "activity";
 export default function ProfilePage() {
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
+  const { chainMode, isSolana } = useChainMode();
   const {
     trades,
     positions,
@@ -43,7 +50,8 @@ export default function ProfilePage() {
     syncFromChain,
     syncing,
     syncError,
-  } = useTradeHistory(address);
+    chain,
+  } = useTradeHistory(address, chainMode);
   const [range, setRange] = useState<ChartRange>("all");
   const [chartMode, setChartMode] = useState<"pnl" | "value">("pnl");
   const [tab, setTab] = useState<Tab>("positions");
@@ -104,7 +112,7 @@ export default function ProfilePage() {
                             {shortAddr(address!)}
                           </h1>
                           <span className="rounded-full border border-[var(--base-blue-ui)]/35 bg-[var(--signal-dim)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--base-blue-ui)]">
-                            Base
+                            {isSolana ? "Solana" : "Base"}
                           </span>
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--steel)]">
@@ -152,15 +160,16 @@ export default function ProfilePage() {
                         </Link>
                       )}
                       <a
-                        href={`https://basescan.org/address/${address}`}
+                        href={explorerAddressUrl(address!, chain)}
                         target="_blank"
                         rel="noreferrer"
                         className="btn-ghost inline-flex items-center gap-1.5 !py-2 text-xs"
                       >
-                        Basescan <ExternalLink size={12} />
+                        {isSolana ? "Solscan" : "Basescan"}{" "}
+                        <ExternalLink size={12} />
                       </a>
                       <a
-                        href={`https://gmgn.ai/base/address/${address}`}
+                        href={gmgnAddressUrl(address!, chain)}
                         target="_blank"
                         rel="noreferrer"
                         className="btn-ghost inline-flex items-center gap-1.5 !py-2 text-xs"
@@ -421,7 +430,7 @@ export default function ProfilePage() {
                       </div>
                     </motion.div>
 
-                    <QuickLinks address={address!} />
+                    <QuickLinks address={address!} chain={chain} />
                   </aside>
                 </div>
               )}
@@ -454,8 +463,8 @@ function EmptyPortfolio() {
               Your equity curve starts with a trade.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--fog)]">
-              Fills sync from Basescan. Trade on Discover or hit Sync trades
-              after a buy/sell elsewhere.
+              Fills sync from Basescan on Base, or the local journal on Solana.
+              Trade on Discover or hit Sync trades after a buy/sell elsewhere.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/discover" className="btn-signal text-sm">
@@ -475,9 +484,9 @@ function EmptyPortfolio() {
           </div>
           <ul className="space-y-4 text-sm text-[var(--fog)]">
             {[
-              "Portfolio mark vs cost on every open stock pair",
+              "Portfolio mark vs cost on every open position",
               "Realized / unrealized PnL with a live equity curve",
-              "Full swap activity with Basescan receipts",
+              "Swap activity with Basescan or Solscan receipts",
             ].map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--base-blue-ui)]" />
@@ -497,27 +506,32 @@ function EmptyPortfolio() {
 function QuickLinks({
   address,
   compact,
+  chain = "base",
 }: {
   address?: string;
   compact?: boolean;
+  chain?: "base" | "solana";
 }) {
   const links = [
     { href: "/discover", label: "Discover launches", external: false },
     {
-      href: "https://dexscreener.com/base",
+      href:
+        chain === "solana"
+          ? "https://dexscreener.com/solana"
+          : "https://dexscreener.com/base",
       label: "DexScreener",
       external: true,
     },
     ...(address
       ? [
           {
-            href: `https://gmgn.ai/base/address/${address}`,
+            href: gmgnAddressUrl(address, chain),
             label: "Wallet on GMGN",
             external: true,
           },
           {
-            href: `https://basescan.org/address/${address}`,
-            label: "Basescan",
+            href: explorerAddressUrl(address, chain),
+            label: chain === "solana" ? "Solscan" : "Basescan",
             external: true,
           },
         ]
@@ -952,7 +966,7 @@ function ActivityTable({
             {formatUsd(t.usdNotional)}
           </div>
           <a
-            href={`https://basescan.org/tx/${t.txHash}`}
+            href={explorerTxUrl(t.txHash, t.chain ?? "base")}
             target="_blank"
             rel="noreferrer"
             className="text-[var(--base-blue-ui)] hover:underline"

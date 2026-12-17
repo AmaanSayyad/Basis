@@ -4,23 +4,24 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { cookieToInitialState, WagmiProvider, type Config } from "wagmi";
 import { createAppKit } from "@reown/appkit/react";
-import { base } from "@reown/appkit/networks";
-import { projectId, wagmiAdapter } from "@/config";
+import { base, solana } from "@reown/appkit/networks";
+import { projectId, solanaAdapter, wagmiAdapter } from "@/config";
 import { PostHogProvider } from "@/components/analytics/posthog-provider";
 import { GuideProvider } from "@/components/guide-tour";
 
 const metadata = {
   name: "basis",
-  description: "Stock-pair trading terminal on Base",
+  description: "Stock-pair terminal on Base · Solana Jupiter desk",
   url: "https://basis-brown.vercel.app",
   icons: ["https://basis-brown.vercel.app/logos/basis.svg"],
 };
 
 createAppKit({
-  adapters: [wagmiAdapter],
+  adapters: [wagmiAdapter, solanaAdapter],
   projectId,
-  networks: [base],
-  defaultNetwork: base,
+  // Dual EVM + Solana - AppKitNetwork union is looser than viem Chain types
+  networks: [base, solana] as never,
+  defaultNetwork: base as never,
   metadata,
   themeMode: "dark",
   themeVariables: {

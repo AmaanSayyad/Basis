@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { gmgnChartUrl } from "@/lib/tradingview";
 import { cn } from "@/lib/utils";
+import type { ChainMode } from "@/lib/chain-mode";
 import { Sparkline } from "./sparkline";
 
-function dexEmbed(tokenAddress: string) {
-  return `https://dexscreener.com/base/${tokenAddress}?embed=1&theme=dark&trades=0&info=0`;
+function dexEmbed(tokenAddress: string, chain: ChainMode) {
+  const path = chain === "solana" ? "solana" : "base";
+  return `https://dexscreener.com/${path}/${tokenAddress}?embed=1&theme=dark&trades=0&info=0`;
 }
 
 /** Compact GMGN/Dex chart for launches without a TradingView equity. */
@@ -16,12 +18,14 @@ export function GmgnMini({
   seed = 1,
   positive = true,
   className,
+  chain = "base",
 }: {
   tokenAddress: string;
   symbol?: string;
   seed?: number;
   positive?: boolean;
   className?: string;
+  chain?: ChainMode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -29,7 +33,9 @@ export function GmgnMini({
   const [source, setSource] = useState<"gmgn" | "dex">("gmgn");
 
   const src =
-    source === "gmgn" ? gmgnChartUrl(tokenAddress, { interval: "15" }) : dexEmbed(tokenAddress);
+    source === "gmgn"
+      ? gmgnChartUrl(tokenAddress, { interval: "15", chain })
+      : dexEmbed(tokenAddress, chain);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -50,7 +56,7 @@ export function GmgnMini({
   useEffect(() => {
     setReady(false);
     setSource("gmgn");
-  }, [tokenAddress]);
+  }, [tokenAddress, chain]);
 
   useEffect(() => {
     if (!inView || source !== "gmgn" || ready) return;

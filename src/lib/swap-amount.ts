@@ -1,6 +1,28 @@
 import { formatUnits, parseUnits } from "viem";
 import type { BasisPair, SwapSide } from "./types";
 
+/** Convert a USD notional into SOL lamports for Jupiter buys. */
+export function usdToSolAmountInRaw(
+  usdAmount: number,
+  solPriceUsd: number,
+): { amountInRaw: string; humanIn: string; humanUnit: string } {
+  if (!(usdAmount > 0)) {
+    throw new Error("Enter an amount greater than zero");
+  }
+  if (!(solPriceUsd > 0)) {
+    throw new Error("SOL price unavailable");
+  }
+  const solAmt = usdAmount / solPriceUsd;
+  const fixed = solAmt.toFixed(9);
+  return {
+    amountInRaw: parseUnits(fixed, 9).toString(),
+    humanIn: Number(fixed).toLocaleString(undefined, {
+      maximumFractionDigits: 6,
+    }),
+    humanUnit: "SOL",
+  };
+}
+
 /** Convert a USD notional into native ETH wei for settlement buys. */
 export function usdToEthAmountInRaw(
   usdAmount: number,

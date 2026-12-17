@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchO1StockPairs } from "@/lib/o1";
+import { fetchSolanaTrending } from "@/lib/dexscreener";
 
 export const dynamic = "force-dynamic";
 
@@ -9,10 +10,24 @@ export async function GET(req: NextRequest) {
     const limit = Number(req.nextUrl.searchParams.get("limit") ?? "50");
     const cursor = req.nextUrl.searchParams.get("cursor") ?? undefined;
     const stock = req.nextUrl.searchParams.get("stock")?.toUpperCase();
+    const chainParam = req.nextUrl.searchParams.get("chain");
+    const chain = chainParam === "solana" ? "solana" : "base";
+    const capped = Math.min(Number.isFinite(limit) && limit > 0 ? limit : 25, 25);
+
+    if (chain === "solana") {
+      const pairs = await fetchSolanaTrending(capped);
+      return NextResponse.json({
+        pairs,
+        nextCursor: null,
+        chain: "solana",
+        marketOpen: true,
+        fetchedAt: new Date().toISOString(),
+      });
+    }
 
     const { pairs, nextCursor } = await fetchO1StockPairs({
       sort,
-      limit: Math.min(Number.isFinite(limit) && limit > 0 ? limit : 25, 25),
+      limit: capped,
       cursor,
     });
 
@@ -21,8 +36,9 @@ export async function GET(req: NextRequest) {
       : pairs;
 
     return NextResponse.json({
-      pairs: filtered,
+      pairs: filtered.map((p) => ({ ...p, chain: "base" as const })),
       nextCursor,
+      chain: "base",
       marketOpen: isUsMarketOpenProxy(),
       fetchedAt: new Date().toISOString(),
     });

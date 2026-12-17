@@ -1,7 +1,13 @@
 /** Local trade journal per wallet - powers profile PnL / history until indexed. */
 
+import {
+  normalizeAddress,
+  type ChainMode,
+} from "./chain-mode";
+
 export type TradeRecord = {
   id: string;
+  /** Stored as `base:0x…` or `solana:Base58…` (legacy: bare lowercase EVM). */
   wallet: string;
   side: "buy" | "sell";
   tokenAddress: string;
@@ -15,6 +21,7 @@ export type TradeRecord = {
   priceUsd: number;
   txHash: string;
   createdAt: string;
+  chain?: ChainMode;
 };
 
 export type PositionRow = {
@@ -37,6 +44,45 @@ export type PositionRow = {
 
 const KEY = "basis.trades.v1";
 
+export function journalWalletId(
+  wallet: string,
+  chain: ChainMode = "base",
+): string {
+  return `${chain}:${normalizeAddress(wallet, chain)}`;
+}
+
+function parseJournalWallet(stored: string): {
+  chain: ChainMode;
+  address: string;
+} {
+  if (stored.startsWith("solana:")) {
+    return { chain: "solana", address: stored.slice("solana:".length) };
+  }
+  if (stored.startsWith("base:")) {
+    return { chain: "base", address: stored.slice("base:".length) };
+  }
+  // Legacy bare EVM address
+  return { chain: "base", address: stored };
+}
+
+function walletsMatch(
+  stored: string,
+  wallet: string,
+  chain: ChainMode,
+): boolean {
+  const target = journalWalletId(wallet, chain);
+  if (stored === target) return true;
+  if (chain === "base") {
+    const legacy = normalizeAddress(wallet, "base");
+    return stored.toLowerCase() === legacy || stored === `base:${legacy}`;
+  }
+  return false;
+}
+
+function tokenKey(address: string, chain: ChainMode): string {
+  return normalizeAddress(address, chain);
+}
+
 function readAll(): TradeRecord[] {
   if (typeof window === "undefined") return [];
   try {
@@ -53,12 +99,14 @@ function writeAll(rows: TradeRecord[]) {
   localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 500)));
 }
 
-export function listTrades(wallet?: string): TradeRecord[] {
+export function listTrades(
+  wallet?: string,
+  chain: ChainMode = "base",
+): TradeRecord[] {
   const all = readAll();
   if (!wallet) return all;
-  const w = wallet.toLowerCase();
   return all
-    .filter((t) => t.wallet.toLowerCase() === w)
+    .filter((t) => walletsMatch(t.wallet, wallet, chain))
     .sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
@@ -69,28 +117,33 @@ export function recordTrade(
   input: Omit<TradeRecord, "id" | "createdAt"> & {
     createdAt?: string;
     id?: string;
+    chain?: ChainMode;
   },
 ): TradeRecord {
+  const chain = input.chain ?? parseJournalWallet(input.wallet).chain;
+  const walletRaw = input.wallet.includes(":")
+    ? input.wallet
+    : journalWalletId(input.wallet, chain);
+
   const row: TradeRecord = {
     ...input,
     id:
       input.id ??
       `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-    wallet: input.wallet.toLowerCase(),
-    tokenAddress: input.tokenAddress.toLowerCase(),
+    wallet: walletRaw,
+    tokenAddress: tokenKey(input.tokenAddress, chain),
+    chain,
     createdAt: input.createdAt ?? new Date().toISOString(),
   };
   const all = readAll();
-  // de-dupe by tx + token + side (Basescan can emit both directions)
   const dup = all.find(
     (t) =>
       t.txHash &&
       t.txHash === row.txHash &&
-      t.tokenAddress === row.tokenAddress &&
+      tokenKey(t.tokenAddress, t.chain ?? "base") === row.tokenAddress &&
       t.side === row.side,
   );
   if (dup) {
-    // Prefer row with more USD notional / image metadata
     const merged: TradeRecord = {
       ...dup,
       ...row,
@@ -102,6 +155,7 @@ export function recordTrade(
         row.stockSymbol !== "-" ? row.stockSymbol : dup.stockSymbol,
       name: row.name || dup.name,
       symbol: row.symbol || dup.symbol,
+      chain: row.chain || dup.chain,
     };
     const next = all.map((t) => (t.id === dup.id ? merged : t));
     writeAll(next);
@@ -123,9 +177,10 @@ export function mergeRemoteTrades(rows: TradeRecord[]): number {
   return added;
 }
 
-export function clearTrades(wallet: string) {
-  const w = wallet.toLowerCase();
-  writeAll(readAll().filter((t) => t.wallet.toLowerCase() !== w));
+export function clearTrades(wallet: string, chain: ChainMode = "base") {
+  writeAll(
+    readAll().filter((t) => !walletsMatch(t.wallet, wallet, chain)),
+  );
 }
 
 /** Build open positions from fills + live marks. */
@@ -149,14 +204,14 @@ export function buildPositions(
 
   const map = new Map<string, Acc>();
 
-  // oldest first for FIFO-ish realized
   const chrono = [...trades].sort(
     (a, b) =>
       new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
   );
 
   for (const t of chrono) {
-    const key = t.tokenAddress.toLowerCase();
+    const chain = t.chain ?? "base";
+    const key = tokenKey(t.tokenAddress, chain);
     let row = map.get(key);
     if (!row) {
       row = {
@@ -198,7 +253,10 @@ export function buildPositions(
 
   return [...map.values()]
     .map((r) => {
-      const mark = marks[r.tokenAddress] ?? 0;
+      const mark =
+        marks[r.tokenAddress] ??
+        marks[r.tokenAddress.toLowerCase()] ??
+        0;
       const valueUsd = r.amount * mark;
       const unrealizedPnlUsd = valueUsd - r.costUsd;
       return {
@@ -234,18 +292,23 @@ export function buildPnlSeries(
     let value = 0;
     let holdCost = 0;
     for (const [addr, amt] of holdings) {
-      const mark = marks[addr] ?? 0;
+      const mark = marks[addr] ?? marks[addr.toLowerCase()] ?? 0;
       value += amt * mark;
       holdCost += cost.get(addr) ?? 0;
     }
     const unrealized = value - holdCost;
-    points.push({ t: ts, value: value + Math.max(0, realized), pnl: realized + unrealized });
+    points.push({
+      t: ts,
+      value: value + Math.max(0, realized),
+      pnl: realized + unrealized,
+    });
   };
 
   snapshot(new Date(chrono[0]!.createdAt).getTime() / 1000 - 3600);
 
   for (const tr of chrono) {
-    const addr = tr.tokenAddress.toLowerCase();
+    const chain = tr.chain ?? "base";
+    const addr = tokenKey(tr.tokenAddress, chain);
     const amt = holdings.get(addr) ?? 0;
     const c = cost.get(addr) ?? 0;
 
@@ -263,7 +326,6 @@ export function buildPnlSeries(
     snapshot(new Date(tr.createdAt).getTime() / 1000);
   }
 
-  // live tip
   snapshot(Math.floor(Date.now() / 1000));
   return points;
 }

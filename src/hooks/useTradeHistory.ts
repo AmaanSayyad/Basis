@@ -11,32 +11,44 @@ import {
   type TradeRecord,
 } from "@/lib/trade-history";
 import { fetchBasescanTradesClient } from "@/lib/wallet-history-client";
+import { isSolanaAddress, type ChainMode } from "@/lib/chain-mode";
+import { useChainMode } from "./useChainMode";
 import { usePairs } from "./usePairs";
 
-export function useTradeHistory(wallet?: string) {
+export function useTradeHistory(wallet?: string, chainHint?: ChainMode) {
+  const { chainMode } = useChainMode();
+  const chain: ChainMode =
+    chainHint ??
+    (wallet && isSolanaAddress(wallet) ? "solana" : chainMode);
+
   const [trades, setTrades] = useState<TradeRecord[]>([]);
   const [tick, setTick] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
-  const { data } = usePairs({ sort: "trending" });
+  const { data } = usePairs({ sort: "trending", chain });
 
   const refresh = useCallback(() => {
-    setTrades(listTrades(wallet));
+    setTrades(listTrades(wallet, chain));
     setTick((n) => n + 1);
-  }, [wallet]);
+  }, [wallet, chain]);
 
   const syncFromChain = useCallback(async () => {
     if (!wallet) return { added: 0 };
     setSyncing(true);
     setSyncError(null);
     try {
-      // 1) Browser → Basescan (custom + o1 tokens)
+      if (chain === "solana") {
+        // Journal-first for Solana; optional future RPC signature sync.
+        refresh();
+        setLastSyncAt(new Date().toISOString());
+        return { added: 0 };
+      }
+
       const scanned = await fetchBasescanTradesClient(wallet).catch(
         () => [] as TradeRecord[],
       );
 
-      // 2) Server → o1 activity when API key is configured
       let remote: TradeRecord[] = [];
       try {
         const res = await fetch(
@@ -52,14 +64,10 @@ export function useTradeHistory(wallet?: string) {
         /* optional */
       }
 
-      const added =
-        mergeRemoteTrades(scanned) + mergeRemoteTrades(remote);
+      const added = mergeRemoteTrades(scanned) + mergeRemoteTrades(remote);
       refresh();
       window.dispatchEvent(new Event("basis-trades"));
       setLastSyncAt(new Date().toISOString());
-      if (!scanned.length && !remote.length) {
-        setSyncError(null);
-      }
       return { added };
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Sync failed";
@@ -68,7 +76,7 @@ export function useTradeHistory(wallet?: string) {
     } finally {
       setSyncing(false);
     }
-  }, [wallet, refresh]);
+  }, [wallet, chain, refresh]);
 
   useEffect(() => {
     refresh();
@@ -83,23 +91,24 @@ export function useTradeHistory(wallet?: string) {
     };
   }, [refresh]);
 
-  // Auto-sync once per wallet so external / prior fills show up
   useEffect(() => {
     if (!wallet) return;
     void syncFromChain();
-  }, [wallet]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wallet, chain]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const marks = useMemo(() => {
     const m: Record<string, number> = {};
     for (const p of data?.pairs ?? []) {
-      m[p.address.toLowerCase()] = p.priceUsd;
+      const key = chain === "solana" ? p.address : p.address.toLowerCase();
+      m[key] = p.priceUsd;
     }
     for (const t of trades) {
-      const k = t.tokenAddress.toLowerCase();
+      const k =
+        chain === "solana" ? t.tokenAddress : t.tokenAddress.toLowerCase();
       if (m[k] == null && t.priceUsd > 0) m[k] = t.priceUsd;
     }
     return m;
-  }, [data?.pairs, trades]);
+  }, [data?.pairs, trades, chain]);
 
   const positions = useMemo(
     () => buildPositions(trades, marks),
@@ -116,12 +125,12 @@ export function useTradeHistory(wallet?: string) {
 
   const addTrade = useCallback(
     (input: Omit<TradeRecord, "id" | "createdAt">) => {
-      const row = recordTrade(input);
+      const row = recordTrade({ ...input, chain: input.chain ?? chain });
       refresh();
       window.dispatchEvent(new Event("basis-trades"));
       return row;
     },
-    [refresh],
+    [refresh, chain],
   );
 
   return {
@@ -136,5 +145,6 @@ export function useTradeHistory(wallet?: string) {
     syncing,
     syncError,
     lastSyncAt,
+    chain,
   };
 }

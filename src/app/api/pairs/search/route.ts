@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchO1Token, searchO1TokensDetailed } from "@/lib/o1";
 import { normalizeContractQuery } from "@/lib/o1-search-local";
+import { searchDexScreener } from "@/lib/dexscreener";
+import { isSolanaAddress } from "@/lib/chain-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,28 @@ export async function GET(req: NextRequest) {
     const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
     if (!q) {
       return NextResponse.json({ pairs: [], q: "" });
+    }
+
+    const chainParam = req.nextUrl.searchParams.get("chain");
+    const chain =
+      chainParam === "solana" || isSolanaAddress(q) ? "solana" : "base";
+
+    if (chain === "solana") {
+      const limit = Number(req.nextUrl.searchParams.get("limit") ?? "25");
+      const pairs = await searchDexScreener(
+        q,
+        Math.min(Number.isFinite(limit) && limit > 0 ? limit : 25, 25),
+        "solana",
+      );
+      return NextResponse.json({
+        pairs,
+        q,
+        chain: "solana",
+        market: "all",
+        degraded: false,
+        invalidAddress: false,
+        fetchedAt: new Date().toISOString(),
+      });
     }
 
     const marketParam = req.nextUrl.searchParams.get("market");
@@ -34,8 +58,9 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
-      pairs,
+      pairs: pairs.map((p) => ({ ...p, chain: "base" as const })),
       q,
+      chain: "base",
       market,
       degraded: Boolean(degraded),
       invalidAddress: Boolean(invalidAddress && pairs.length === 0),

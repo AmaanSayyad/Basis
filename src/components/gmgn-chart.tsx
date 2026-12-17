@@ -3,40 +3,42 @@
 import { useEffect, useState } from "react";
 import { gmgnChartUrl } from "@/lib/tradingview";
 import { cn } from "@/lib/utils";
+import type { ChainMode } from "@/lib/chain-mode";
 
-function dexScreenerEmbedUrl(tokenAddress: string) {
-  return `https://dexscreener.com/base/${tokenAddress}?embed=1&theme=dark&trades=0&info=0`;
+function dexScreenerEmbedUrl(tokenAddress: string, chain: ChainMode) {
+  const path = chain === "solana" ? "solana" : "base";
+  return `https://dexscreener.com/${path}/${tokenAddress}?embed=1&theme=dark&trades=0&info=0`;
 }
 
 /**
- * Token price chart for launches without a TradingView equity.
- * Tries GMGN kline first; falls back to DexScreener if the embed stays blank.
+ * Token price chart. Tries GMGN kline first; falls back to DexScreener.
  */
 export function GmgnChart({
   tokenAddress,
   symbol,
   className,
   height = 560,
+  chain = "base",
 }: {
   tokenAddress: string;
   symbol?: string;
   className?: string;
   height?: number;
+  chain?: ChainMode;
 }) {
   const [ready, setReady] = useState(false);
   const [source, setSource] = useState<"gmgn" | "dex">("gmgn");
 
   const src =
     source === "gmgn"
-      ? gmgnChartUrl(tokenAddress)
-      : dexScreenerEmbedUrl(tokenAddress);
+      ? gmgnChartUrl(tokenAddress, { chain })
+      : dexScreenerEmbedUrl(tokenAddress, chain);
 
   useEffect(() => {
     setReady(false);
     setSource("gmgn");
-  }, [tokenAddress]);
+  }, [tokenAddress, chain]);
 
-  // GMGN Base embeds are often CF-blocked; swap to DexScreener if no load.
   useEffect(() => {
     if (source !== "gmgn" || ready) return;
     const t = setTimeout(() => {
@@ -44,7 +46,7 @@ export function GmgnChart({
       setSource("dex");
     }, 4500);
     return () => clearTimeout(t);
-  }, [source, ready, tokenAddress]);
+  }, [source, ready, tokenAddress, chain]);
 
   return (
     <div

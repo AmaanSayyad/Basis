@@ -1,7 +1,7 @@
 import type { BasisPair } from "./types";
+import { isEvmAddress, isSolanaAddress } from "./chain-mode";
 
 const DS = "https://api.dexscreener.com/latest/dex";
-const ADDR_RE = /^0x[a-fA-F0-9]{40}$/i;
 
 type DsToken = {
   address: string;
@@ -35,30 +35,45 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-function quoteDecimals(symbol: string): number {
+function quoteDecimals(symbol: string, chain: "base" | "solana"): number {
   const s = symbol.toUpperCase();
   if (s === "USDC" || s === "USDbC" || s === "USDT" || s === "DAI") return 6;
   if (s === "WETH" || s === "ETH") return 18;
+  if (s === "SOL" || s === "WSOL") return 9;
+  if (chain === "solana") return 9;
   // Coinbase tokenized stocks on Base typically use 8
   if (/^[A-Z]{1,5}$/.test(s) && !["USD", "EUR"].includes(s)) return 8;
   return 18;
 }
 
-/** Pick the deepest Base pool for a token (token as base preferred). */
-export function pickBestBasePair(
+function tokenDecimals(chain: "base" | "solana"): number {
+  return chain === "solana" ? 9 : 18;
+}
+
+function addrKey(address: string, chain: "base" | "solana"): string {
+  return chain === "solana" ? address : address.toLowerCase();
+}
+
+/** Pick the deepest pool on a given chain (token as base preferred). */
+export function pickBestPair(
   pairs: DsPair[],
+  chain: "base" | "solana",
   tokenAddress?: string,
 ): DsPair | null {
-  const want = tokenAddress?.toLowerCase();
-  const baseOnly = pairs.filter((p) => p.chainId === "base");
-  if (!baseOnly.length) return null;
+  const want = tokenAddress
+    ? chain === "solana"
+      ? tokenAddress
+      : tokenAddress.toLowerCase()
+    : undefined;
+  const chainOnly = pairs.filter((p) => p.chainId === chain);
+  if (!chainOnly.length) return null;
 
-  const scored = baseOnly
+  const scored = chainOnly
     .map((p) => {
       const liq = num(p.liquidity?.usd);
-      const isBase =
-        !want || p.baseToken.address.toLowerCase() === want ? 1 : 0;
-      const isQuoteStable = /^(USDC|USDbC|USDT|DAI|WETH|ETH)$/i.test(
+      const baseAddr = addrKey(p.baseToken.address, chain);
+      const isBase = !want || baseAddr === want ? 1 : 0;
+      const isQuoteStable = /^(USDC|USDbC|USDT|DAI|WETH|ETH|SOL|WSOL)$/i.test(
         p.quoteToken.symbol,
       )
         ? 1
@@ -70,16 +85,32 @@ export function pickBestBasePair(
   return scored[0]?.p ?? null;
 }
 
-export function dsPairToBasisPair(p: DsPair, tokenAddress?: string): BasisPair {
-  const want = tokenAddress?.toLowerCase();
+/** @deprecated use pickBestPair(..., "base") */
+export function pickBestBasePair(
+  pairs: DsPair[],
+  tokenAddress?: string,
+): DsPair | null {
+  return pickBestPair(pairs, "base", tokenAddress);
+}
+
+export function dsPairToBasisPair(
+  p: DsPair,
+  tokenAddress?: string,
+): BasisPair {
+  const chain: "base" | "solana" = p.chainId === "solana" ? "solana" : "base";
+  const want = tokenAddress
+    ? chain === "solana"
+      ? tokenAddress
+      : tokenAddress.toLowerCase()
+    : undefined;
   const asBase =
-    !want || p.baseToken.address.toLowerCase() === want
+    !want || addrKey(p.baseToken.address, chain) === want
       ? p.baseToken
-      : p.quoteToken.address.toLowerCase() === want
+      : addrKey(p.quoteToken.address, chain) === want
         ? p.quoteToken
         : p.baseToken;
   const asQuote =
-    asBase.address.toLowerCase() === p.baseToken.address.toLowerCase()
+    addrKey(asBase.address, chain) === addrKey(p.baseToken.address, chain)
       ? p.quoteToken
       : p.baseToken;
 
@@ -92,17 +123,18 @@ export function dsPairToBasisPair(p: DsPair, tokenAddress?: string): BasisPair {
   const created = p.pairCreatedAt
     ? new Date(p.pairCreatedAt).toISOString()
     : new Date().toISOString();
+  const quoteSym = asQuote.symbol.toUpperCase();
 
   return {
-    id: asBase.address.toLowerCase(),
+    id: addrKey(asBase.address, chain),
     address: asBase.address,
     name: asBase.name,
     symbol: asBase.symbol,
-    decimals: 18,
+    decimals: tokenDecimals(chain),
     imageUrl: p.info?.imageUrl,
     stockSymbol: asQuote.symbol,
     stockAddress: asQuote.address,
-    stockDecimals: quoteDecimals(asQuote.symbol),
+    stockDecimals: quoteDecimals(asQuote.symbol, chain),
     market: "external",
     poolId: p.pairAddress,
     createdAt: created,
@@ -114,43 +146,92 @@ export function dsPairToBasisPair(p: DsPair, tokenAddress?: string): BasisPair {
     volume6h: vol6,
     volume24h: vol24,
     trades24h: buys + sells,
-    stockPriceUsd: asQuote.symbol.toUpperCase().includes("USD") ? 1 : 0,
+    stockPriceUsd: (() => {
+      if (quoteSym.includes("USD")) return 1;
+      // Derive quote token USD from pair price / native ratio when available
+      const native = num(p.priceNative);
+      if (priceUsd > 0 && native > 0) return priceUsd / native;
+      return 0;
+    })(),
     basisBps: 0,
     tax: false,
     change24hProxy: num(p.priceChange?.h24),
     source: "dexscreener",
     externalUrl: p.url,
+    chain,
   };
 }
 
 export async function fetchDexScreenerToken(
   address: string,
+  chain: "base" | "solana" = "base",
 ): Promise<BasisPair | null> {
-  if (!ADDR_RE.test(address)) return null;
+  const addr = address.trim();
+  if (chain === "base" && !isEvmAddress(addr)) return null;
+  if (chain === "solana" && !isSolanaAddress(addr)) return null;
+
   try {
-    const res = await fetch(`${DS}/tokens/${address}`, {
+    const res = await fetch(`${DS}/tokens/${addr}`, {
       headers: { Accept: "application/json" },
       next: { revalidate: 30 },
     });
     if (!res.ok) return null;
     const json = (await res.json()) as { pairs?: DsPair[] };
-    const best = pickBestBasePair(json.pairs ?? [], address);
-    return best ? dsPairToBasisPair(best, address) : null;
+    const best = pickBestPair(json.pairs ?? [], chain, addr);
+    return best ? dsPairToBasisPair(best, addr) : null;
   } catch {
     return null;
   }
 }
 
-/** Deduped Base tokens from DexScreener search (best pool each). */
+/** Trending Solana tokens via DexScreener token-boosts / search fallback. */
+export async function fetchSolanaTrending(limit = 25): Promise<BasisPair[]> {
+  try {
+    // token-boosts/top is chain-agnostic; filter solana after
+    const res = await fetch("https://api.dexscreener.com/token-boosts/top/v1", {
+      headers: { Accept: "application/json" },
+      next: { revalidate: 60 },
+    });
+    if (res.ok) {
+      const json = (await res.json()) as Array<{
+        chainId?: string;
+        tokenAddress?: string;
+      }>;
+      const solMints = (Array.isArray(json) ? json : [])
+        .filter((t) => t.chainId === "solana" && t.tokenAddress)
+        .map((t) => t.tokenAddress!)
+        .slice(0, limit);
+
+      const pairs: BasisPair[] = [];
+      for (const mint of solMints) {
+        const one = await fetchDexScreenerToken(mint, "solana");
+        if (one) pairs.push(one);
+        if (pairs.length >= limit) break;
+      }
+      if (pairs.length) return pairs;
+    }
+  } catch {
+    /* fall through */
+  }
+
+  return searchDexScreener("SOL", limit, "solana");
+}
+
+/** Deduped tokens from DexScreener search (best pool each) on one chain. */
 export async function searchDexScreener(
   q: string,
   limit = 25,
+  chain: "base" | "solana" = "base",
 ): Promise<BasisPair[]> {
   const query = q.trim().slice(0, 64);
   if (!query) return [];
 
-  if (ADDR_RE.test(query)) {
-    const one = await fetchDexScreenerToken(query);
+  if (chain === "base" && isEvmAddress(query)) {
+    const one = await fetchDexScreenerToken(query, "base");
+    return one ? [one] : [];
+  }
+  if (chain === "solana" && isSolanaAddress(query)) {
+    const one = await fetchDexScreenerToken(query, "solana");
     return one ? [one] : [];
   }
 
@@ -161,10 +242,10 @@ export async function searchDexScreener(
     });
     if (!res.ok) return [];
     const json = (await res.json()) as { pairs?: DsPair[] };
-    const base = (json.pairs ?? []).filter((p) => p.chainId === "base");
+    const filtered = (json.pairs ?? []).filter((p) => p.chainId === chain);
     const byToken = new Map<string, DsPair>();
-    for (const p of base) {
-      const id = p.baseToken.address.toLowerCase();
+    for (const p of filtered) {
+      const id = addrKey(p.baseToken.address, chain);
       const prev = byToken.get(id);
       if (!prev || num(p.liquidity?.usd) > num(prev.liquidity?.usd)) {
         byToken.set(id, p);

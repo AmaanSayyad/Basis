@@ -32,12 +32,33 @@ export function hasTradingViewEquity(stockSymbol: string): boolean {
   return stockSymbol.trim().toUpperCase() in TV_SYMBOL;
 }
 
-export function gmgnChartUrl(tokenAddress: string, opts?: { interval?: string }) {
+export function gmgnChartUrl(
+  tokenAddress: string,
+  opts?: { interval?: string; chain?: "base" | "solana" },
+) {
   const interval = opts?.interval ?? "15";
-  const addr = tokenAddress.toLowerCase();
-  return `https://www.gmgn.cc/kline/base/${addr}?theme=dark&interval=${interval}`;
+  const chain = opts?.chain ?? "base";
+  const addr = chain === "solana" ? tokenAddress : tokenAddress.toLowerCase();
+  const path = chain === "solana" ? "sol" : "base";
+  return `https://www.gmgn.cc/kline/${path}/${addr}?theme=dark&interval=${interval}`;
 }
 
-export function gmgnTokenUrl(tokenAddress: string) {
+export function gmgnTokenUrl(
+  tokenAddress: string,
+  chain: "base" | "solana" = "base",
+) {
+  if (chain === "solana") {
+    return `https://gmgn.ai/sol/token/${tokenAddress}`;
+  }
   return `https://gmgn.ai/base/token/${tokenAddress.toLowerCase()}`;
+}
+
+export function gmgnAddressUrl(
+  address: string,
+  chain: "base" | "solana" = "base",
+) {
+  if (chain === "solana") {
+    return `https://gmgn.ai/sol/address/${address}`;
+  }
+  return `https://gmgn.ai/base/address/${address.toLowerCase()}`;
 }

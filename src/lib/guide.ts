@@ -18,8 +18,8 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "hero",
     title: "What Basis is",
-    body: "Basis is a trading terminal for stock-paired markets on Base. Discover launches quoted in Coinbase tokenized equities, read the premium or discount versus the quote stock, then confirm swaps in your wallet.",
-    hint: "FOMO-style tape - for token / stock.",
+    body: "Basis is a trading terminal for stock-paired markets on Base, plus a Solana mainnet Jupiter desk. Discover stock pairs or switch networks for community tape, then confirm swaps in your wallet.",
+    hint: "Base stock pairs · Solana Jupiter.",
     target: "hero",
     route: "/",
     placement: "bottom",
@@ -44,8 +44,8 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "session",
     title: "After-hours risk",
-    body: "US cash equities close. Stock-paired markets on Base do not. Session state lives in the header so overnight prints don’t fake you out when cash marks go stale.",
-    hint: "US cash open vs After hours.",
+    body: "On Base, US cash equities close while stock-paired markets do not - the header shows open vs after hours. On Solana it reads Solana mainnet instead.",
+    hint: "US cash open · After hours · Solana mainnet.",
     target: "session",
     route: "/",
     placement: "bottom",
@@ -62,7 +62,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "search",
     title: "Search or paste a CA",
-    body: "Search by symbol or paste any 0x contract. Stock-paired launches stay on the stock-pair rail; unknown Base tokens resolve through DexScreener.",
+    body: "Search by symbol or paste a contract / mint. On Base use 0x addresses; on Solana paste a base58 mint. DexScreener resolves unknown tokens on both chains.",
     target: "search",
     route: "/discover",
     placement: "bottom",
@@ -78,7 +78,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "trade",
     title: "Trade from your wallet",
-    body: "On the token desk, set side and size, then confirm. Stock-paired launches use quote → prepare → wallet steps. External Base tokens use Kyber (approve → swap).",
+    body: "On the token desk, set side and size, then confirm. Stock-paired launches use quote → prepare → wallet. External Base tokens use Kyber. Solana tokens swap via Jupiter (SOL in/out).",
     hint: "Review spender / router before signing.",
     target: "trade",
     route: "/",
@@ -87,7 +87,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "book",
     title: "Your book",
-    body: "Profile tracks portfolio value, open and closed lots, equity curve, and activity. Fills stay in a local journal; Sync merges Basescan history.",
+    body: "Profile tracks portfolio value, open and closed lots, equity curve, and activity. Fills stay in a chain-scoped local journal; Sync merges Basescan on Base (Solana is journal-first with Solscan links).",
     target: "book",
     route: "/profile",
     placement: "bottom",
@@ -95,7 +95,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "connect",
     title: "Connect, then trade",
-    body: "Connect a wallet on Base (8453). Start on Discover, open a pair, read the basis and session, then confirm in wallet. Tokenized stocks are for eligible non-U.S. users only.",
+    body: "Connect on Base (8453) with MetaMask, or switch to Solana and use Phantom / Solflare. Start on Discover, open a pair, then confirm in wallet. Tokenized stocks are for eligible non-U.S. users only.",
     hint: "Not financial advice.",
     target: "connect",
     route: "/discover",

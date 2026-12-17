@@ -14,7 +14,9 @@ import { BasisLogo } from "@/components/basis-logo";
 import { LiveFeed } from "@/components/live-feed";
 import { SideRail, type RailTab } from "@/components/side-rail";
 import { usePairs, useTokenSearch } from "@/hooks/usePairs";
+import { useChainMode } from "@/hooks/useChainMode";
 import { useWatchlist } from "@/hooks/useWatchlist";
+import { isSolanaAddress } from "@/lib/chain-mode";
 import { stockLogoUrl } from "@/lib/logos";
 import {
   filterPairsLocally,
@@ -24,11 +26,12 @@ import { cn, formatUsd } from "@/lib/utils";
 
 const STOCKS = ["ALL", "NVDA", "ANT", "TSLA", "AAPL", "META", "AMZN", "MSTR"] as const;
 const LISTS = ["Trending", "New", "Watchlist"] as const;
-const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
+const EVM_ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
 
 export default function DiscoverPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { isSolana, chainMode } = useChainMode();
   const [list, setList] = useState<(typeof LISTS)[number]>("Trending");
   const [stock, setStock] = useState<string>("ALL");
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
@@ -53,31 +56,49 @@ export default function DiscoverPage() {
 
   const searching = debouncedQuery.length >= 1;
   const { data, isLoading, isFetching, isError, error, refetch } = usePairs({
-    stock: stock === "ALL" ? undefined : stock,
+    stock: isSolana ? undefined : stock === "ALL" ? undefined : stock,
     sort: list === "New" ? "newest" : "trending",
+    chain: chainMode,
   });
   const { data: searchPayload, isFetching: isSearching } = useTokenSearch(
     debouncedQuery,
     searching,
+    chainMode,
   );
   const { ids, toggle, has } = useWatchlist();
 
   const pairs = useMemo(() => {
     if (searching) {
-      const { candidates } = normalizeContractQuery(debouncedQuery);
+      const addrKey = (a: string) =>
+        isSolana || isSolanaAddress(a) ? a : a.toLowerCase();
+      const { candidates } = isSolana
+        ? { candidates: [] as string[] }
+        : normalizeContractQuery(debouncedQuery);
       const byId = new Map(
-        (searchPayload?.pairs ?? []).map((p) => [p.address.toLowerCase(), p]),
+        (searchPayload?.pairs ?? []).map((p) => [addrKey(p.address), p]),
       );
-      // Merge loaded pairs so rate-limit / stock-CA paste still works offline
-      for (const p of filterPairsLocally(
-        data?.pairs ?? [],
-        debouncedQuery,
-        candidates,
-      )) {
-        byId.set(p.address.toLowerCase(), p);
+      if (!isSolana) {
+        for (const p of filterPairsLocally(
+          data?.pairs ?? [],
+          debouncedQuery,
+          candidates,
+        )) {
+          byId.set(addrKey(p.address), p);
+        }
+      } else {
+        const q = debouncedQuery.toLowerCase();
+        for (const p of data?.pairs ?? []) {
+          if (
+            p.symbol.toLowerCase().includes(q) ||
+            p.name.toLowerCase().includes(q) ||
+            p.address === debouncedQuery
+          ) {
+            byId.set(addrKey(p.address), p);
+          }
+        }
       }
       let rows = [...byId.values()];
-      if (stock !== "ALL") {
+      if (!isSolana && stock !== "ALL") {
         rows = rows.filter(
           (p) => p.stockSymbol.toUpperCase() === stock.toUpperCase(),
         );
@@ -101,6 +122,7 @@ export default function DiscoverPage() {
     ids,
     stock,
     minVol,
+    isSolana,
   ]);
 
   const watchedPairs = useMemo(
@@ -127,11 +149,12 @@ export default function DiscoverPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-xl font-bold tracking-tight sm:text-3xl"
               >
-                Discover stock pairs
+                {isSolana ? "Discover Solana tape" : "Discover stock pairs"}
               </motion.h1>
               <p className="mt-1.5 text-sm text-[var(--fog)]">
-                Live stock-paired launches quoted against Base tokenized stocks - scan basis,
-                volume, and flow.
+                {isSolana
+                  ? "Community and pump-style Solana tokens via DexScreener - swap with Jupiter."
+                  : "Live stock-paired launches quoted against Base tokenized stocks - scan basis, volume, and flow."}
                 {isFetching && (
                   <span className="ml-2 mono text-[10px] text-[var(--base-cerulean)]">
                     syncing
@@ -183,7 +206,7 @@ export default function DiscoverPage() {
                 onKeyDown={(e) => {
                   if (e.key !== "Enter") return;
                   const q = query.trim();
-                  if (ADDR_RE.test(q)) {
+                  if (EVM_ADDR_RE.test(q) || isSolanaAddress(q)) {
                     router.push(`/token/${q}`);
                     return;
                   }
@@ -191,10 +214,15 @@ export default function DiscoverPage() {
                     q ? `/discover?q=${encodeURIComponent(q)}` : "/discover",
                   );
                 }}
-                placeholder="Search any token - symbol, name, or 0x contract"
+                placeholder={
+                  isSolana
+                    ? "Search mint or symbol on Solana"
+                    : "Search any token - symbol, name, or 0x contract"
+                }
                 className="w-full rounded-full border border-[var(--line)] bg-[var(--gray-0)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[var(--base-blue-ui)]"
               />
             </div>
+            {!isSolana && (
             <div data-guide="stocks" className="scroll-x-mobile -mx-1 px-1">
               {STOCKS.map((s) => {
                 const active = stock === s;
@@ -230,6 +258,7 @@ export default function DiscoverPage() {
                 );
               })}
             </div>
+            )}
           </div>
 
           <div className="mb-4 flex flex-col gap-2 text-xs text-[var(--steel)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
@@ -256,7 +285,10 @@ export default function DiscoverPage() {
               {pairs.length} {searching ? "results" : "pairs"}
               {searching && isSearching ? " · searching" : ""}
               {!searching && isFetching ? " · syncing" : ""}
-              {data?.marketOpen === false ? " · after hours risk on" : ""}
+              {!isSolana && data?.marketOpen === false
+                ? " · after hours risk on"
+                : ""}
+              {isSolana ? " · Solana mainnet" : ""}
             </span>
           </div>
 
@@ -298,17 +330,29 @@ export default function DiscoverPage() {
                   <BasisLogo size={28} className="mb-4 opacity-80" alt="" />
                   <p className="text-sm font-medium text-white">
                     {searching && searchPayload?.invalidAddress
-                      ? "That doesn’t look like a valid contract."
+                      ? isSolana
+                        ? "That doesn’t look like a valid mint."
+                        : "That doesn’t look like a valid contract."
                       : searching
-                        ? "No Base tokens match this search."
-                        : "No stock-paired launches match these filters."}
+                        ? isSolana
+                          ? "No Solana tokens match this search."
+                          : "No Base tokens match this search."
+                        : isSolana
+                          ? "No Solana tokens match these filters."
+                          : "No stock-paired launches match these filters."}
                   </p>
                   <p className="mt-2 max-w-sm text-xs text-[var(--steel)]">
                     {searching && searchPayload?.invalidAddress
-                      ? "Paste a full 0x address with 40 hex characters (check for an extra 0)."
+                      ? isSolana
+                        ? "Paste a full base58 mint (32–44 characters)."
+                        : "Paste a full 0x address with 40 hex characters (check for an extra 0)."
                       : searching
-                        ? "Try a symbol (NOCK, ENERGY…) or paste any Base 0x contract - we resolve via stock-pair index and DexScreener."
-                        : "Clear search, switch stock filter to ALL, or lower min volume."}
+                        ? isSolana
+                          ? "Try a symbol or paste any Solana mint - we resolve via DexScreener."
+                          : "Try a symbol (NOCK, ENERGY…) or paste any Base 0x contract - we resolve via stock-pair index and DexScreener."
+                        : isSolana
+                          ? "Clear search or lower min volume."
+                          : "Clear search, switch stock filter to ALL, or lower min volume."}
                   </p>
                   <button
                     type="button"
