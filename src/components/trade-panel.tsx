@@ -197,6 +197,27 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
     reset();
   }, [payAsset]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ETH→stock route blocked - flip Pay with to the paired stock so retry works.
+  useEffect(() => {
+    if (
+      !error ||
+      payAsset !== "eth" ||
+      side !== "buy" ||
+      external
+    ) {
+      return;
+    }
+    const lower = error.toLowerCase();
+    if (
+      lower.includes("quote protection") ||
+      lower.includes("paired-asset") ||
+      lower.includes("eth route unavailable") ||
+      lower.includes(`switch pay with to ${pair.stockSymbol.toLowerCase()}`)
+    ) {
+      setPayAsset("stock");
+    }
+  }, [error, payAsset, side, external, pair.stockSymbol]);
+
   const pctRaw = useMemo(() => {
     if (inputMode !== "pct" || !bal?.value || !(pctAmount > 0)) return null;
     try {
@@ -349,7 +370,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--signal-dim)]/40 px-3.5 py-2.5">
             <p className="text-[11px] leading-relaxed text-[var(--fog)]">
               {externalPayEth
-                ? "MetaMask pays ETH on Base. Confirm the swap in your wallet — nothing else to set up."
+                ? "MetaMask pays ETH on Base. Confirm the swap in your wallet - nothing else to set up."
                 : "Routes on Base DEXes. Confirm approve + swap in MetaMask."}
             </p>
           </div>
@@ -601,7 +622,7 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
           <Meta
             label={`${pair.stockSymbol} spot`}
             value={
-              pair.stockPriceUsd > 0 ? formatUsd(pair.stockPriceUsd) : "—"
+              pair.stockPriceUsd > 0 ? formatUsd(pair.stockPriceUsd) : "-"
             }
           />
           <Meta label="Liquidity" value={formatUsd(pair.liquidityUsd)} />

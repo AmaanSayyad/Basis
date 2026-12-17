@@ -81,7 +81,16 @@ function isExternalPair(pair: BasisPair) {
   return pair.source === "dexscreener" || pair.market === "external";
 }
 
-function friendlyTradeError(e: unknown): string {
+function isQuoteProtectionError(msg: string): boolean {
+  const lower = msg.toLowerCase();
+  return (
+    lower.includes("quote protection") ||
+    lower.includes("paired-asset settlement") ||
+    lower.includes("paired asset settlement")
+  );
+}
+
+function friendlyTradeError(e: unknown, stockSymbol?: string): string {
   const raw =
     e instanceof Error
       ? e.message
@@ -99,7 +108,12 @@ function friendlyTradeError(e: unknown): string {
     (e as { code?: number | string })?.code === 4001 ||
     (e as { cause?: { code?: number } })?.cause?.code === 4001
   ) {
-    return "You cancelled the transaction in your wallet.";
+    return "You cancelled in MetaMask. Tap Buy again when ready.";
+  }
+
+  if (isQuoteProtectionError(raw)) {
+    const stock = stockSymbol || "the paired stock";
+    return `ETH route unavailable for this size. Switch Pay with to ${stock} and try again.`;
   }
 
   if (lower.includes("insufficient funds")) {
@@ -302,7 +316,7 @@ export function useSwapTrade(pair: BasisPair) {
         throw new Error("RPC client unavailable");
       }
 
-      // Native ETH — MetaMask pays `value`; no ERC-20 approve.
+      // Native ETH - MetaMask pays `value`; no ERC-20 approve.
       if (!isNativeEthAddress(tokenIn)) {
         const allowance = await publicClient.readContract({
           address: tokenIn,
@@ -370,7 +384,12 @@ export function useSwapTrade(pair: BasisPair) {
       side: SwapSide,
       usdAmount: number,
       slippagePct: number,
-      opts?: { amountInRaw?: string; settlementToken?: string },
+      opts?: {
+        amountInRaw?: string;
+        settlementToken?: string;
+        /** Internal: already fell back from ETH settlement. */
+        stockFallback?: boolean;
+      },
     ) => {
       if (!isConnected || !address) {
         throw new Error("Connect a wallet on Base to trade");
@@ -380,12 +399,13 @@ export function useSwapTrade(pair: BasisPair) {
         await switchChainAsync({ chainId: base.id });
       }
 
-      const payEth =
+      let settlementToken = opts?.settlementToken;
+      let payEth =
         side === "buy" &&
-        Boolean(opts?.settlementToken) &&
-        /^0x0{40}$/i.test(opts!.settlementToken!);
+        Boolean(settlementToken) &&
+        /^0x0{40}$/i.test(settlementToken!);
 
-      const amountInRaw = opts?.amountInRaw
+      let amountInRaw = opts?.amountInRaw
         ? opts.amountInRaw
         : payEth
           ? (() => {
@@ -397,19 +417,42 @@ export function useSwapTrade(pair: BasisPair) {
       const slippageBps = Math.round(slippagePct * 100);
 
       setStatus("quoting");
-      const { quote: q } = await postJson<{ quote: SwapQuote }>(
-        "/api/swaps/quote",
-        {
-          wallet: address,
-          tokenAddress: pair.address,
-          side,
-          amountInRaw,
-          slippageBps,
-          ...(opts?.settlementToken
-            ? { settlementToken: opts.settlementToken }
-            : {}),
-        },
-      );
+      let q: SwapQuote;
+      try {
+        ({ quote: q } = await postJson<{ quote: SwapQuote }>(
+          "/api/swaps/quote",
+          {
+            wallet: address,
+            tokenAddress: pair.address,
+            side,
+            amountInRaw,
+            slippageBps,
+            ...(settlementToken ? { settlementToken } : {}),
+          },
+        ));
+      } catch (quoteErr) {
+        // ETH→stock→token often fails quote protection (tiny size / after cancel).
+        // Fall back once to paired-asset (stock) settlement.
+        const qMsg =
+          quoteErr instanceof Error ? quoteErr.message : String(quoteErr);
+        if (payEth && isQuoteProtectionError(qMsg) && !opts?.stockFallback) {
+          settlementToken = undefined;
+          payEth = false;
+          amountInRaw = usdToAmountInRaw(pair, side, usdAmount).amountInRaw;
+          ({ quote: q } = await postJson<{ quote: SwapQuote }>(
+            "/api/swaps/quote",
+            {
+              wallet: address,
+              tokenAddress: pair.address,
+              side,
+              amountInRaw,
+              slippageBps,
+            },
+          ));
+        } else {
+          throw quoteErr;
+        }
+      }
       setQuote(q);
 
       const blocking = (q.issues || []).filter((i) => i.severity === "blocking");
@@ -569,7 +612,7 @@ export function useSwapTrade(pair: BasisPair) {
           await executeO1(side, usdAmount, slippagePct, opts);
         }
       } catch (e) {
-        const msg = friendlyTradeError(e);
+        const msg = friendlyTradeError(e, pair.stockSymbol);
         setError(msg);
         setStatus("error");
         trackEvent("trade_fail", {
