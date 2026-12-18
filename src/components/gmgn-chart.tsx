@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { gmgnChartUrl } from "@/lib/tradingview";
+import { cn } from "@/lib/utils";
+
+function dexScreenerEmbedUrl(tokenAddress: string) {
+  return `https://dexscreener.com/base/${tokenAddress}?embed=1&theme=dark&trades=0&info=0`;
+}
+
+/**
+ * Token price chart for launches without a TradingView equity.
+ * Tries GMGN kline first; falls back to DexScreener if the embed stays blank.
+ */
+export function GmgnChart({
+  tokenAddress,
+  symbol,
+  className,
+  height = 560,
+}: {
+  tokenAddress: string;
+  symbol?: string;
+  className?: string;
+  height?: number;
+}) {
+  const [ready, setReady] = useState(false);
+  const [source, setSource] = useState<"gmgn" | "dex">("gmgn");
+
+  const src =
+    source === "gmgn"
+      ? gmgnChartUrl(tokenAddress)
+      : dexScreenerEmbedUrl(tokenAddress);
+
+  useEffect(() => {
+    setReady(false);
+    setSource("gmgn");
+  }, [tokenAddress]);
+
+  // GMGN Base embeds are often CF-blocked; swap to DexScreener if no load.
+  useEffect(() => {
+    if (source !== "gmgn" || ready) return;
+    const t = setTimeout(() => {
+      setReady(false);
+      setSource("dex");
+    }, 4500);
+    return () => clearTimeout(t);
+  }, [source, ready, tokenAddress]);
+
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-2xl border border-[var(--line)] bg-black",
+        className,
+      )}
+      style={{ height }}
+    >
+      {!ready && (
+        <div className="absolute inset-0 z-[1] flex items-center justify-center bg-black">
+          <div className="flex flex-col items-center gap-2">
+            <div className="h-8 w-8 animate-pulse rounded-md bg-[var(--gray-10)]" />
+            <span className="mono text-[10px] text-[var(--steel)]">
+              Loading {symbol ?? "token"} chart…
+            </span>
+          </div>
+        </div>
+      )}
+      <iframe
+        key={src}
+        src={src}
+        title={`${symbol ?? "Token"} · ${source === "gmgn" ? "GMGN" : "DexScreener"}`}
+        loading="eager"
+        referrerPolicy="no-referrer-when-downgrade"
+        allow="clipboard-write; fullscreen"
+        className={cn(
+          "block h-full w-full border-0 transition-opacity duration-300",
+          ready ? "opacity-100" : "opacity-0",
+        )}
+        style={{ height }}
+        onLoad={() => setReady(true)}
+        onError={() => {
+          if (source === "gmgn") {
+            setReady(false);
+            setSource("dex");
+          }
+        }}
+      />
+    </div>
+  );
+}
