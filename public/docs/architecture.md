@@ -2,7 +2,8 @@
 
 Stock-pair trading terminal on Base — system context, component map, data & trade flows.
 
-**Live:** [basisbrown.xyz](https://basisbrown.xyz) · **Repo:** [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)
+**Live:** [basisbrown.xyz](https://basisbrown.xyz) · **Repo:** [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)  
+**Token `$BASISSOL`:** CA `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump` · Pair `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W` · [pump.fun](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump)
 
 Related: [Litepaper](./litepaper.md) · [Pitch deck](./pitch-deck.html) · [README](../README.md) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)
 
@@ -508,6 +509,19 @@ flowchart TB
 - Keys never leave the wallet; Basis never signs.
 - Review spender / router in the wallet UI before confirm.
 - Do not commit `.env.local`.
+
+---
+
+## 17. Token details
+
+| Field | Value |
+|-------|--------|
+| Ticker | `$BASISSOL` |
+| Name | Basis |
+| Chain | Solana |
+| CA | `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump` |
+| Pair | `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W` |
+| Live | [pump.fun](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump) |
 
 ---
 

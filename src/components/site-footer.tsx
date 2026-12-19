@@ -1,10 +1,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { CopyCa } from "@/components/copy-ca";
 import {
   DEXSCREENER_BASE_URL,
   DISCORD_URL,
   GITHUB_REPO_URL,
   TELEGRAM_URL,
+  TOKEN_CA,
+  TOKEN_DEXSCREENER_URL,
+  TOKEN_PAIR,
+  TOKEN_PUMP_URL,
+  TOKEN_SOLSCAN_URL,
+  TOKEN_TICKER,
   X_URL,
 } from "@/lib/links";
 
@@ -23,7 +30,10 @@ const resources = [
 ];
 
 const community = [
-  { label: "DexScreener", href: DEXSCREENER_BASE_URL, external: true },
+  { label: "pump.fun $BASISSOL", href: TOKEN_PUMP_URL, external: true },
+  { label: "DexScreener pair", href: TOKEN_DEXSCREENER_URL, external: true },
+  { label: "Solscan CA", href: TOKEN_SOLSCAN_URL, external: true },
+  { label: "DexScreener Base", href: DEXSCREENER_BASE_URL, external: true },
 ];
 
 function FooterLink({
@@ -171,10 +181,39 @@ export function SiteFooter() {
               <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
               All Systems Operational
             </div>
-            <p className="mb-5 text-sm leading-relaxed text-[var(--gray-60)]">
+            <p className="mb-4 text-sm leading-relaxed text-[var(--gray-60)]">
               Trade the basis on Base stock pairs and Solana Jupiter tape -
               wallet-native swaps.
             </p>
+            <div className="mb-5 rounded-xl border border-[var(--line)] bg-white/[0.03] p-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                Token {TOKEN_TICKER}
+              </p>
+              <div className="mb-2 flex flex-col gap-1.5">
+                <span className="text-[11px] text-[var(--gray-60)]">CA</span>
+                <CopyCa address={TOKEN_CA} compact className="w-full justify-start" />
+                <span className="text-[11px] text-[var(--gray-60)]">Pair</span>
+                <CopyCa address={TOKEN_PAIR} compact className="w-full justify-start" />
+              </div>
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                <a
+                  href={TOKEN_PUMP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--base-blue-ui)] transition hover:text-white"
+                >
+                  Live on pump.fun
+                </a>
+                <a
+                  href={TOKEN_DEXSCREENER_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--gray-60)] transition hover:text-white"
+                >
+                  DexScreener
+                </a>
+              </div>
+            </div>
             <div className="flex items-center gap-1">
               {socials.map((s) => (
                 <a

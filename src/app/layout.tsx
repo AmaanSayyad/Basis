@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     template: "%s · Basis",
   },
   description:
-    "Trade stock-paired launches on Base and Solana mainnet via Jupiter. Basis meter, after-hours risk, and wallet-native swaps.",
+    "Trade stock-paired launches on Base and Solana mainnet via Jupiter. Basis meter, after-hours risk, and wallet-native swaps. Token $BASISSOL.",
   metadataBase: new URL(SITE_URL),
   applicationName: "Basis",
   authors: [{ name: "Basis", url: SITE_URL }],
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Basis",
     description:
-      "Where stock pairs get a trading desk. Discover, chart, and trade from your wallet on Base and Solana.",
+      "Where stock pairs get a trading desk. Discover, chart, and trade from your wallet on Base and Solana. Token $BASISSOL.",
     type: "website",
     url: SITE_URL,
     siteName: "Basis",
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Basis",
     description:
-      "Where stock pairs get a trading desk. Discover, chart, and trade from your wallet on Base and Solana.",
+      "Where stock pairs get a trading desk. Discover, chart, and trade from your wallet on Base and Solana. Token $BASISSOL.",
     images: [SHARE_IMAGE.url],
   },
   other: {

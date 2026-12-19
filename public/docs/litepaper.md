@@ -4,7 +4,8 @@
 
 Version 0.1 · December 2026  
 **PDF (research paper):** [litepaper.pdf](./litepaper.pdf) · [HTML print layout](./litepaper-paper.html)  
-Live: [basisbrown.xyz](https://basisbrown.xyz) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)
+Live: [basisbrown.xyz](https://basisbrown.xyz) · [GitHub](https://github.com/AmaanSayyad/Basis) · [X](https://x.com/Basisbrown) · [Telegram](https://t.me/basisbrown)  
+Token: **`$BASISSOL`** · CA `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump` · Pair `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W` · [pump.fun](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump)
 
 ---
 
@@ -232,7 +233,7 @@ Treasury policy (v1 intent): fund hosting, API quotas, market-data, and product;
 | **1% protocol fee → Treasury** | Model / enabling | Primary revenue; config in `BASIS_PROTOCOL_FEE_BPS` |
 | Referral / partner links (stock-pair, terminals) | Planned | Additive, not a substitute for the protocol take |
 | Terminal SaaS (alerts, API, pro book) | Planned | Fee discounts or credit against the 1% for pro tiers |
-| Token / flywheel | Later | Utility can rebate or discount the protocol fee |
+| Token / flywheel | `$BASISSOL` live | Flywheel rebate terms unpublished |
 
 **Unit economics (illustrative):** $1M monthly notional through Basis → **$10,000** to Treasury at 1%.
 
@@ -258,7 +259,30 @@ Treasury policy (v1 intent): fund hosting, API quotas, market-data, and product;
 
 ---
 
-## 12. Closing
+## 12. Token details
+
+Official live token: **`$BASISSOL`** on Solana (pump.fun). Treat any other CA as unofficial.
+
+| Field | Value |
+|-------|--------|
+| Name | Basis |
+| Ticker | `$BASISSOL` |
+| Symbol | `BASISSOL` |
+| Chain | Solana |
+| Contract (CA) | `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump` |
+| Pair | `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W` |
+| Decimals | 6 |
+| Total supply | 1,000,000,000 |
+| Mint / freeze | Revoked |
+| Live | [pump.fun](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump) |
+| Pair chart | [DexScreener](https://dexscreener.com/solana/3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W) |
+| Explorer | [Solscan](https://solscan.io/token/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump) |
+
+Holding or trading `$BASISSOL` is not a claim on terminal revenue. Flywheel utility is unpublished.
+
+---
+
+## 13. Closing
 
 Basis exists because **relative value to a stock** is becoming a native onchain behavior on Base — and traders deserve a terminal that speaks that language fluently.
 
@@ -275,4 +299,5 @@ This document is for informational purposes only. Nothing herein is an offer to 
 Product: [basisbrown.xyz](https://basisbrown.xyz)  
 X: [@Basisbrown](https://x.com/Basisbrown)  
 Telegram: [t.me/basisbrown](https://t.me/basisbrown)  
-Source: [github.com/AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)
+Source: [github.com/AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis)  
+Token: **`$BASISSOL`** · CA `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump` · Pair `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W` · [Live](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump)

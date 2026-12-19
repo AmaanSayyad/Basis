@@ -3,7 +3,7 @@
 **Basis is the desk for the basis.**
 
 Stock-pair trading terminal on Base.  
-Solana first for community heat. Token upcoming on pump.fun.  
+Solana first for community heat. Token `$BASISSOL` is live on pump.fun.  
 Building in public. Scaling with conviction.
 
 ---
@@ -141,7 +141,7 @@ flowchart LR
 
 Next.js 16 · Reown / wagmi · Base 8453 · DexScreener · Kyber · GMGN charts · Vercel  
 
-Solana — community + upcoming pump.fun token.  
+Solana: community + live `$BASISSOL` on pump.fun.  
 Base — stock-pair rails and the live desk.
 
 ---
@@ -257,7 +257,10 @@ Illustrative: $1M monthly notional → $10K to Treasury.
 **Next** — Wire 1% → Treasury, alerts, deeper equity marks, Solana wallet surface  
 **Later** — Pro SaaS, public API, optional incentives  
 
-**Token** — Upcoming fair launch on **pump.fun (Solana)**. No VC theater. Community first.
+**Token** — Live **`$BASISSOL`** on **pump.fun (Solana)**.  
+CA: `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump`  
+Pair: `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W`  
+Live: https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump
 
 ---
 
@@ -303,7 +306,8 @@ Confirm in wallet.
 
 Solana for the launch culture.  
 Base for the stock-pair rails.  
-Token upcoming on pump.fun.
+`$BASISSOL` is live on pump.fun.  
+CA: `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump`
 
 If you’ve ever slept under a desk at a hackathon —  
 one weekend can rewrite your whole timeline.

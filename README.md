@@ -6,6 +6,11 @@ Discover, chart, and trade stock-paired launches (and any Base token) from one d
 
 > Live: [basisbrown.xyz](https://basisbrown.xyz) · Repo: [AmaanSayyad/Basis](https://github.com/AmaanSayyad/Basis) · X: [@Basisbrown](https://x.com/Basisbrown) · TG: [t.me/basisbrown](https://t.me/basisbrown)
 
+**Token `$BASISSOL` (Solana / pump.fun)**  
+CA: `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump`  
+Pair: `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W`  
+Live: [pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump) · [DexScreener](https://dexscreener.com/solana/3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W) · [Solscan](https://solscan.io/token/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump)
+
 **Docs:** [Litepaper](./docs/litepaper.md) · [Architecture](./docs/architecture.md) (Mermaid diagrams) · [Pitch deck](./docs/pitch-deck.html) (open HTML in a browser; ←/→ to present)
 
 ---
@@ -256,7 +261,7 @@ Token contract addresses for individual launches are dynamic — paste any `0x` 
 | **1% protocol fee → Basis Treasury** | Model / enabling | 100 bps on notional; `NEXT_PUBLIC_TREASURY_ADDRESS` |
 | Referral / partner links | Planned | launch / terminal partners |
 | Terminal SaaS (pro alerts, API) | Planned | May discount the 1% for pro tiers |
-| Token / flywheel | Post-launch | See §§25–26 — fee rebates / utility |
+| Token / flywheel | Token live (`$BASISSOL`) | See §§25–26. Flywheel terms unpublished. |
 
 ---
 
@@ -386,7 +391,7 @@ flowchart LR
 | Recipient | Basis Treasury on Base |
 | Code | `BASIS_PROTOCOL_FEE_BPS`, `src/lib/fees.ts` |
 
-**Also planned:** partner referrals, pro SaaS (alerts / API) with possible fee discounts, and a later token flywheel that can rebate the protocol fee (§25).
+**Also planned:** partner referrals, pro SaaS (alerts / API) with possible fee discounts. `$BASISSOL` is live; flywheel rebate terms are unpublished (§25).
 
 ---
 
@@ -397,7 +402,7 @@ flowchart LR
 | **Now** | Discover, token desk, stock-pair + Kyber swaps, profile PnL, Vercel deploy |
 | **Next** | Wire 1% fee → Treasury on both rails, alerts, after-hours models, referrals |
 | **Later** | Pro tier, mobile polish, public API, indexed analytics |
-| **Post token** | Flywheel + token details (§§25–26) |
+| **Post token** | `$BASISSOL` live. Flywheel terms unpublished (§§25–26) |
 
 ---
 
@@ -495,11 +500,11 @@ Automated test suite is not the focus of v1; PRs that add Vitest/Playwright cove
 
 ---
 
-## 25. Token flywheel *(add after token launch)*
+## 25. Token flywheel
 
-> Placeholder — fill in when the Basis token is live.
+`$BASISSOL` is live on Solana. Utility, rebates, and demand-sink rules are unpublished. This section stays empty until those terms are specified.
 
-Intended outline:
+Intended outline (not live terms):
 
 - Utility (rebate / discount on the 1% protocol fee, pro unlocks, staking for alerts)
 - Demand sinks (burn / lock on volume tiers)
@@ -508,21 +513,24 @@ Intended outline:
 
 ---
 
-## 26. Token details *(add after token launch)*
+## 26. Token details
 
-> Placeholder — fill in when the Basis token is live.
+Official live token: **`$BASISSOL`**. Treat any other CA as unofficial.
 
 | Field | Value |
 |-------|--------|
-| Name | TBD |
-| Symbol | TBD |
-| Chain | Base |
-| Contract | TBD |
-| Decimals | TBD |
-| Total supply | TBD |
-| Circulating | TBD |
-| Explorers | TBD |
-| Markets | TBD |
+| Name | Basis |
+| Ticker | `$BASISSOL` |
+| Symbol | `BASISSOL` |
+| Chain | Solana |
+| Contract (CA) | `GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump` |
+| Pair | `3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W` |
+| Decimals | 6 |
+| Total supply | 1,000,000,000 |
+| Mint / freeze | Revoked |
+| Live | [pump.fun](https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump) |
+| Explorers | [Solscan](https://solscan.io/token/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump) |
+| Markets | [DexScreener pair](https://dexscreener.com/solana/3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W) |
 
 ---
 
