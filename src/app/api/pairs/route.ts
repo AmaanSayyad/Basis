@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchO1StockPairs } from "@/lib/o1";
-import { fetchSolanaTrending } from "@/lib/dexscreener";
+import { fetchSolanaTrending, pinBasisSol } from "@/lib/dexscreener";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +33,13 @@ export async function GET(req: NextRequest) {
 
     const filtered = stock
       ? pairs.filter((p) => p.stockSymbol.toUpperCase() === stock)
-      : pairs;
+      : await pinBasisSol(pairs, capped);
 
     return NextResponse.json({
-      pairs: filtered.map((p) => ({ ...p, chain: "base" as const })),
+      pairs: filtered.map((p) => ({
+        ...p,
+        chain: p.chain ?? ("base" as const),
+      })),
       nextCursor,
       chain: "base",
       marketOpen: isUsMarketOpenProxy(),

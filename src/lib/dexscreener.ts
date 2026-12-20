@@ -218,8 +218,8 @@ export async function fetchSolanaTrending(limit = 25): Promise<BasisPair[]> {
   return pinBasisSol(await searchDexScreener("SOL", limit, "solana"), limit);
 }
 
-/** Keep $BASISSOL at the front of the Solana tape. */
-async function pinBasisSol(
+/** Keep $BASISSOL at the front of the tape. */
+export async function pinBasisSol(
   pairs: BasisPair[],
   limit: number,
 ): Promise<BasisPair[]> {
