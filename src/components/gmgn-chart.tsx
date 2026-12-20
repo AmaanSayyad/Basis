@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gmgnChartUrl } from "@/lib/tradingview";
 import { cn } from "@/lib/utils";
 import type { ChainMode } from "@/lib/chain-mode";
+
+/** GMGN and DexScreener embeds stop filling the frame below this width. */
+const EMBED_MIN_WIDTH = 640;
 
 function dexScreenerEmbedUrl(tokenAddress: string, chain: ChainMode) {
   const path = chain === "solana" ? "solana" : "base";
@@ -12,6 +15,7 @@ function dexScreenerEmbedUrl(tokenAddress: string, chain: ChainMode) {
 
 /**
  * Token price chart. Tries GMGN kline first; falls back to DexScreener.
+ * Narrow screens render the embed at a usable width and scale it to fit.
  */
 export function GmgnChart({
   tokenAddress,
@@ -26,8 +30,10 @@ export function GmgnChart({
   height?: number;
   chain?: ChainMode;
 }) {
+  const frameRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [source, setSource] = useState<"gmgn" | "dex">("gmgn");
+  const [frameWidth, setFrameWidth] = useState(0);
 
   const src =
     source === "gmgn"
@@ -48,8 +54,26 @@ export function GmgnChart({
     return () => clearTimeout(t);
   }, [source, ready, tokenAddress, chain]);
 
+  useEffect(() => {
+    const node = frameRef.current;
+    if (!node) return;
+    const update = () => setFrameWidth(node.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const scale =
+    frameWidth > 0 && frameWidth < EMBED_MIN_WIDTH
+      ? frameWidth / EMBED_MIN_WIDTH
+      : 1;
+  const iframeWidth = scale < 1 ? EMBED_MIN_WIDTH : "100%";
+  const iframeHeight = scale < 1 ? height / scale : height;
+
   return (
     <div
+      ref={frameRef}
       className={cn(
         "relative overflow-hidden rounded-2xl border border-[var(--line)] bg-black",
         className,
@@ -74,10 +98,15 @@ export function GmgnChart({
         referrerPolicy="no-referrer-when-downgrade"
         allow="clipboard-write; fullscreen"
         className={cn(
-          "block h-full w-full border-0 transition-opacity duration-300",
+          "absolute left-0 top-0 border-0 transition-opacity duration-300",
           ready ? "opacity-100" : "opacity-0",
         )}
-        style={{ height }}
+        style={{
+          width: iframeWidth,
+          height: iframeHeight,
+          transform: scale < 1 ? `scale(${scale})` : undefined,
+          transformOrigin: "top left",
+        }}
         onLoad={() => setReady(true)}
         onError={() => {
           if (source === "gmgn") {

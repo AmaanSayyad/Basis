@@ -8,13 +8,12 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PairAvatar } from "@/components/pair-avatar";
 import { TradingViewChart } from "@/components/tradingview-chart";
-import { GmgnChart } from "@/components/gmgn-chart";
+import { EmbedChart } from "@/components/embed-chart";
 import { TradePanel } from "@/components/trade-panel";
 import { BasisMeter } from "@/components/basis-meter";
 import { usePair } from "@/hooks/usePairs";
 import { useWatchlist } from "@/hooks/useWatchlist";
 import {
-  gmgnTokenUrl,
   hasTradingViewEquity,
   tradingViewSymbol,
 } from "@/lib/tradingview";
@@ -177,26 +176,23 @@ export default function TokenPage({
                   <div className="panel flex min-h-0 flex-col overflow-hidden rounded-3xl">
                     <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
                       <span className="text-xs text-[var(--steel)]">
-                        {pair.symbol} · GMGN
+                        {pair.symbol} · DexScreener
                       </span>
                       <a
-                        href={gmgnTokenUrl(
-                          pair.address,
-                          solanaPair ? "solana" : "base",
-                        )}
+                        href={`https://dexscreener.com/${solanaPair ? "solana" : "base"}/${pair.address}`}
                         target="_blank"
                         rel="noreferrer"
                         className="mono text-[10px] text-[var(--base-cerulean)] hover:underline"
                       >
-                        Open GMGN
+                        Open DexScreener
                       </a>
                     </div>
                     <div className="p-2 sm:p-3">
-                      <GmgnChart
-                        tokenAddress={pair.address}
+                      <EmbedChart
+                        address={pair.address}
+                        gmgnAddress={pair.address}
                         symbol={pair.symbol}
                         height={520}
-                        className="!rounded-2xl"
                         chain={solanaPair ? "solana" : "base"}
                       />
                     </div>

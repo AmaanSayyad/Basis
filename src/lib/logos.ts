@@ -51,6 +51,7 @@ const TOKEN_LOGO: Record<string, string> = {
   FLOW: "/logos/tokens/flow.jpg",
   OWNFLOW: "/logos/tokens/flow.jpg",
   CRYPTO: "/logos/tokens/crypto.webp",
+  BASISSOL: "/logos/basis.svg",
 };
 
 export function googleLogoUrl(domain: string, size = 128): string {
@@ -65,6 +66,8 @@ const QUOTE_LOGO: Record<string, string> = {
   USDG: "/logos/quotes/USDC.png",
   USDT: "/logos/quotes/USDT.svg",
   BASE: "/logos/quotes/BASE.svg",
+  SOL: "/logos/quotes/SOL.png",
+  WSOL: "/logos/quotes/SOL.png",
   CBETH: "/logos/quotes/ETH.png",
   WSTETH: "/logos/quotes/ETH.png",
 };

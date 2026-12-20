@@ -8,12 +8,17 @@ import { base, solana } from "@reown/appkit/networks";
 import { projectId, solanaAdapter, wagmiAdapter } from "@/config";
 import { PostHogProvider } from "@/components/analytics/posthog-provider";
 import { GuideProvider } from "@/components/guide-tour";
+import { NetworkRecovery } from "@/components/network-recovery";
+import { APP_URL } from "@/lib/links";
+
+const appOrigin =
+  typeof window !== "undefined" ? window.location.origin : APP_URL;
 
 const metadata = {
   name: "basis",
   description: "Stock-pair terminal on Base · Solana Jupiter desk",
-  url: "https://basisbrown.xyz",
-  icons: ["https://basisbrown.xyz/logos/basis-icon-512.png"],
+  url: appOrigin,
+  icons: [`${appOrigin}/logos/basis-icon-512.png`],
 };
 
 createAppKit({
@@ -23,6 +28,8 @@ createAppKit({
   networks: [base, solana] as never,
   defaultNetwork: base as never,
   metadata,
+  // Unsupported-chain modal cannot be dismissed and can wait forever on the wallet.
+  allowUnsupportedChain: true,
   themeMode: "dark",
   themeVariables: {
     "--w3m-accent": "#0052FF",
@@ -61,7 +68,10 @@ export function Providers({
     >
       <QueryClientProvider client={queryClient}>
         <PostHogProvider>
-          <GuideProvider>{children}</GuideProvider>
+          <GuideProvider>
+            <NetworkRecovery />
+            {children}
+          </GuideProvider>
         </PostHogProvider>
       </QueryClientProvider>
     </WagmiProvider>

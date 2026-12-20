@@ -19,9 +19,9 @@ export function TradingViewChart({
 
   const src = useMemo(() => {
     const config = {
-      autosize: false,
+      autosize: true,
       width: "100%",
-      height,
+      height: "100%",
       symbol,
       interval: "15",
       timezone: "America/New_York",
@@ -40,7 +40,7 @@ export function TradingViewChart({
       gridColor: "rgba(255, 255, 255, 0.06)",
     };
     return `https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#${encodeURIComponent(JSON.stringify(config))}`;
-  }, [symbol, height]);
+  }, [symbol]);
 
   return (
     <div
@@ -71,7 +71,7 @@ export function TradingViewChart({
           "block h-full w-full border-0 transition-opacity duration-300",
           ready ? "opacity-100" : "opacity-0",
         )}
-        style={{ height }}
+        style={{ width: "100%", height: "100%" }}
         onLoad={() => setReady(true)}
       />
     </div>

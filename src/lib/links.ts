@@ -23,11 +23,11 @@ export const TOKEN_SYMBOL = "BASISSOL" as const;
 export const TOKEN_CA =
   "GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump" as const;
 export const TOKEN_PAIR =
-  "3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W" as const;
+  "2enFdtigbojZtUESQnoK7Fn86KT3pxowkYWcwt6KVS26" as const;
 export const TOKEN_PUMP_URL =
   "https://pump.fun/coin/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump" as const;
 export const TOKEN_DEXSCREENER_URL =
-  "https://dexscreener.com/solana/3gDS9kAssm68DDU3Hv5vy2Eo9V24d8rJay7YhQu2Hr8W" as const;
+  "https://dexscreener.com/solana/2enFdtigbojZtUESQnoK7Fn86KT3pxowkYWcwt6KVS26" as const;
 export const TOKEN_SOLSCAN_URL =
   "https://solscan.io/token/GfYDs6xN3fMZLQywcJsptxkGHiGeoRXVxQXibM3wpump" as const;
 

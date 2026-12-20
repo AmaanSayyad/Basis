@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AppKitNetworkButton } from "@reown/appkit/react";
+import { AppKitNetworkButton, useAppKit } from "@reown/appkit/react";
 import { BasisLogo } from "@/components/basis-logo";
 import { ConnectWallet } from "@/components/connect-wallet";
 import { NavSearch } from "@/components/nav-search";
@@ -22,6 +22,7 @@ export function SiteHeader({
   const pathname = usePathname();
   const [mobileSearch, setMobileSearch] = useState(false);
   const { isSolana } = useChainMode();
+  const { open } = useAppKit();
 
   useEffect(() => {
     setMobileSearch(false);
@@ -42,7 +43,7 @@ export function SiteHeader({
                 size={24}
                 className="h-6 w-6 shrink-0 shadow-[0_0_16px_rgba(0,82,255,0.35)] transition group-hover:shadow-[0_0_22px_rgba(0,82,255,0.55)]"
               />
-              <span className="truncate text-lg font-bold tracking-tight lowercase">
+              <span className="hidden truncate text-lg font-bold tracking-tight lowercase min-[400px]:inline">
                 basis
               </span>
             </Link>
@@ -55,6 +56,12 @@ export function SiteHeader({
                 }
               >
                 Discover
+              </NavLink>
+              <NavLink
+                href="/stake"
+                active={pathname.startsWith("/stake")}
+              >
+                Stake
               </NavLink>
               <NavLink
                 href="/profile"
@@ -122,6 +129,19 @@ export function SiteHeader({
             >
               {mobileSearch ? <X size={16} /> : <Search size={16} />}
             </button>
+            <button
+              type="button"
+              aria-label="Switch network"
+              onClick={() => open({ view: "Networks" })}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-white/[0.03] sm:hidden"
+            >
+              <span
+                className={cn(
+                  "live-dot h-1.5 w-1.5 rounded-full",
+                  isSolana ? "bg-[#9945FF]" : "bg-[var(--bid)]",
+                )}
+              />
+            </button>
             <div className="hidden sm:block">
               <AppKitNetworkButton />
             </div>
@@ -143,7 +163,7 @@ export function SiteHeader({
         aria-label="Mobile"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-black/92 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl sm:hidden"
       >
-        <div className="mx-auto grid h-14 max-w-lg grid-cols-3">
+        <div className="mx-auto grid h-14 max-w-lg grid-cols-4">
           <MobileTab href="/" label="Home" active={pathname === "/"} />
           <MobileTab
             href="/discover"
@@ -151,6 +171,11 @@ export function SiteHeader({
             active={
               pathname.startsWith("/discover") || pathname.startsWith("/token")
             }
+          />
+          <MobileTab
+            href="/stake"
+            label="Stake"
+            active={pathname.startsWith("/stake")}
           />
           <MobileTab
             href="/profile"

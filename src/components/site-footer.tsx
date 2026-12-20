@@ -18,6 +18,7 @@ import {
 const solutions = [
   { label: "Discover", href: "/discover" },
   { label: "Live pairs", href: "/#live" },
+  { label: "Stake", href: "/stake" },
   { label: "Profile", href: "/profile" },
 ];
 
@@ -149,22 +150,26 @@ const socials = [
   },
 ];
 
+function TokenRow({ label, address }: { label: string; address: string }) {
+  return <CopyCa address={address} compact layout="row" label={label} />;
+}
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--line)] bg-black">
-      <div className="relative mx-auto max-w-[1600px] overflow-hidden px-4 pt-12 pb-8 sm:px-6 sm:pt-16 sm:pb-10 lg:px-8">
+      <div className="relative mx-auto max-w-[1600px] overflow-hidden px-4 pt-10 pb-6 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8">
         <div
-          className="pointer-events-none absolute right-4 bottom-28 hidden opacity-[0.35] xl:block"
+          className="pointer-events-none absolute right-6 bottom-24 hidden opacity-25 xl:block"
           aria-hidden
         >
-          <div className="origin-bottom-right scale-[0.85]">
+          <div className="origin-bottom-right scale-75">
             <BasisWordmark />
           </div>
         </div>
 
-        <div className="relative grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 xl:gap-x-16">
-          <div className="col-span-2 max-w-[280px] sm:col-span-3 lg:col-span-1">
-            <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
+        <div className="relative grid gap-8 lg:grid-cols-[minmax(300px,400px)_1fr] lg:items-start lg:gap-16">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logos/basis.svg"
@@ -177,44 +182,60 @@ export function SiteFooter() {
                 basis
               </span>
             </Link>
-            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-white">
+            <div className="mt-3 mb-3 flex items-center gap-2 text-sm text-[var(--fog)]">
               <span className="live-dot h-2 w-2 rounded-full bg-[var(--base-blue-ui)]" />
-              All Systems Operational
+              All systems operational
             </div>
-            <p className="mb-4 text-sm leading-relaxed text-[var(--gray-60)]">
-              Trade the basis on Base stock pairs and Solana Jupiter tape -
-              wallet-native swaps.
+            <p className="mb-4 max-w-sm text-sm leading-relaxed text-[var(--gray-60)]">
+              Trade the basis on Base stock pairs and Solana Jupiter tape.
+              Wallet-native swaps.
             </p>
-            <div className="mb-5 rounded-xl border border-[var(--line)] bg-white/[0.03] p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-                Token {TOKEN_TICKER}
-              </p>
-              <div className="mb-2 flex flex-col gap-1.5">
-                <span className="text-[11px] text-[var(--gray-60)]">CA</span>
-                <CopyCa address={TOKEN_CA} compact className="w-full justify-start" />
-                <span className="text-[11px] text-[var(--gray-60)]">Pair</span>
-                <CopyCa address={TOKEN_PAIR} compact className="w-full justify-start" />
+
+            <div className="rounded-2xl border border-[var(--line)] bg-white/[0.03] p-3 sm:p-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                  {TOKEN_TICKER}
+                </p>
+                <Link
+                  href="/stake"
+                  className="text-xs text-[var(--base-blue-ui)] transition hover:text-white"
+                >
+                  Stake
+                </Link>
               </div>
-              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              <div className="flex flex-col gap-2">
+                <TokenRow label="CA" address={TOKEN_CA} />
+                <TokenRow label="Pair" address={TOKEN_PAIR} />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
                 <a
                   href={TOKEN_PUMP_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[var(--base-blue-ui)] transition hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-white transition hover:border-[var(--line-strong)]"
                 >
-                  Live on pump.fun
+                  pump.fun
                 </a>
                 <a
                   href={TOKEN_DEXSCREENER_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[var(--gray-60)] transition hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--fog)] transition hover:border-[var(--line-strong)] hover:text-white"
                 >
                   DexScreener
                 </a>
+                <a
+                  href={TOKEN_SOLSCAN_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-9 items-center rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--fog)] transition hover:border-[var(--line-strong)] hover:text-white"
+                >
+                  Solscan
+                </a>
               </div>
             </div>
-            <div className="flex items-center gap-1">
+
+            <div className="mt-4 flex items-center gap-1">
               {socials.map((s) => (
                 <a
                   key={s.label}
@@ -222,7 +243,7 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={s.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--gray-60)] transition hover:bg-white/[0.06] hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-[var(--gray-60)] transition hover:border-[var(--line)] hover:bg-white/[0.04] hover:text-white"
                 >
                   {s.icon}
                 </a>
@@ -230,97 +251,60 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div>
-            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-              Product
-            </h3>
-            <ul className="flex flex-col gap-3.5">
-              {solutions.map((l) => (
-                <li key={l.label}>
-                  <FooterLink href={l.href}>{l.label}</FooterLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-              Resources
-            </h3>
-            <ul className="flex flex-col gap-3.5">
-              {resources.map((l) => (
-                <li key={l.label}>
-                  <FooterLink href={l.href} external={l.external}>
-                    {l.label}
-                  </FooterLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
-              Community
-            </h3>
-            <ul className="flex flex-col gap-3.5">
-              {community.map((l) => (
-                <li key={l.label}>
-                  <FooterLink href={l.href} external={l.external}>
-                    {l.label}
-                  </FooterLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="relative mt-10 border-t border-[var(--line)] pt-6 sm:mt-14 sm:pt-7">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--gray-60)]">
-            <span>© {new Date().getFullYear()} basis</span>
-            <span aria-hidden>·</span>
-            <a
-              href={X_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              X
-            </a>
-            <span aria-hidden>·</span>
-            <a
-              href={TELEGRAM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              Telegram
-            </a>
-            <span aria-hidden>·</span>
-            <a
-              href={DISCORD_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              Discord
-            </a>
-            <span aria-hidden>·</span>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-white"
-            >
-              GitHub
-            </a>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+            <div>
+              <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                Product
+              </h3>
+              <ul className="flex flex-col gap-3">
+                {solutions.map((l) => (
+                  <li key={l.label}>
+                    <FooterLink href={l.href}>{l.label}</FooterLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                Resources
+              </h3>
+              <ul className="flex flex-col gap-3">
+                {resources.map((l) => (
+                  <li key={l.label}>
+                    <FooterLink href={l.href} external={l.external}>
+                      {l.label}
+                    </FooterLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gray-40)]">
+                Community
+              </h3>
+              <ul className="flex flex-col gap-3">
+                {community.map((l) => (
+                  <li key={l.label}>
+                    <FooterLink href={l.href} external={l.external}>
+                      {l.label}
+                    </FooterLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
-        <p className="relative mt-6 max-w-2xl text-[11px] leading-relaxed text-[var(--gray-40)]">
-          Coinbase tokenized stocks & stock-paired markets are for eligible
-          non-U.S. users only. Not available to U.S. persons. Not financial
-          advice.
-        </p>
+        <div className="relative mt-10 flex flex-col gap-4 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-end sm:justify-between">
+          <p className="max-w-2xl text-[11px] leading-relaxed text-[var(--gray-40)]">
+            Coinbase tokenized stocks and stock-paired markets are for eligible
+            non-U.S. users only. Not available to U.S. persons. Not financial
+            advice.
+          </p>
+          <p className="shrink-0 text-xs text-[var(--gray-60)]">
+            © {new Date().getFullYear()} basis
+          </p>
+        </div>
       </div>
     </footer>
   );

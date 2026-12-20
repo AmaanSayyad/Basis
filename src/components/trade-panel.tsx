@@ -15,6 +15,7 @@ import {
   useAppKitAccount,
   useAppKitNetwork,
 } from "@reown/appkit/react";
+import { base } from "@reown/appkit/networks";
 import { useBalance } from "wagmi";
 import { formatUnits, type Address } from "viem";
 import type { BasisPair } from "@/lib/types";
@@ -105,7 +106,8 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
   const [ethPriceUsd, setEthPriceUsd] = useState(0);
   const { open } = useAppKit();
   const { address, isConnected } = useAppKitAccount();
-  const { chainId } = useAppKitNetwork();
+  const { chainId, switchNetwork } = useAppKitNetwork();
+  const [switchingNetwork, setSwitchingNetwork] = useState(false);
   const { status, error, quote, result, txHash, receipt, execute, reset, isBusy } =
     useSwapTrade(pair);
 
@@ -345,7 +347,9 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
 
   const cta = (() => {
     if (!isConnected) return "Connect wallet";
-    if (!solanaPair && !onBase) return "Switch to Base";
+    if (!solanaPair && !onBase) {
+      return switchingNetwork ? "Switching to Base…" : "Switch to Base";
+    }
     if (payWithEth && !ethPriceReady) return "Loading ETH price…";
     if (payWithSol && !solPriceReady) return "Loading SOL price…";
     if (needsMoreBalance) return `Need more ${tokenInSymbol}`;
@@ -866,13 +870,26 @@ export function TradePanel({ pair }: { pair: BasisPair }) {
               whileTap={isBusy ? undefined : { scale: 0.99 }}
               disabled={
                 isBusy ||
-                (isConnected && amount <= 0) ||
+                switchingNetwork ||
+                (isConnected && solanaPair && amount <= 0) ||
+                (isConnected && onBase && amount <= 0) ||
                 needsMoreBalance ||
-                (isConnected && (!ethPriceReady || !solPriceReady))
+                (isConnected && onRightNetwork && (!ethPriceReady || !solPriceReady))
               }
               onClick={() => {
                 if (!isConnected) {
                   open({ view: "Connect" });
+                  return;
+                }
+                if (!solanaPair && !onBase) {
+                  setSwitchingNetwork(true);
+                  const timeout = window.setTimeout(() => {
+                    setSwitchingNetwork(false);
+                  }, 18_000);
+                  void switchNetwork(base).finally(() => {
+                    window.clearTimeout(timeout);
+                    setSwitchingNetwork(false);
+                  });
                   return;
                 }
                 if (needsMoreBalance) return;

@@ -109,7 +109,7 @@ export default function DiscoverPage() {
 
     let rows = data?.pairs ?? [];
     if (list === "Watchlist") {
-      rows = rows.filter((p) => ids.includes(p.id));
+      rows = rows.filter((p) => has(p.id));
     }
     if (minVol > 0) rows = rows.filter((p) => p.volume24h >= minVol);
     return rows;
@@ -126,8 +126,8 @@ export default function DiscoverPage() {
   ]);
 
   const watchedPairs = useMemo(
-    () => (data?.pairs ?? []).filter((p) => ids.includes(p.id)),
-    [data?.pairs, ids],
+    () => (data?.pairs ?? []).filter((p) => has(p.id)),
+    [data?.pairs, has],
   );
 
   return (

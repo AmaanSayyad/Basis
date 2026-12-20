@@ -8,6 +8,7 @@ import { cn, formatAge, formatCompact, formatUsd } from "@/lib/utils";
 import { BasisMeter } from "./basis-meter";
 import { PairChartMini } from "./pair-chart-mini";
 import { PairAvatar } from "./pair-avatar";
+import { TOKEN_CA } from "@/lib/links";
 
 export function PairTable({
   pairs,
@@ -88,6 +89,11 @@ export function PairTable({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="truncate font-semibold">{p.symbol}</span>
+                        {p.address === TOKEN_CA && (
+                          <span className="rounded bg-[rgba(0,82,255,0.16)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--base-cerulean)]">
+                            PINNED
+                          </span>
+                        )}
                         {p.tax && (
                           <span className="rounded bg-[rgba(255,92,122,0.15)] px-1.5 py-0.5 text-[10px] text-[var(--ask)]">
                             TAX

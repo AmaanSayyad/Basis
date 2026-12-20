@@ -1,5 +1,6 @@
 import type { BasisPair } from "./types";
 import { isEvmAddress, isSolanaAddress } from "./chain-mode";
+import { TOKEN_CA } from "./links";
 
 const DS = "https://api.dexscreener.com/latest/dex";
 
@@ -208,13 +209,25 @@ export async function fetchSolanaTrending(limit = 25): Promise<BasisPair[]> {
         if (one) pairs.push(one);
         if (pairs.length >= limit) break;
       }
-      if (pairs.length) return pairs;
+      if (pairs.length) return pinBasisSol(pairs, limit);
     }
   } catch {
     /* fall through */
   }
 
-  return searchDexScreener("SOL", limit, "solana");
+  return pinBasisSol(await searchDexScreener("SOL", limit, "solana"), limit);
+}
+
+/** Keep $BASISSOL at the front of the Solana tape. */
+async function pinBasisSol(
+  pairs: BasisPair[],
+  limit: number,
+): Promise<BasisPair[]> {
+  const pinned =
+    pairs.find((pair) => pair.address === TOKEN_CA) ??
+    (await fetchDexScreenerToken(TOKEN_CA, "solana"));
+  const rest = pairs.filter((pair) => pair.address !== TOKEN_CA);
+  return (pinned ? [pinned, ...rest] : rest).slice(0, Math.max(limit, 1));
 }
 
 /** Deduped tokens from DexScreener search (best pool each) on one chain. */
