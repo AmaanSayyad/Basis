@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Coinbase circle mark - readable at small sizes -->
+  <circle cx="16" cy="16" r="16" fill="#0052FF"/>
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M16 8.5c-4.142 0-7.5 3.358-7.5 7.5s3.358 7.5 7.5 7.5c1.657 0 3.19-.537 4.432-1.447l2.298 2.298A10.96 10.96 0 0 1 16 27C9.925 27 5 22.075 5 16S9.925 5 16 5c2.55 0 4.905.868 6.783 2.326l-2.312 2.312A7.46 7.46 0 0 0 16 8.5Z"
+    fill="#fff"
+  />
+</svg>
