@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" fill="none">
+  <g transform="translate(2,4) scale(0.05)">
+    <path d="M224.534 125.896C236.704 99.3457 249.995 73.9282 274.27 73.9282C298.545 73.9282 311.835 99.3457 324.006 125.896C336.503 153.159 347.146 181.836 373.278 181.836C399.41 181.836 410.053 153.159 422.55 125.896C434.72 99.3457 448.011 73.9282 472.286 73.9282C496.561 73.9282 509.851 99.3457 522.022 125.896" stroke="#FF007A" stroke-width="40" stroke-linecap="round"/>
+    <ellipse cx="320" cy="360" rx="120" ry="160" fill="#FF007A"/>
+    <ellipse cx="280" cy="320" rx="24" ry="36" fill="#191B1F"/>
+    <ellipse cx="360" cy="320" rx="24" ry="36" fill="#191B1F"/>
+  </g>
+  <text x="48" y="26" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#fff">Uniswap</text>
+  <text x="122" y="26" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#FF007A">v4</text>
+</svg>
