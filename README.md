@@ -38,3 +38,8 @@ Optional: copy `.env.example` → `.env.local` and set `O1_API_KEY` if you have 
 - Next.js App Router on Base (8453)
 - o1 Launchpad for stock-paired markets; DexScreener/Kyber for custom Base tokens
 - Reown AppKit + wagmi for wallet UX
+
+## Security notes
+- Never commit `.env.local`
+- Prefer O1_API_KEY for production swap reliability
+- DEX quotes execute only after explicit wallet confirmation
