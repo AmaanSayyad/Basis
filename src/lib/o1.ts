@@ -145,13 +145,27 @@ export async function fetchO1StockPairs(opts?: {
   throw new Error(`o1 API ${lastStatus || 429}`);
 }
 
+export type TokenSearchResult = {
+  pairs: BasisPair[];
+  degraded?: boolean;
+  invalidAddress?: boolean;
+};
+
 /** Search all Base launches (RWA + standard) by address, name, symbol, etc. */
 export async function searchO1Tokens(
   q: string,
   opts?: { market?: "all" | "rwa" | "standard"; limit?: number },
 ): Promise<BasisPair[]> {
+  const { pairs } = await searchO1TokensDetailed(q, opts);
+  return pairs;
+}
+
+export async function searchO1TokensDetailed(
+  q: string,
+  opts?: { market?: "all" | "rwa" | "standard"; limit?: number },
+): Promise<TokenSearchResult> {
   const query = q.trim();
-  if (!query) return [];
+  if (!query) return { pairs: [] };
 
   const params = new URLSearchParams({
     chain_id: "8453",
@@ -160,17 +174,25 @@ export async function searchO1Tokens(
     limit: String(Math.min(opts?.limit ?? 25, 25)),
   });
 
-  const res = await fetch(`${O1_BASE}/tokens/search?${params}`, {
-    headers: o1Headers(),
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    // Soft-fail search so the UI can show empty instead of "failed"
-    if (res.status === 429 || res.status >= 500) return [];
+  try {
+    const res = await fetch(`${O1_BASE}/tokens/search?${params}`, {
+      headers: o1Headers(),
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { data?: O1TokenRow[] };
+      return { pairs: (json.data ?? []).map(toBasisPair) };
+    }
+    if (res.status === 429 || res.status >= 500) {
+      return { pairs: [], degraded: true };
+    }
     throw new Error(`o1 search ${res.status}`);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("o1 search")) {
+      throw error;
+    }
+    return { pairs: [], degraded: true };
   }
-  const json = (await res.json()) as { data?: O1TokenRow[] };
-  return (json.data ?? []).map(toBasisPair);
 }
 
 export async function fetchO1Token(

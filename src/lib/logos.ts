@@ -55,6 +55,10 @@ export function googleLogoUrl(domain: string, size = 128): string {
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=${size}`;
 }
 
+export function stockDomain(symbol: string): string | undefined {
+  return STOCK_DOMAIN[symbol.trim().toUpperCase()];
+}
+
 export function stockLogoUrl(symbol: string): string {
   const s = symbol.trim().toUpperCase();
   if (LOCAL_STOCKS.has(s)) return `/logos/stocks/${s}.png`;

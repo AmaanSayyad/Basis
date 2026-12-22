@@ -90,6 +90,35 @@ export function clearTrades(wallet: string) {
   writeAll(readAll().filter((t) => t.wallet.toLowerCase() !== w));
 }
 
+/** Merge remote/Basescan fills into the local journal; returns newly added count. */
+export function mergeRemoteTrades(remote: TradeRecord[]): number {
+  if (!remote?.length) return 0;
+  const all = readAll();
+  const byTx = new Set(all.map((t) => t.txHash).filter(Boolean) as string[]);
+  const byId = new Set(all.map((t) => t.id));
+  let added = 0;
+  for (const row of remote) {
+    if (row.txHash && byTx.has(row.txHash)) continue;
+    if (byId.has(row.id)) continue;
+    all.push({
+      ...row,
+      wallet: row.wallet.toLowerCase(),
+      tokenAddress: row.tokenAddress.toLowerCase(),
+    });
+    if (row.txHash) byTx.add(row.txHash);
+    byId.add(row.id);
+    added += 1;
+  }
+  if (added) {
+    all.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+    writeAll(all);
+  }
+  return added;
+}
+
 /** Build open positions from fills + live marks. */
 export function buildPositions(
   trades: TradeRecord[],
