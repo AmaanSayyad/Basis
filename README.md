@@ -43,3 +43,6 @@ Optional: copy `.env.example` → `.env.local` and set `O1_API_KEY` if you have 
 - Never commit `.env.local`
 - Prefer O1_API_KEY for production swap reliability
 - DEX quotes execute only after explicit wallet confirmation
+
+## Deploy
+Vercel project linked to this repo. Set `NEXT_PUBLIC_PROJECT_ID`, optional `O1_API_KEY` and `BASESCAN_API_KEY`.
