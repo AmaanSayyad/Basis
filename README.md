@@ -33,3 +33,8 @@ Optional: copy `.env.example` → `.env.local` and set `O1_API_KEY` if you have 
 - Coinbase tokenized stocks / stock-paired markets are for eligible non-U.S. users only.
 - Quick buy / trade CTAs deep-link into the o1 Launchpad pool for that token.
 - Not financial advice.
+
+## Architecture
+- Next.js App Router on Base (8453)
+- o1 Launchpad for stock-paired markets; DexScreener/Kyber for custom Base tokens
+- Reown AppKit + wagmi for wallet UX
